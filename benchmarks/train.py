@@ -39,11 +39,13 @@ def pack(g: GradientBoostingClassifier, a: float, b: float, mid: np.ndarray) -> 
 
 def main() -> None:
     rows = json.loads((ROOT / "logs" / "rows_dev.json").read_text("utf8"))
+    more = ROOT / "logs" / "rows_extra.json"
+    extra = json.loads(more.read_text("utf8")) if more.exists() and "--no-extra" not in sys.argv else []
     model = {}
     for kind in RAW:
         ns = names(kind)
         x, y, g, where = [], [], [], []
-        for r in rows:
+        for r in rows + extra:
             for f in r["found"]:
                 if f["kind"] != kind:
                     continue

@@ -2,6 +2,7 @@
 
 python benchmarks/build.py split          choose dev and test sources (once, seeded, by creator)
 python benchmarks/build.py make dev|test  write clips and labels to media/bench/<split>
+python benchmarks/build.py make extra     more clips from the dev sources, for training only
 python benchmarks/build.py freeze         store the hashes of the test clips and labels
 
 Every source gives four clips from different parts of the video:
@@ -394,10 +395,10 @@ def make(which: str) -> None:
     recs = {r["id"]: r for r in json.loads((HERE / "sources.json").read_text("utf8")) if "error" not in r}
     labels: list[dict[str, Any]] = []
     tmp = out / "work.yuv"
-    for sid in sorted(k for k, v in table.items() if v == which):
+    for sid in sorted(k for k, v in table.items() if v == ("dev" if which == "extra" else which)):
         src = ROOT / "media" / "src" / recs[sid]["file"]
         dur = probe(src).duration
-        for rep in range(4):
+        for rep in range(4, 16) if which == "extra" else range(4):
             path = out / f"{sid}_{rep}.mp4"
             side = path.with_suffix(".json")  # written last, so an interrupted run can continue
             if side.exists():
@@ -405,16 +406,16 @@ def make(which: str) -> None:
                 continue
             r = rng(sid, rep)
             room = max(0.0, dur - SECONDS - 0.5)
-            w = Work(src, float(r.uniform(room * rep / 4, room * (rep + 1) / 4)), tmp)
+            w = Work(src, float(r.uniform(room * (rep % 4) / 4, room * (rep % 4 + 1) / 4)), tmp)
             if w.n < 90:
                 if w.n:
                     w.y._mmap.close()
                 print("skip", sid, rep, w.n, "frames")
                 continue
             p = Plan(w, r)
-            if rep in (2, 3):
+            if rep % 4 in (2, 3):
                 p.styles()
-            if rep in (1, 2):
+            if rep % 4 in (1, 2):
                 p.mistakes()
             write(w, p, path)
             labels.append({"file": path.name, "source": sid, "genre": recs[sid]["genre"], "rep": rep, "fps": round(w.fps, 3),

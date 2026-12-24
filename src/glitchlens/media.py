@@ -294,7 +294,8 @@ def _read_audio(path: Path, warnings: list[str], start: float) -> dict[str, F32]
         peak.append(pk.max(1))
         rms.append(np.sqrt((w**2).mean((1, 2))))
         # Clipped sound stays close to its own peak for many samples, whatever the playback level.
-        near = (a > 0.97 * np.maximum(pk, 1e-4)[:, None]).mean(1)
+        # Lossy sound decodes to peaks a little above 1.0, which a player cuts off, so 1.0 is the ceiling.
+        near = (a > 0.97 * np.clip(pk, 1e-4, 1.0)[:, None]).mean(1)
         loud = pk > 0.89
         crush.append(np.where(pk > 0.01, near, 0).max(1).astype(np.float32))
         flat.append(np.where(loud, near, 0).max(1).astype(np.float32))

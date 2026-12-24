@@ -48,17 +48,17 @@ def odd_frames(s: Signals, longest: int = 3) -> list[Candidate]:
         j = i + r
         enter, leave, back = s.diff[0][i], s.diff[0][j], s.diff[r][j]
         lo = np.minimum(enter, leave)
-        whole = (lo > 1.8 + 1.4 * med[i]) & (lo > 1.7 * back)
+        whole = (lo > 1.8 + 1.4 * med[i]) & (lo > 1.3 * back)
         benter, bleave, bback = s.local[0][i], s.local[0][j], s.local[r][j]
         blo = np.minimum(benter, bleave)
-        part = (blo > 14 + 1.8 * bmed[i]) & (blo > 2.2 * bback) & (lo > 0.35)
+        part = (blo > 14 + 1.8 * bmed[i]) & (blo > 1.35 * bback) & (lo > 0.35)
         # Same structure, other brightness: that is flicker or a flash, unless it is close to black.
         sback = s.shape[r][j]
         slo = np.minimum(s.shape[0][i], s.shape[0][j])
         dark = np.max([s.luma[i + k] for k in range(r)], axis=0)
         side = np.minimum(s.luma[i - 1], s.luma[j])
         black = (dark < 10) & (side > dark + 5)
-        structure = slo > 1.4 * sback + 0.04
+        structure = slo > 1.2 * sback + 0.03
         jump = np.abs(s.luma[i] - (s.luma[i - 1] + s.luma[j]) / 2)
         flash = jump > 22
         inner = np.zeros(len(i), np.float32)
@@ -115,7 +115,7 @@ def stray_frames(s: Signals, used: set[int]) -> list[Candidate]:
     d, sh = s.diff[0], s.shape[0]
     med = local_median(d)
     out: list[Candidate] = []
-    for i in np.nonzero((d > 6) & (d > 3 * med + 2) & (sh > 0.25))[0]:
+    for i in np.nonzero((d > 6) & (d > 3 * med + 2) & (sh > 0.15))[0]:
         i = int(i)
         for r in (1, 2):
             j = i + r
@@ -123,7 +123,7 @@ def stray_frames(s: Signals, used: set[int]) -> list[Candidate]:
                 continue
             quiet = max(d[i - 1], d[i - 2], d[j + 1], d[j + 2], d[i + 1] if r == 2 else 0)
             lo = min(d[i], d[j])
-            if lo > 6 and lo > 3 * quiet + 1.5 and sh[j] > 0.25 and s.diff[r][j] > 0.6 * lo:
+            if lo > 6 and lo > 3 * quiet + 1.5 and sh[j] > 0.15 and s.diff[r][j] > 0.6 * lo:
                 out.append(
                     _video("glitch", s, i, j, amp=lo, ratio=lo / (s.diff[r][j] + 0.5), block=min(s.local[0][i], s.local[0][j]),
                            block_ratio=1, shape=min(sh[i], sh[j]), shape_ratio=1, jump=s.luma[i] - (s.luma[i - 1] + s.luma[j]) / 2,
@@ -160,7 +160,7 @@ def freezes(s: Signals, odd: set[int]) -> list[Candidate]:
         lafter = float(np.median(b[e + 1 : e + 11]))
         jump, ljump = float(d[e]), float(b[e])
         moving = min(before, after) > 0.12 or min(lbefore, lafter) > 1.0
-        if not moving or (jump < 1.1 * after and ljump < 1.1 * lafter):
+        if not moving or (jump < 1.1 * min(before, after) and ljump < 1.1 * min(lbefore, lafter)):
             continue
         out.append(
             _video("freeze", s, a, e, amp=jump, ratio=jump / (after + 0.1), block=ljump, block_ratio=ljump / (lafter + 0.5),
