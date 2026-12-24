@@ -47,7 +47,8 @@ def line(i: int, c: Candidate, why: bool = True) -> str:
 
 def _brief(items: list[tuple[int, Candidate]], room: int) -> str:
     """As many '#id time kind' entries as fit in room characters."""
-    out, used = [], 0
+    out: list[str] = []
+    used = 0
     for i, c in items:
         t = f"#{i} {clock(c.start)} {c.kind}"
         if used + len(t) + 2 > room:

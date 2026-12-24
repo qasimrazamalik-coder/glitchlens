@@ -24,8 +24,8 @@ import numpy as np
 HERE = Path(__file__).parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "src"))
-from glitchlens.media import RATE, decode_frames, probe  # noqa: E402
-from glitchlens.rhythm import track_beats  # noqa: E402
+from glitchlens.media import RATE, decode_frames, probe
+from glitchlens.rhythm import track_beats
 
 SECONDS = 20.0
 WIDTH = 640

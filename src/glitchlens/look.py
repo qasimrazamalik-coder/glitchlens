@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -82,7 +83,7 @@ def trails(frames: list[np.ndarray]) -> np.ndarray:
         return im
     path = [p]
     good = np.ones(len(p), bool)
-    for a, b in zip(grey[:-1], grey[1:], strict=True):
+    for a, b in pairwise(grey):
         q, st, _ = cv2.calcOpticalFlowPyrLK(a, b, path[-1], None, winSize=(17, 17))
         good &= st[:, 0] == 1
         path.append(q)

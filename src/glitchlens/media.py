@@ -11,6 +11,7 @@ import os
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -267,7 +268,7 @@ def _bands() -> F32:
     """24 triangular-free log-spaced bands from 40 Hz to 16 kHz over a 1024-point spectrum."""
     f = np.fft.rfftfreq(1024, 1 / RATE)
     edges = np.geomspace(40, 16000, 25)
-    m = np.stack([((f >= lo) & (f < hi)).astype(np.float32) for lo, hi in zip(edges[:-1], edges[1:], strict=True)])
+    m = np.stack([((f >= lo) & (f < hi)).astype(np.float32) for lo, hi in pairwise(edges)])
     for k in range(24):
         if not m[k].any():
             m[k, int(np.argmin(np.abs(f - edges[k])))] = 1
@@ -331,7 +332,7 @@ def read(path: str | Path) -> Signals:
         step = float(np.median(np.diff(times)))
         if step > 0:
             info.fps = 1 / step if abs(info.fps * step - 1) > 0.2 else info.fps
-    sound: dict[str, F32] = {}
+    sound: dict[str, Any] = {}
     if info.has_audio:
         try:
             sound = _read_audio(info.path, warnings, t0)

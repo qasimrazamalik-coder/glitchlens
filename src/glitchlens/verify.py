@@ -92,7 +92,7 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
                 free_pic[f0:f1] = False
         asked = chosen is None or i in chosen
         if not touched:
-            if asked and c.verdict == "mistake" or (chosen is not None and i in chosen):
+            if asked and (c.verdict == "mistake" or chosen is not None):
                 checks.append(Check(i, c.kind, c.start, c.end, c.f0, c.f1, "left", "not changed in the new file"))
             continue
         still = [x for x in c1 if _alike(x.kind, c.kind) and x.start < c.end + 0.05 and x.end > c.start - 0.05]

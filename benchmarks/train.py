@@ -57,7 +57,7 @@ def main() -> None:
         w = np.ones(len(Y))
         # one busy video must not dominate: cap the total weight of its style examples
         for s in set(g):
-            m = (G == s) & (Y == 0)
+            m = (s == G) & (Y == 0)
             if m.sum() > 25:
                 w[m] = 25 / m.sum()
         z = np.zeros(len(Y))

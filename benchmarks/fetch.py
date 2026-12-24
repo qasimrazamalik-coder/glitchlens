@@ -74,7 +74,7 @@ def fetch(line: str, out: Path) -> dict:
         rec["file"], rec["bytes"] = path.name, path.stat().st_size
         with path.open("rb") as r:
             rec["sha256"] = hashlib.file_digest(r, "sha256").hexdigest()
-    except Exception as e:  # noqa: BLE001 - one dead host must not stop the rest
+    except Exception as e:
         rec["error"] = f"{type(e).__name__}: {e}"
     print(sid, rec.get("error") or f"{rec['bytes'] / 1e6:.0f} MB {rec['licence']}", flush=True)
     return rec

@@ -38,7 +38,7 @@ def test_fix_and_verify_every_type(bad: Path, tmp_path: Path) -> None:
 
 
 def test_repaired_frames_are_close_to_the_true_ones(tmp_path: Path) -> None:
-    bad = clips.make(tmp_path / "bad.mp4", edit=lambda f, x: (clips.black(f, x), clips.freeze(f, x)) and None)
+    bad = clips.make(tmp_path / "bad.mp4", edit=lambda f, x: [clips.black(f, x), clips.freeze(f, x)])
     core.fix(bad, tmp_path / "out.mp4", all_ids(bad))
     with av.open(tmp_path / "out.mp4") as c:
         got = [f.to_ndarray(format="bgr24") for f in c.decode(video=0)]

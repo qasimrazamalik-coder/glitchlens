@@ -1,0 +1,13 @@
+{
+  "name": "glitchlens",
+  "description": "GlitchLens: video mistake finding and repair for AI agents",
+  "owner": { "name": "Qasim Raza Malik", "url": "https://github.com/qasimrazamalik-coder" },
+  "plugins": [
+    {
+      "name": "glitchlens",
+      "source": "./",
+      "description": "Find technical mistakes in a video, tell them from style choices, repair them into a new file and verify the repair with numbers.",
+      "category": "productivity"
+    }
+  ]
+}

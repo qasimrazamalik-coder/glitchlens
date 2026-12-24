@@ -16,17 +16,7 @@ def _ar(x: np.ndarray, order: int = ORDER) -> np.ndarray:
     r = np.fft.irfft(np.abs(np.fft.rfft(x * np.hanning(n), size)) ** 2)[: order + 1]
     idx = np.abs(np.arange(order)[:, None] - np.arange(order)[None])
     m = r[idx] + np.eye(order) * (r[0] * 1e-6 + 1e-12)
-    return np.r_[1.0, -np.linalg.solve(m, r[1:])]
-
-
-def flat_share(x: np.ndarray, hop: int = 240) -> float:
-    """How flat-topped a sound is, whatever its level: share of samples within 3% of the local peak."""
-    if len(x) < hop:
-        return 0.0
-    w = np.abs(x[: len(x) // hop * hop]).reshape(-1, hop, x.shape[1])
-    pk = w.max(1)
-    near = (w > 0.97 * np.maximum(pk, 1e-4)[:, None]).mean(1)
-    return float(np.median(near.max(1)))
+    return np.asarray(np.r_[1.0, -np.linalg.solve(m, r[1:])])
 
 
 def declip(x: F32, a: int, b: int, rate: int) -> tuple[F32, float]:
@@ -41,7 +31,7 @@ def declip(x: F32, a: int, b: int, rate: int) -> tuple[F32, float]:
             z = y[s : s + n]
             if len(z) < 4 * ORDER:
                 continue
-            pk = np.abs(z).max()
+            pk = min(1.0, float(np.abs(z).max()))  # lossy sound decodes to a little above full scale
             bad = np.abs(z) > 0.955 * pk if pk > 0.5 else np.zeros(len(z), bool)
             k = np.nonzero(bad)[0]
             if not 3 <= len(k) <= 0.75 * len(z):
@@ -59,7 +49,7 @@ def declip(x: F32, a: int, b: int, rate: int) -> tuple[F32, float]:
                 rhs = -np.convolve(known, sym, "same")[k]
                 w[k] = np.linalg.solve(m, rhs)
             # a rebuilt peak can only be higher than the clipping level, on the same side
-            w[k] = np.sign(z[k]) * np.clip(np.abs(w[k]), np.abs(z[k]), 3.0 * pk)
+            w[k] = np.sign(z[k]) * np.clip(np.abs(w[k]), np.minimum(np.abs(z[k]), pk), 3.0 * pk)
             y[s : s + n] = w
         seg[:, ch] = y
     side = np.concatenate([x[max(0, a - rate // 2) : a], x[b : b + rate // 2]])

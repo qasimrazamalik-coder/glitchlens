@@ -1,0 +1,11 @@
+{
+  "name": "glitchlens",
+  "displayName": "GlitchLens",
+  "version": "0.1.0",
+  "description": "Find technical mistakes in a video, tell them from style choices, repair them into a new file and verify the repair with numbers.",
+  "author": { "name": "Qasim Raza Malik", "url": "https://github.com/qasimrazamalik-coder" },
+  "homepage": "https://qasimrazamalik-coder.github.io/glitchlens/",
+  "repository": "https://github.com/qasimrazamalik-coder/glitchlens",
+  "license": "MIT",
+  "keywords": ["video", "video-quality", "flicker", "glitch-detection", "video-repair", "mcp"]
+}

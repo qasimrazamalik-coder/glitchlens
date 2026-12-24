@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import contextlib
-import os
 import shutil
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -97,7 +96,7 @@ def _flow(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     k = min(1.0, 720 / max(h, w))
     size = (max(32, round(w * k)), max(32, round(h * k)))
     pa, pb = (cv2.resize(x, size, interpolation=cv2.INTER_AREA) for x in (a, b))
-    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)  # type: ignore[attr-defined,unused-ignore]
     fa, fb = pa.astype(np.float32), pb.astype(np.float32)
     (dx, dy), _ = cv2.phaseCorrelate(fa, fb, cv2.createHanningWindow(size, cv2.CV_32F))
     best, left = np.zeros((*pa.shape, 2), np.float32), np.inf
@@ -142,7 +141,7 @@ class Between:
 
 def _planes(f: Any, fmt: str) -> np.ndarray:
     a = f.reformat(format=fmt).to_ndarray()
-    return np.moveaxis(a, 0, -1) if a.shape[0] == 3 else a
+    return np.asarray(np.moveaxis(a, 0, -1) if a.shape[0] == 3 else a)
 
 
 def _frame(x: np.ndarray, fmt: str, like: Any, out_fmt: str) -> Any:
@@ -187,7 +186,8 @@ def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Ca
         work = "yuv444p16le" if "10" in fmt else "yuv444p"
         e = out.add_stream(codec, rate=v.average_rate or Fraction(25), options=opts)
         # x264 needs even sizes for 4:2:0
-        e.codec_context.width, e.codec_context.height = v.codec_context.width // 2 * 2, v.codec_context.height // 2 * 2
+        size = (v.codec_context.width // 2 * 2, v.codec_context.height // 2 * 2)
+        e.codec_context.width, e.codec_context.height = size
         e.codec_context.pix_fmt = fmt
         e.codec_context.time_base = v.time_base
         for k in ("color_primaries", "color_trc", "colorspace", "color_range"):
@@ -203,7 +203,8 @@ def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Ca
 
         def send(f: Any) -> None:
             nonlocal last_pts
-            g = f if f.format.name == fmt and f.width == e.codec_context.width and f.height == e.codec_context.height else f.reformat(width=e.codec_context.width, height=e.codec_context.height, format=fmt)
+            same = (f.format.name, f.width, f.height) == (fmt, *size)
+            g = f if same else f.reformat(width=size[0], height=size[1], format=fmt)
             g.pts = max(f.pts if f.pts is not None else last_pts + 1, last_pts + 1)
             last_pts = g.pts
             g.time_base = v.time_base
@@ -318,10 +319,10 @@ def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any]
             x[i - k : j + k] = fill_gap(x, i, j, rate)
     e = out.add_stream("aac", rate=rate, layout=layout)
     e.codec_context.bit_rate = 256000 if ch == 2 else 160000
-    shift = int(round(begin * rate))
+    shift = round(begin * rate)
     for k in range(0, n, 1024):
-        q = np.ascontiguousarray(np.clip(x[k : k + 1024], -1, 1).T)
-        f = av.AudioFrame.from_ndarray(q, format="fltp", layout=layout)
+        block = np.ascontiguousarray(np.clip(x[k : k + 1024], -1, 1).T)
+        f = av.AudioFrame.from_ndarray(block, format="fltp", layout=layout)
         f.sample_rate, f.pts, f.time_base = rate, k + shift, Fraction(1, rate)
         mux(e.encode(f))
     mux(e.encode(None))
@@ -363,7 +364,7 @@ def fix(s: Signals, cands: list[Candidate], cuts: list[int], output: str | Path 
     out = Path(output).expanduser() if output else default_output(src)
     if out.suffix.lower() not in (".mp4", ".mov", ".mkv", ".m4v"):
         raise GlitchLensError("The output name must end in .mp4, .mov, .m4v or .mkv")
-    if out.exists() and (out.resolve() == src.resolve() or os.path.samefile(out, src)):
+    if out.exists() and (out.resolve() == src.resolve() or out.samefile(src)):
         raise GlitchLensError("The output is the original file. GlitchLens never overwrites the original: choose another name.")
     if out.exists() and not overwrite:
         raise GlitchLensError(f"{out.name} already exists. Choose another name, or allow overwriting it.")
@@ -386,7 +387,7 @@ def fix(s: Signals, cands: list[Candidate], cuts: list[int], output: str | Path 
         with av.open(part, "w", options={"movflags": "+faststart"} if out.suffix.lower() != ".mkv" else {}) as c:
             _assemble(src, s, picture, sound, c, pcm, result.warnings, stop)
         if any(r.done for r in repairs):
-            os.replace(part, out)
+            part.replace(out)
             result.output = out
     except OSError as e:  # PyAV errors are OSErrors too
         full = shutil.disk_usage(out.parent).free < 1_000_000 or getattr(e, "errno", 0) == 28

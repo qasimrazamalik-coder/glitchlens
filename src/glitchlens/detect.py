@@ -183,8 +183,8 @@ def flickers(s: Signals, odd: list[Candidate], cuts: list[int]) -> list[Candidat
     q = np.r_[0, np.diff(lg)].astype(np.float64)
     q[cuts] = 0
     hp = np.r_[0, np.diff(q)] / 2
-    for c in cuts:
-        hp[c] = hp[min(n - 1, c + 1)] = 0
+    for k in cuts:
+        hp[k] = hp[min(n - 1, k + 1)] = 0
     box = np.ones(9) / 9
     energy = np.convolve(np.abs(hp), box, "same")
     turn = np.r_[0, (q[1:] * q[:-1] < 0) & (np.minimum(np.abs(q[1:]), np.abs(q[:-1])) > 0.002)].astype(float)
@@ -198,7 +198,7 @@ def flickers(s: Signals, odd: list[Candidate], cuts: list[int]) -> list[Candidat
         out.append(
             _video("flicker", s, a, b, amp=100 * np.abs(hp[seg]).mean(), ratio=energy[seg].mean() / (np.median(energy) + 0.002),
                    alternation=alt[seg].mean(), frames=b - a, even=np.abs(hp[seg]).std() / (np.abs(hp[seg]).mean() + 1e-6),
-                   level=s.luma[seg].mean(), shape=s.shape[0][seg].mean(), rate=s.fps / 2)
+                   level=float(s.luma[seg].mean()), shape=s.shape[0][seg].mean(), rate=s.fps / 2)
         )  # fmt: skip
     return out
 
@@ -226,7 +226,7 @@ def strobes(s: Signals, odd: list[Candidate]) -> tuple[list[Candidate], list[Can
         made.append(
             _video("flicker", s, a, b, amp=100 * np.abs(np.diff(np.log(s.luma[a:b] + 3))).mean() if b - a > 1 else 0,
                    ratio=10, alternation=len(g) * 2 / (b - a), frames=b - a, even=steps.std() / (steps.mean() + 1e-6),
-                   level=s.luma[a:b].mean(), shape=np.mean([c.raw["shape"] for c in g]), rate=s.fps / max(1, steps.mean()),
+                   level=float(s.luma[a:b].mean()), shape=np.mean([c.raw["shape"] for c in g]), rate=s.fps / max(1, steps.mean()),
                    strobe=len(g), jump=np.abs(jumps).mean())
         )  # fmt: skip
     return made, keep
