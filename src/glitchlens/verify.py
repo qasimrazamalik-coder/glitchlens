@@ -1,0 +1,133 @@
+"""Compare a repaired file with the original and prove, or disprove, each repair."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .detect import HOP_S, Candidate
+from .media import Signals
+
+MARGIN = 0.12  # seconds around a repair that may differ
+SOUND = ("dropout", "clip")
+
+
+@dataclass
+class Check:
+    index: int
+    kind: str
+    start: float
+    end: float
+    f0: int
+    f1: int
+    status: str  # pass, fail or left
+    detail: str
+
+
+@dataclass
+class Report:
+    checks: list[Check]
+    new: list[Candidate]
+    problems: list[str] = field(default_factory=list)  # whole-file failures
+    facts: list[str] = field(default_factory=list)
+
+    @property
+    def ok(self) -> bool:
+        return not self.problems and not self.new and all(c.status != "fail" for c in self.checks) and any(c.status == "pass" for c in self.checks)
+
+
+def _hops(s: Signals, a: float, b: float) -> slice:
+    return slice(max(0, int(a / HOP_S)), max(0, int(b / HOP_S)) + 1)
+
+
+def lag_seconds(a: np.ndarray, b: np.ndarray) -> float:
+    """How much later the sound of b is than the sound of a."""
+    n = min(len(a), len(b))
+    if n < 400:
+        return 0.0
+    x, y = (np.diff(np.log(v[:n] + 1e-4)) for v in (a, b))
+    x, y = x - x.mean(), y - y.mean()
+    c = [float(np.dot(x[60 : n - 61], y[60 + k : n - 61 + k])) for k in range(-60, 61)]
+    return (int(np.argmax(c)) - 60) * HOP_S if max(c) > 0 else 0.0
+
+
+def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], chosen: list[int] | None = None) -> Report:
+    checks: list[Check] = []
+    problems: list[str] = []
+    facts: list[str] = []
+    if abs(s0.n - s1.n) > 0:
+        problems.append(f"the number of frames changed from {s0.n} to {s1.n}")
+    if abs(s0.duration - s1.duration) > 1.5 / s0.fps:
+        problems.append(f"the length changed from {s0.duration:.2f} s to {s1.duration:.2f} s")
+    else:
+        facts.append(f"length {s1.duration:.2f} s, same as before")
+    if s0.info.display_size != s1.info.display_size and max(np.abs(np.subtract(s0.info.display_size, s1.info.display_size))) > 1:
+        problems.append("the picture size changed")
+    n = min(s0.n, s1.n)
+    change = np.abs(s0.thumbs[:n].astype(np.int16) - s1.thumbs[:n]).mean((1, 2))
+    change = np.maximum(change, np.abs(s0.luma[:n] - s1.luma[:n]))
+    m = min(len(s0.rms), len(s1.rms))
+    if s0.info.has_audio != s1.info.has_audio:
+        problems.append("the sound track is missing" if s0.info.has_audio else "a sound track was added")
+    loud = np.abs(20 * np.log10((s0.rms[:m] + 1e-3) / (s1.rms[:m] + 1e-3)))
+    if m > 400:
+        lag = lag_seconds(s0.rms, s1.rms)
+        if abs(lag) > 0.02:
+            problems.append(f"the sound moved by {lag * 1000:.0f} ms against the picture")
+        else:
+            facts.append("picture and sound still in sync")
+
+    free_pic, free_snd = np.ones(n, bool), np.ones(m, bool)
+    for i, c in enumerate(c0):
+        a, b = c.start - MARGIN, c.end + MARGIN
+        h = _hops(s0, a, b)
+        f0, f1 = max(0, c.f0 - 5), min(n, c.f1 + 5)
+        if c.kind in SOUND:
+            touched = bool(len(loud[h]) and loud[_hops(s0, c.start, c.end)].max(initial=0) > 1.0)
+            free_snd[h] = False
+        else:
+            touched = bool(change[c.f0 : max(c.f0 + 1, c.f1)].max(initial=0) > 0.8)
+            if touched:
+                free_pic[f0:f1] = False
+        asked = chosen is None or i in chosen
+        if not touched:
+            if asked and c.verdict == "mistake" or (chosen is not None and i in chosen):
+                checks.append(Check(i, c.kind, c.start, c.end, c.f0, c.f1, "left", "not changed in the new file"))
+            continue
+        still = [x for x in c1 if _alike(x.kind, c.kind) and x.start < c.end + 0.05 and x.end > c.start - 0.05]
+        gone, detail = not still, "no longer detected"
+        if still:
+            detail = "still detected in the new file"
+        if c.kind == "clip":
+            before, after = (float(np.median(s.crush[_hops(s, c.start, c.end)])) for s in (s0, s1))
+            gone = after < 0.12 and after < 0.6 * before
+            detail = f"flat-topped samples {before:.0%} before, {after:.0%} after"
+        elif c.kind in ("glitch", "black", "freeze") and gone:
+            detail = f"strongest jump {s0.diff[0][c.f0 : c.f1 + 1].max():.0f} before, {s1.diff[0][c.f0 : min(n, c.f1 + 1)].max():.0f} after (0 to 255)"
+        elif c.kind == "flicker" and gone:
+            w0, w1 = (float(np.abs(np.diff(np.log(s.luma[c.f0 : c.f1] + 3), 2)).mean() * 50) for s in (s0, s1))
+            detail = f"brightness wobble {w0:.1f}% before, {w1:.1f}% after"
+        checks.append(Check(i, c.kind, c.start, c.end, c.f0, c.f1, "pass" if gone else "fail", detail))
+    known = [(c.kind, c.start, c.end) for c in c0]
+    new = [
+        x for x in c1
+        if x.verdict != "style" and not any(_alike(k, x.kind) and x.start < b + 0.1 and x.end > a - 0.1 for k, a, b in known)
+    ]  # fmt: skip
+    if free_pic.any():
+        worst = float(change[free_pic].max())
+        if worst > 3.0:
+            problems.append(f"the picture changed outside the repairs, by up to {worst:.1f} of 255 at {s0.times[int(np.argmax(np.where(free_pic, change, 0)))]:.2f} s")
+        else:
+            facts.append(f"picture outside the repairs unchanged (largest difference {worst:.1f} of 255)")
+    if free_snd.any():
+        off = float(np.percentile(loud[free_snd], 99))
+        if off > 2.0:
+            problems.append(f"the loudness changed outside the repairs, by up to {off:.1f} dB")
+        else:
+            facts.append(f"sound outside the repairs unchanged (within {off:.1f} dB)")
+    return Report(checks, new, problems, facts)
+
+
+def _alike(a: str, b: str) -> bool:
+    return a == b or {a, b} <= {"black", "glitch"}

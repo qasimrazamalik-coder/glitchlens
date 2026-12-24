@@ -1,0 +1,19 @@
+# local only: caches, environments, media, private working files
+.cache/
+.venv/
+media/
+logs/
+seed/
+PROMPT.md
+START.cmd
+CONTINUE.cmd
+PUBLISH.local.md
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.coverage

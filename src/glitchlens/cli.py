@@ -1,0 +1,105 @@
+"""Command line: glitchlens scan | look | fix | verify | mcp."""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import sys
+from pathlib import Path
+
+from . import __version__
+from .errors import GlitchLensError
+
+
+def _ids(text: str) -> list[int]:
+    try:
+        return [int(x.strip().lstrip("#")) for x in text.split(",") if x.strip()]
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{text}' is not a list of item numbers such as 1,4") from None
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="glitchlens", description="Find, explain and repair technical mistakes in a video.")
+    p.add_argument("--version", action="version", version=f"glitchlens {__version__}")
+    sub = p.add_subparsers(dest="command", required=True, metavar="scan | look | fix | verify | mcp")
+    s = sub.add_parser("scan", help="list the mistakes and unsure cases")
+    s.add_argument("video")
+    s.add_argument("--all", action="store_true", help="also list the style choices, with no length limit")
+    s.add_argument("--json", action="store_true", help="print the full result as JSON")
+    k = sub.add_parser("look", help="save a picture of the unsure cases")
+    k.add_argument("video")
+    k.add_argument("--ids", type=_ids, help="item numbers from scan, such as 1,4")
+    k.add_argument("--picture", default="look.jpg", help="where to save the picture (default: look.jpg)")
+    f = sub.add_parser("fix", help="repair the mistakes into a new file")
+    f.add_argument("video")
+    f.add_argument("-o", "--output", help="new file (default: NAME.fixed.mp4 next to the original)")
+    f.add_argument("--ids", type=_ids, help="repair only these items, such as 1,4")
+    f.add_argument("--overwrite", action="store_true", help="replace the output file if it exists; never the original")
+    v = sub.add_parser("verify", help="compare a repaired file with the original")
+    v.add_argument("original")
+    v.add_argument("repaired")
+    v.add_argument("--ids", type=_ids, help="the items that were meant to be repaired")
+    v.add_argument("--picture", help="save a before and after picture here")
+    sub.add_parser("mcp", help="run the MCP server for AI agents (stdio)")
+    return p
+
+
+def _save(image: object, where: str) -> None:
+    from .look import encode
+
+    path = Path(where)
+    fmt = path.suffix.lower()
+    if fmt not in (".jpg", ".jpeg", ".png"):
+        raise GlitchLensError("The picture name must end in .jpg or .png")
+    try:
+        path.write_bytes(encode(image, ".png" if fmt == ".png" else ".jpg"))  # type: ignore[arg-type]
+    except OSError as e:
+        raise GlitchLensError(f"Could not write {path}: {e}") from e
+    print(f"Picture: {path}")
+
+
+def run(a: argparse.Namespace) -> int:
+    if a.command == "mcp":
+        from .server import main as serve
+
+        serve()
+        return 0
+    from . import core, report
+
+    if a.command == "scan":
+        r = core.scan(a.video)
+        print(json.dumps(report.as_dict(r), ensure_ascii=False, indent=1) if a.json else report.scan_text(r, a.all))
+    elif a.command == "look":
+        text, image = core.look(a.video, a.ids)
+        print(text)
+        if image is not None:
+            _save(image, a.picture)
+    elif a.command == "fix":
+        done, ids = core.fix(a.video, a.output, a.ids, a.overwrite)
+        print(report.fix_text(done, ids) if ids else "Nothing to repair: no mistakes were found.")
+    else:
+        rep, image = core.verify(a.original, a.repaired, a.ids)
+        print(report.verify_text(rep))
+        if a.picture and image is not None:
+            _save(image, a.picture)
+        return 0 if rep.ok else 1
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):  # names in any language, also on an old Windows console
+        with contextlib.suppress(AttributeError, ValueError):
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+    try:
+        return run(parser().parse_args(argv))
+    except GlitchLensError as e:
+        print(f"glitchlens: {e}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print("glitchlens: cancelled", file=sys.stderr)
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

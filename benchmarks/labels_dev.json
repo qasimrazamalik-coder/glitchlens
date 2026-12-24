@@ -1,0 +1,6832 @@
+[
+ {
+  "file": "alexleo_d945_0.mp4",
+  "source": "alexleo_d945",
+  "genre": "action",
+  "rep": 0,
+  "fps": 30.0,
+  "seconds": 5.03,
+  "events": [],
+  "sha256": "9931fecdd14099f46b6ea32a00411e2e2ada1c2cbf99acc98db649a263a645a5"
+ },
+ {
+  "file": "alexleo_d945_1.mp4",
+  "source": "alexleo_d945",
+  "genre": "action",
+  "rep": 1,
+  "fps": 30.0,
+  "seconds": 5.03,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 0.8333,
+    "end": 0.9,
+    "sub": "black",
+    "visible": true,
+    "strength": 22.32
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 1.2,
+    "end": 1.2333,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 11.23
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 1.6667,
+    "end": 2.0667,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 6.25
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 1.7727,
+    "end": 1.9555,
+    "sub": "clip",
+    "visible": true,
+    "strength": -1.14
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 2.6667,
+    "end": 2.7,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 6.97
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 3.0774,
+    "end": 3.3051,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -38.55
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 3.4333,
+    "end": 3.9667,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 9.78
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 3.9718,
+    "end": 4.0599,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -40.91
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 4.2667,
+    "end": 4.3,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 12.25
+   }
+  ],
+  "sha256": "4098698e25afac8c36d96a80221c37a08a41310d711f98a92ae54ce47a4e83af"
+ },
+ {
+  "file": "alexleo_d945_2.mp4",
+  "source": "alexleo_d945",
+  "genre": "action",
+  "rep": 2,
+  "fps": 30.0,
+  "seconds": 5.03,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 0.6,
+    "end": 0.7667,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 3.91
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.0667,
+    "end": 1.1,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 1.2294,
+    "end": 1.3353,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -38.5
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 1.5333,
+    "end": 2.4667,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 2.3,
+    "end": 2.5333,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 3.0,
+    "end": 3.1333,
+    "sub": "transition"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 3.2436,
+    "end": 3.3732,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -40.85
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 3.4667,
+    "end": 3.5,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 3.752,
+    "end": 4.093,
+    "sub": "clip",
+    "visible": true,
+    "strength": -2.07
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 3.9333,
+    "end": 4.0667,
+    "sub": "dip"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 4.3667,
+    "end": 4.4333,
+    "sub": "black",
+    "visible": true,
+    "strength": 22.9
+   }
+  ],
+  "sha256": "b567db36714b99622821918dd503fecc00d0afc10cd8da74b7ac34e9df1d41a6"
+ },
+ {
+  "file": "alexleo_d945_3.mp4",
+  "source": "alexleo_d945",
+  "genre": "action",
+  "rep": 3,
+  "fps": 30.0,
+  "seconds": 5.03,
+  "events": [
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 0.5667,
+    "end": 0.8333,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 0.8333,
+    "end": 1.0667,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.5333,
+    "end": 2.0,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 2.5333,
+    "end": 3.4667,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 4.4,
+    "end": 4.4667,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "fa489e6130407c8ca65206ce15db47904d9fa3ae0145319396b54539599dbdb6"
+ },
+ {
+  "file": "alias_61fa_0.mp4",
+  "source": "alias_61fa",
+  "genre": "live",
+  "rep": 0,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "9ba0684f126db320a3588863d95c9c3870aca93749914b425bffc48bf04170df"
+ },
+ {
+  "file": "alias_61fa_1.mp4",
+  "source": "alias_61fa",
+  "genre": "live",
+  "rep": 1,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 2.24,
+    "end": 2.32,
+    "sub": "black",
+    "visible": true,
+    "strength": 38.33
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 3.6575,
+    "end": 3.8473,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -12.36
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 6.36,
+    "end": 6.4,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 26.34
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 8.04,
+    "end": 9.52,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 8.9
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 8.1532,
+    "end": 8.2967,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -14.93
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 9.0858,
+    "end": 9.3482,
+    "sub": "clip",
+    "visible": true,
+    "strength": -2.97
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 14.6,
+    "end": 14.64,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 9.23
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 16.76,
+    "end": 16.8,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 12.98
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 17.48,
+    "end": 17.96,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 10.33
+   }
+  ],
+  "sha256": "c4266e29870cecb3f14ebfb017bc0fc10db5c9a96fbef6acdfff305dedaeea56"
+ },
+ {
+  "file": "alias_61fa_2.mp4",
+  "source": "alias_61fa",
+  "genre": "live",
+  "rep": 2,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 0.8672,
+    "end": 1.0319,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -19.37
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 2.32,
+    "end": 2.4,
+    "sub": "black",
+    "visible": true,
+    "strength": 27.99
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 3.48,
+    "end": 3.56,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 3.96,
+    "end": 4.12,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 5.66
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 4.52,
+    "end": 5.52,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 6.3471,
+    "end": 6.7284,
+    "sub": "clip",
+    "visible": true,
+    "strength": -0.8
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 6.68,
+    "end": 9.68,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 10.2,
+    "end": 10.24,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 24.03
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 11.96,
+    "end": 13.16,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 11.12
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 13.6,
+    "end": 13.64,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 0.93
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 15.08,
+    "end": 16.08,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 16.8,
+    "end": 16.84,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.28,
+    "end": 18.32,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 5.55
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 18.5157,
+    "end": 18.6456,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -15.74
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 18.92,
+    "end": 19.12,
+    "sub": "dip"
+   }
+  ],
+  "sha256": "101160784365957a721d7fba1738b8088564ce0bef14dbb674f82a41014034bf"
+ },
+ {
+  "file": "alias_61fa_3.mp4",
+  "source": "alias_61fa",
+  "genre": "live",
+  "rep": 3,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 5.12,
+    "end": 5.4,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 7.88,
+    "end": 8.24,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 12.0,
+    "end": 12.08,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 14.2,
+    "end": 14.48,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 14.92,
+    "end": 14.96,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 17.52,
+    "end": 18.24,
+    "sub": "hold"
+   }
+  ],
+  "sha256": "287667502aa9f9ef13eb2fe2bbe58c5ef4a02c8a5e2ae70084d53eb1d60ae2d8"
+ },
+ {
+  "file": "alias_79a5_0.mp4",
+  "source": "alias_79a5",
+  "genre": "live",
+  "rep": 0,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "678115f1f18baebae4931d2d9f1b1a88e36a760153e8adcc5f55b3463de5b753"
+ },
+ {
+  "file": "alias_79a5_1.mp4",
+  "source": "alias_79a5",
+  "genre": "live",
+  "rep": 1,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 0.92,
+    "end": 0.96,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 30.06
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 4.52,
+    "end": 5.12,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 5.42
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 9.6453,
+    "end": 9.711,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -11.6
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 9.96,
+    "end": 10.0,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 70.74
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 10.32,
+    "end": 10.36,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 29.69
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 13.2,
+    "end": 13.4,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 9.75
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 15.631,
+    "end": 15.7879,
+    "sub": "clip",
+    "visible": true,
+    "strength": -2.69
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 17.0455,
+    "end": 17.2604,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -18.13
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 17.8,
+    "end": 17.88,
+    "sub": "black",
+    "visible": true,
+    "strength": 83.64
+   }
+  ],
+  "sha256": "bed5617e72934455a25930e1834cd5121fe76fb68829eca0cbedea01d7552bf8"
+ },
+ {
+  "file": "alias_79a5_2.mp4",
+  "source": "alias_79a5",
+  "genre": "live",
+  "rep": 2,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 1.16,
+    "end": 2.2,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 2.64,
+    "end": 2.72,
+    "sub": "black",
+    "visible": true,
+    "strength": 47.41
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 4.56,
+    "end": 5.08,
+    "sub": "stutter"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 5.4351,
+    "end": 5.6515,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -8.14
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 6.88,
+    "end": 8.2,
+    "sub": "flicker",
+    "visible": false,
+    "strength": 7.16
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 9.44,
+    "end": 9.52,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 10.68,
+    "end": 10.72,
+    "sub": "corrupt",
+    "visible": false,
+    "strength": 10.64
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 10.8405,
+    "end": 11.0411,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -8.72
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 11.96,
+    "end": 12.12,
+    "sub": "transition"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.56,
+    "end": 12.6,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 49.59
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 13.2,
+    "end": 13.28,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 15.84,
+    "end": 17.4,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 17.858,
+    "end": 18.0278,
+    "sub": "clip",
+    "visible": true,
+    "strength": 0.09
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.12,
+    "end": 18.16,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 46.35
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 18.56,
+    "end": 18.84,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 225.39
+   }
+  ],
+  "sha256": "7ee92f04ade0a3aafca658a9bf14c157e8290e08afc4b059519f1b83e257072b"
+ },
+ {
+  "file": "alias_79a5_3.mp4",
+  "source": "alias_79a5",
+  "genre": "live",
+  "rep": 3,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 0.88,
+    "end": 0.96,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 6.64,
+    "end": 7.16,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 7.52,
+    "end": 8.04,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 12.6,
+    "end": 14.16,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 14.8,
+    "end": 15.32,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 15.24,
+    "end": 15.76,
+    "sub": "break"
+   }
+  ],
+  "sha256": "901d301b04df9cbce827400521bcd069017cc8a9ddfb5caa36a407f18cb5c09b"
+ },
+ {
+  "file": "alphonso_e7cc_0.mp4",
+  "source": "alphonso_e7cc",
+  "genre": "live",
+  "rep": 0,
+  "fps": 15.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "fca61b34cb8bc4f8bf6e585a8e001d8ce80b55242f1ac005d72575ac2cf503b4"
+ },
+ {
+  "file": "alphonso_e7cc_1.mp4",
+  "source": "alphonso_e7cc",
+  "genre": "live",
+  "rep": 1,
+  "fps": 15.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 0.9861,
+    "end": 1.1005,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -15.79
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 1.4,
+    "end": 1.4667,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 8.36
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 2.2263,
+    "end": 2.4398,
+    "sub": "clip",
+    "visible": true,
+    "strength": -4.61
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 3.5333,
+    "end": 3.6,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 15.44
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 5.4667,
+    "end": 5.5333,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 23.92
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 10.4,
+    "end": 10.8667,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 17.29
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 15.2,
+    "end": 15.3333,
+    "sub": "black",
+    "visible": true,
+    "strength": 60.97
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 15.9333,
+    "end": 18.5333,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 7.49
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 18.1019,
+    "end": 18.2201,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -14.46
+   }
+  ],
+  "sha256": "b8fa4fa3fb6ad2a9631d818352dc7216a3f4dffe9fe90ada045fe2ca609258fb"
+ },
+ {
+  "file": "alphonso_e7cc_2.mp4",
+  "source": "alphonso_e7cc",
+  "genre": "live",
+  "rep": 2,
+  "fps": 15.0,
+  "seconds": 20.07,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0667,
+    "sub": "loud_master"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 1.6671,
+    "end": 1.7615,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -4.76
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 2.6667,
+    "end": 3.6,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 4.6,
+    "end": 5.9333,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 6.9
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 6.283,
+    "end": 6.6346,
+    "sub": "clip",
+    "visible": true,
+    "strength": 3.78
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 7.6667,
+    "end": 8.0,
+    "sub": "transition"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 8.6,
+    "end": 8.6667,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 7.66
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 9.8667,
+    "end": 10.8,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 11.9333,
+    "end": 12.0667,
+    "sub": "black",
+    "visible": true,
+    "strength": 99.28
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 12.6,
+    "end": 12.7333,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 13.0667,
+    "end": 13.5333,
+    "sub": "break"
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 13.6,
+    "end": 14.2667,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 6.2
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 15.9119,
+    "end": 15.9746,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -5.23
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 16.2667,
+    "end": 16.7333,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 17.4667,
+    "end": 17.5333,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 12.29
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.8667,
+    "end": 18.9333,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 10.4
+   }
+  ],
+  "sha256": "cdb78042efcdfd2e37307ea52d791999475ac98d68fbd655ad4e8d902deb77a8"
+ },
+ {
+  "file": "alphonso_e7cc_3.mp4",
+  "source": "alphonso_e7cc",
+  "genre": "live",
+  "rep": 3,
+  "fps": 15.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 3.6,
+    "end": 4.0,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 10.1333,
+    "end": 10.2,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 11.0667,
+    "end": 12.0,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 14.4,
+    "end": 14.8667,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 16.2,
+    "end": 16.6667,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.1333,
+    "end": 18.2,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "4f99cbca9051d34f4aeeb724d1b00fda244bd1448f70842f1c90c50bf1ef93e1"
+ },
+ {
+  "file": "blender_028c_0.mp4",
+  "source": "blender_028c",
+  "genre": "animation",
+  "rep": 0,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "f1c7115d01311c6f25d4231414dc4562e5efdb554f625156d8c3249ab4bd2762"
+ },
+ {
+  "file": "blender_028c_1.mp4",
+  "source": "blender_028c",
+  "genre": "animation",
+  "rep": 1,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 2.2917,
+    "end": 2.3333,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 25.98
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 2.75,
+    "end": 2.7917,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 23.45
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 3.7083,
+    "end": 3.875,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 1.76
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 4.9933,
+    "end": 5.0895,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -33.08
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 6.9484,
+    "end": 7.1486,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -30.12
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 7.0833,
+    "end": 7.1667,
+    "sub": "black",
+    "visible": true,
+    "strength": 126.44
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 7.6471,
+    "end": 7.9958,
+    "sub": "clip",
+    "visible": true,
+    "strength": -6.54
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 8.5417,
+    "end": 10.3333,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 10.88
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 17.5,
+    "end": 17.5417,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 13.54
+   }
+  ],
+  "sha256": "6c1ca00d4df59092738eebbb33d220f7dd6f1993571063ffcecffe0b54e6d5b9"
+ },
+ {
+  "file": "blender_028c_2.mp4",
+  "source": "blender_028c",
+  "genre": "animation",
+  "rep": 2,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 0.6667,
+    "end": 1.0,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 9.98
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.8333,
+    "end": 1.875,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 2.5417,
+    "end": 3.4167,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 6.94
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 6.4365,
+    "end": 6.6481,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -18.34
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 7.4167,
+    "end": 7.4583,
+    "sub": "black",
+    "visible": true,
+    "strength": 45.89
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 8.4806,
+    "end": 8.7208,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -18.39
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 9.4583,
+    "end": 9.5,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 16.87
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 10.1667,
+    "end": 10.375,
+    "sub": "dip"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 11.3333,
+    "end": 11.375,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 19.12
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 12.0417,
+    "end": 12.6667,
+    "sub": "break"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.5,
+    "end": 12.5417,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 7.23
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 14.2898,
+    "end": 14.6762,
+    "sub": "clip",
+    "visible": true,
+    "strength": -2.17
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 15.1667,
+    "end": 15.7917,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 16.4583,
+    "end": 16.75,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.7083,
+    "end": 18.7917,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "40566fe6f3d041c2d40352158ca3ddd65c5ebc196d8f14fd683c68c8d52d928e"
+ },
+ {
+  "file": "blender_3855_0.mp4",
+  "source": "blender_3855",
+  "genre": "animation",
+  "rep": 0,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "69d4caa6b6e6a07410f4e537685c75db4b068f8dbdc95b5fdc62fe37d7919a6a"
+ },
+ {
+  "file": "blender_3855_1.mp4",
+  "source": "blender_3855",
+  "genre": "animation",
+  "rep": 1,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 2.2083,
+    "end": 2.25,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 6.56
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 5.2917,
+    "end": 5.3333,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 4.29
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 5.4556,
+    "end": 5.5363,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -14.23
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 9.1667,
+    "end": 9.25,
+    "sub": "black",
+    "visible": true,
+    "strength": 99.36
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 13.8367,
+    "end": 14.0358,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -8.43
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 16.1667,
+    "end": 16.2083,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 0.26
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 16.5417,
+    "end": 16.8333,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 2.92
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 18.4167,
+    "end": 19.0833,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 4.3
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 18.5079,
+    "end": 18.6648,
+    "sub": "clip",
+    "visible": true,
+    "strength": -1.14
+   }
+  ],
+  "sha256": "4e1aa822244d6e730a66901e3bd56104cf77181ed796aee5efb8d8aaf351da68"
+ },
+ {
+  "file": "blender_3855_2.mp4",
+  "source": "blender_3855",
+  "genre": "animation",
+  "rep": 2,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 2.375,
+    "end": 2.4583,
+    "sub": "black",
+    "visible": true,
+    "strength": 102.1
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 3.4616,
+    "end": 3.6824,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -5.26
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 4.4167,
+    "end": 4.6667,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 0.28
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 5.2083,
+    "end": 6.2917,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 8.3333,
+    "end": 8.4167,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 8.9583,
+    "end": 9.25,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 9.9583,
+    "end": 10.1667,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 11.5833,
+    "end": 12.6667,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 14.5833,
+    "end": 15.125,
+    "sub": "stutter"
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 15.1992,
+    "end": 15.4973,
+    "sub": "clip",
+    "visible": true,
+    "strength": -3.34
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 15.5417,
+    "end": 15.5833,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 7.73
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 16.7696,
+    "end": 16.9735,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -9.35
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 16.8333,
+    "end": 17.4167,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 4.37
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.0833,
+    "end": 18.125,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 11.9
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.625,
+    "end": 18.6667,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 18.76
+   }
+  ],
+  "sha256": "0cf054eeefa79463356570bf3212d8f0e99fc4c24a54c5594e6101b9f5b16537"
+ },
+ {
+  "file": "blender_3855_3.mp4",
+  "source": "blender_3855",
+  "genre": "animation",
+  "rep": 3,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 1.7083,
+    "end": 2.375,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 8.875,
+    "end": 8.9167,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 10.2917,
+    "end": 10.625,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 11.375,
+    "end": 12.375,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 14.7917,
+    "end": 15.125,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.5833,
+    "end": 18.6667,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "e514c4b0c6224bf5cfd3b911b44d1fc67f277f7cc9b42df6e6bf8f1c85780986"
+ },
+ {
+  "file": "digitalcourage_000a_0.mp4",
+  "source": "digitalcourage_000a",
+  "genre": "screen",
+  "rep": 0,
+  "fps": 60.0,
+  "seconds": 20.02,
+  "events": [],
+  "sha256": "23a73388c9de881781725311b9f7db391db86a6fd680bcfe20f3bcab9a30a240"
+ },
+ {
+  "file": "digitalcourage_000a_1.mp4",
+  "source": "digitalcourage_000a",
+  "genre": "screen",
+  "rep": 1,
+  "fps": 60.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 0.85,
+    "end": 0.8667,
+    "sub": "black",
+    "visible": true,
+    "strength": 139.12
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 2.5671,
+    "end": 2.919,
+    "sub": "clip",
+    "visible": true,
+    "strength": -1.07
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 3.1333,
+    "end": 3.3333,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 35.93
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.8333,
+    "end": 12.85,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 21.31
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 13.5202,
+    "end": 13.6067,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -11.03
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 14.4833,
+    "end": 14.7833,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 7.01
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 15.7662,
+    "end": 15.9429,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -13.85
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 16.9833,
+    "end": 17.0,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 4.38
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.8667,
+    "end": 18.8833,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 49.13
+   }
+  ],
+  "sha256": "7efed8b3798431f26b0d6a716c29fb3f66000f0129cf20b3583388a7f3e0dcc8"
+ },
+ {
+  "file": "digitalcourage_000a_2.mp4",
+  "source": "digitalcourage_000a",
+  "genre": "screen",
+  "rep": 2,
+  "fps": 60.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 2.15,
+    "end": 2.65,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 8.57
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 2.3563,
+    "end": 2.4485,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -23.84
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 3.2833,
+    "end": 3.3667,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 1.14
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 5.7833,
+    "end": 5.8167,
+    "sub": "black",
+    "visible": true,
+    "strength": 78.22
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 7.8667,
+    "end": 7.8833,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 12.68
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 8.7357,
+    "end": 8.9053,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -15.42
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 10.5667,
+    "end": 10.5833,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 22.37
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 16.4915,
+    "end": 16.7303,
+    "sub": "clip",
+    "visible": true,
+    "strength": -3.79
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 16.9833,
+    "end": 17.5,
+    "sub": "stutter"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 17.9,
+    "end": 17.9167,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 0.02
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 18.0167,
+    "end": 18.5333,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.6,
+    "end": 18.6333,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 19.1,
+    "end": 19.6167,
+    "sub": "strobe"
+   }
+  ],
+  "sha256": "1bcb6e47bc471422b68f98808e611a1a713fdf0bde17f5ebbf74fbe45555cd6c"
+ },
+ {
+  "file": "digitalcourage_000a_3.mp4",
+  "source": "digitalcourage_000a",
+  "genre": "screen",
+  "rep": 3,
+  "fps": 60.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 2.6833,
+    "end": 4.1833,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 10.1333,
+    "end": 11.1333,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 11.85,
+    "end": 12.1,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 12.1,
+    "end": 12.1167,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 16.0833,
+    "end": 17.5833,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.1,
+    "end": 18.1333,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "06b190e21ad42037868b049f2bdf467ba60578b53198b66be6b1a92f0da9cddd"
+ },
+ {
+  "file": "dustine_a657_0.mp4",
+  "source": "dustine_a657",
+  "genre": "music",
+  "rep": 0,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "215262acb904dd3bfd30a7c5e6540fc3ef0adf750df1e04382f84e100a99119b"
+ },
+ {
+  "file": "dustine_a657_1.mp4",
+  "source": "dustine_a657",
+  "genre": "music",
+  "rep": 1,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 4.0667,
+    "end": 4.3,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 0.0
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 7.0333,
+    "end": 7.0667,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 23.95
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 9.1719,
+    "end": 9.2549,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -11.65
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 10.0333,
+    "end": 10.9,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 4.61
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 12.5641,
+    "end": 12.822,
+    "sub": "clip",
+    "visible": true,
+    "strength": -3.78
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 15.0207,
+    "end": 15.2623,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -13.83
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 16.5,
+    "end": 16.5333,
+    "sub": "black",
+    "visible": true,
+    "strength": 89.32
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.0667,
+    "end": 18.1,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 0.15
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.5,
+    "end": 18.5333,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 0.15
+   }
+  ],
+  "sha256": "1fdc0767f5e5b9462b6fb5ae5579b6e6c10dab69f367f81d9c13f8fa74dda8ff"
+ },
+ {
+  "file": "dustine_a657_2.mp4",
+  "source": "dustine_a657",
+  "genre": "music",
+  "rep": 2,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.2333,
+    "end": 1.2667,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 2.4667,
+    "end": 2.5,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 3.3,
+    "end": 3.3333,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 0.0
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 4.2667,
+    "end": 4.6667,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 0.0
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 5.5,
+    "end": 6.6333,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 7.1667,
+    "end": 7.2,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 0.0
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 10.9444,
+    "end": 11.2135,
+    "sub": "clip",
+    "visible": true,
+    "strength": 5.93
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 12.2667,
+    "end": 12.8333,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 13.5,
+    "end": 13.5333,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 0.0
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 14.5211,
+    "end": 14.7125,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -3.02
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 14.9667,
+    "end": 16.0333,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 4.75
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 15.7333,
+    "end": 16.3,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 16.9333,
+    "end": 17.1667,
+    "sub": "dip"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 17.7,
+    "end": 17.7333,
+    "sub": "black",
+    "visible": true,
+    "strength": 63.02
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 18.9076,
+    "end": 19.1526,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -8.13
+   }
+  ],
+  "sha256": "3963e3c3fedd437dec4d41f2bba14150cbfa69d803e55ac403529844ef8ff301"
+ },
+ {
+  "file": "dustine_a657_3.mp4",
+  "source": "dustine_a657",
+  "genre": "music",
+  "rep": 3,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 1.25,
+    "end": 1.5333,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 3.9333,
+    "end": 4.5,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 8.2333,
+    "end": 8.2667,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 10.4333,
+    "end": 10.6667,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 12.0667,
+    "end": 12.1333,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 13.7333,
+    "end": 13.9,
+    "sub": "dip"
+   }
+  ],
+  "sha256": "32ab83b2185b0aa704051ad9e995ebf331676a00c3d7365ebbc2b2035dbfb403"
+ },
+ {
+  "file": "framasoft_b649_0.mp4",
+  "source": "framasoft_b649",
+  "genre": "talk",
+  "rep": 0,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "91886b1d903227233ddf4889b28e1f3b892ad3ec8cb85b4ec244341086f27989"
+ },
+ {
+  "file": "framasoft_b649_1.mp4",
+  "source": "framasoft_b649",
+  "genre": "talk",
+  "rep": 1,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 2.84,
+    "end": 2.88,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 14.33
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 3.6948,
+    "end": 3.9226,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -20.12
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 8.504,
+    "end": 8.564,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -16.08
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 10.759,
+    "end": 10.935,
+    "sub": "clip",
+    "visible": true,
+    "strength": -6.82
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 11.96,
+    "end": 12.0,
+    "sub": "black",
+    "visible": true,
+    "strength": 51.59
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 13.4,
+    "end": 13.44,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 18.43
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 16.12,
+    "end": 16.32,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 5.83
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 17.12,
+    "end": 17.92,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 11.61
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.48,
+    "end": 18.52,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 6.85
+   }
+  ],
+  "sha256": "29d7adab23e4e3efd97b7fc9cd39b2ee5e1caba88e97fcddd55c41283103943e"
+ },
+ {
+  "file": "framasoft_b649_2.mp4",
+  "source": "framasoft_b649",
+  "genre": "talk",
+  "rep": 2,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 2.48,
+    "end": 3.76,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 3.6065,
+    "end": 3.835,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -16.19
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 4.68,
+    "end": 4.84,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 6.1
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 6.24,
+    "end": 6.52,
+    "sub": "dip"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 7.16,
+    "end": 8.16,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 11.64
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 8.96,
+    "end": 9.0,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 11.41
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 10.0,
+    "end": 10.64,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.24,
+    "end": 12.28,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 5.56
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 13.12,
+    "end": 13.2,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 15.0,
+    "end": 15.64,
+    "sub": "stutter"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 15.002,
+    "end": 15.0598,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -3.83
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 16.0,
+    "end": 16.08,
+    "sub": "black",
+    "visible": true,
+    "strength": 53.35
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 16.4,
+    "end": 16.44,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 22.17
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 17.3003,
+    "end": 17.6917,
+    "sub": "clip",
+    "visible": true,
+    "strength": 1.93
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.04,
+    "end": 18.08,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "c36bb99e0afea2bc254de0d9cfbfcb962d67a1eed0fee20bb59649791e9bc387"
+ },
+ {
+  "file": "framasoft_b649_3.mp4",
+  "source": "framasoft_b649",
+  "genre": "talk",
+  "rep": 3,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 6.52,
+    "end": 6.56,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 8.14,
+    "end": 8.4,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 14.48,
+    "end": 15.52,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 17.64,
+    "end": 17.96,
+    "sub": "dip"
+   }
+  ],
+  "sha256": "56c45033051ba602a47a4ab454d1747e0c0f678b13788b736b4ed0f2edee39d1"
+ },
+ {
+  "file": "gianmarco_405a_0.mp4",
+  "source": "gianmarco_405a",
+  "genre": "screen",
+  "rep": 0,
+  "fps": 60.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "56a2cd25ae293d0e6ec56066891899a62f75fe7c014422587c4497b8b1b4bfa1"
+ },
+ {
+  "file": "gianmarco_405a_1.mp4",
+  "source": "gianmarco_405a",
+  "genre": "screen",
+  "rep": 1,
+  "fps": 60.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 1.0585,
+    "end": 1.2427,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -14.22
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 3.9833,
+    "end": 4.0,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 2.16
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 5.5795,
+    "end": 5.7317,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -9.86
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 6.4,
+    "end": 6.4167,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 78.67
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 7.3,
+    "end": 7.4667,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 13.12
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 11.0,
+    "end": 11.7333,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 11.02
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 16.4401,
+    "end": 16.6472,
+    "sub": "clip",
+    "visible": true,
+    "strength": -4.11
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 16.75,
+    "end": 16.7667,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 17.49
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 18.8667,
+    "end": 18.8833,
+    "sub": "black",
+    "visible": true,
+    "strength": 64.77
+   }
+  ],
+  "sha256": "d0b32fec7b67f88d74a7c8b0db811b7e4140fcc94c216e723363f984745dc9f5"
+ },
+ {
+  "file": "gianmarco_405a_2.mp4",
+  "source": "gianmarco_405a",
+  "genre": "screen",
+  "rep": 2,
+  "fps": 60.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 1.3,
+    "end": 1.3167,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 27.63
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 3.05,
+    "end": 3.0833,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 5.7667,
+    "end": 5.9,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 7.9333,
+    "end": 8.3833,
+    "sub": "stutter"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 8.7647,
+    "end": 8.852,
+    "sub": "dropout",
+    "visible": false,
+    "strength": -140.0
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 9.45,
+    "end": 9.4833,
+    "sub": "black",
+    "visible": true,
+    "strength": 9.35
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 9.9496,
+    "end": 10.0482,
+    "sub": "dropout",
+    "visible": false,
+    "strength": -140.0
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 11.2333,
+    "end": 11.4,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 5.42
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 12.2667,
+    "end": 12.7167,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 13.0,
+    "end": 13.0167,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 23.96
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 14.2917,
+    "end": 14.5167,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 14.5167,
+    "end": 14.9667,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 15.1333,
+    "end": 15.15,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 0.44
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 16.5564,
+    "end": 16.7922,
+    "sub": "clip",
+    "visible": true,
+    "strength": -2.2
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 18.1667,
+    "end": 18.6333,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 4.95
+   }
+  ],
+  "sha256": "db7c9a5ca9abd03c0b070f251129f1f8bd1b8d4557691895af5d03540a42f128"
+ },
+ {
+  "file": "gianmarco_405a_3.mp4",
+  "source": "gianmarco_405a",
+  "genre": "screen",
+  "rep": 3,
+  "fps": 60.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 0.7,
+    "end": 0.7167,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 0.8833,
+    "end": 0.9667,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 10.8167,
+    "end": 11.2667,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 15.7333,
+    "end": 16.6333,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 17.5167,
+    "end": 17.5833,
+    "sub": "dip"
+   }
+  ],
+  "sha256": "3ff536fe9efe3b6459d8cc848a7593a1e182fb84d919e7d47dc94c6f4ac5c725"
+ },
+ {
+  "file": "heise_e2c7_0.mp4",
+  "source": "heise_e2c7",
+  "genre": "talk",
+  "rep": 0,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "223e7f6c0cb68550970489d09139ea28b076082e59075ff570734af7ba79056d"
+ },
+ {
+  "file": "heise_e2c7_1.mp4",
+  "source": "heise_e2c7",
+  "genre": "talk",
+  "rep": 1,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 1.04,
+    "end": 1.08,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 13.83
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 4.5442,
+    "end": 4.819,
+    "sub": "clip",
+    "visible": true,
+    "strength": -6.4
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 10.72,
+    "end": 12.16,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 9.48
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 13.417,
+    "end": 13.5794,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -20.47
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 14.0,
+    "end": 14.04,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 11.69
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 14.5561,
+    "end": 14.6639,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -18.3
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 14.68,
+    "end": 14.72,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 13.71
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 16.84,
+    "end": 16.92,
+    "sub": "black",
+    "visible": true,
+    "strength": 133.51
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 18.12,
+    "end": 18.52,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 13.71
+   }
+  ],
+  "sha256": "98510e28ce831b2262cb731b59480fe40cd726a3b51289fabdca3f4c457abb21"
+ },
+ {
+  "file": "heise_e2c7_2.mp4",
+  "source": "heise_e2c7",
+  "genre": "talk",
+  "rep": 2,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 1.16,
+    "end": 1.2,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 11.39
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 2.08,
+    "end": 2.16,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 2.64,
+    "end": 2.92,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 4.07
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 4.36,
+    "end": 4.4,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 3.21
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 5.6,
+    "end": 7.64,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 7.718,
+    "end": 7.9256,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -18.07
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 8.4,
+    "end": 8.44,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 11.16,
+    "end": 11.32,
+    "sub": "transition"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 11.2388,
+    "end": 11.4711,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -17.22
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.2,
+    "end": 12.24,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 4.56
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 12.56,
+    "end": 12.8,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 14.0,
+    "end": 14.68,
+    "sub": "break"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 15.28,
+    "end": 16.16,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 11.46
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 17.0496,
+    "end": 17.3474,
+    "sub": "clip",
+    "visible": true,
+    "strength": -7.75
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 17.48,
+    "end": 17.56,
+    "sub": "black",
+    "visible": true,
+    "strength": 131.0
+   }
+  ],
+  "sha256": "b1108b75af4f9cb5b3f593b04c62f8122123df3344663f443c4a1f1333758554"
+ },
+ {
+  "file": "heise_e2c7_3.mp4",
+  "source": "heise_e2c7",
+  "genre": "talk",
+  "rep": 3,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.6,
+    "end": 1.68,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 5.44,
+    "end": 6.72,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 7.36,
+    "end": 7.48,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 10.08,
+    "end": 10.72,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 15.64,
+    "end": 16.28,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 19.0,
+    "end": 19.08,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "adf5345dca90c07c23a43a5a65f2759b7bee5c0e8c844c35996da655cbd41293"
+ },
+ {
+  "file": "hotel_99a5_0.mp4",
+  "source": "hotel_99a5",
+  "genre": "action",
+  "rep": 0,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "b16b65428585ecb5bdbc7e319ffd2bff6f5025494280a4bd53c000e0b3d7fdbc"
+ },
+ {
+  "file": "hotel_99a5_1.mp4",
+  "source": "hotel_99a5",
+  "genre": "action",
+  "rep": 1,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 5.1333,
+    "end": 5.1667,
+    "sub": "black",
+    "visible": true,
+    "strength": 134.7
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 6.8858,
+    "end": 6.9422,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -30.86
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 10.1333,
+    "end": 10.1667,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 160.93
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 11.2667,
+    "end": 11.3,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 68.81
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 12.4333,
+    "end": 12.8,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 43.55
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 12.5451,
+    "end": 12.6342,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -17.41
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 13.8,
+    "end": 14.9333,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 5.73
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 15.4,
+    "end": 15.4333,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 53.72
+   }
+  ],
+  "sha256": "d358957a55f328f8ce4b5bc8543e261dae434c49c78b7d3ee6b8360b5dd09b39"
+ },
+ {
+  "file": "hotel_99a5_2.mp4",
+  "source": "hotel_99a5",
+  "genre": "action",
+  "rep": 2,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 2.0667,
+    "end": 2.1,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 29.34
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 2.4,
+    "end": 2.6333,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 4.4,
+    "end": 4.5667,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 5.1,
+    "end": 5.1667,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 7.7667,
+    "end": 9.7667,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 7.8051,
+    "end": 7.9798,
+    "sub": "clip",
+    "visible": true,
+    "strength": -0.76
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 9.1887,
+    "end": 9.3243,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -6.6
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 10.4,
+    "end": 11.7333,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 12.3,
+    "end": 13.2667,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 8.65
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 13.7,
+    "end": 13.9333,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 20.17
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 14.1047,
+    "end": 14.3113,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -20.57
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 14.3333,
+    "end": 15.0,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 15.4333,
+    "end": 15.4667,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 24.02
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 16.4,
+    "end": 16.4667,
+    "sub": "black",
+    "visible": true,
+    "strength": 170.78
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 17.6333,
+    "end": 17.6667,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 81.05
+   }
+  ],
+  "sha256": "473a3d1675eccd3fc379eedbd068d161f1d70ac3aeb05371687c622159b88847"
+ },
+ {
+  "file": "hotel_99a5_3.mp4",
+  "source": "hotel_99a5",
+  "genre": "action",
+  "rep": 3,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 3.9333,
+    "end": 4.9333,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 6.2667,
+    "end": 6.4333,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 7.6333,
+    "end": 7.6667,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 9.8667,
+    "end": 10.8667,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 13.6,
+    "end": 13.7333,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 18.4333,
+    "end": 18.6,
+    "sub": "break"
+   }
+  ],
+  "sha256": "255503c1726927ef519a3dc92385a7db265f9d0dfb036ecee7a0378c6e1263b8"
+ },
+ {
+  "file": "huppertz_457b_0.mp4",
+  "source": "huppertz_457b",
+  "genre": "abstract",
+  "rep": 0,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "0774e5af693a161f13cbd291cedef139bf919ff54e0dd14044f257e12d4e5d80"
+ },
+ {
+  "file": "joshwoodward_0b18_0.mp4",
+  "source": "joshwoodward_0b18",
+  "genre": "music",
+  "rep": 0,
+  "fps": 24.0,
+  "seconds": 20.04,
+  "events": [],
+  "sha256": "15143bccb0cfb23b6cfa72e26ffbe745a40d66160e1cb6fa925b542693dc4e2b"
+ },
+ {
+  "file": "joshwoodward_0b18_1.mp4",
+  "source": "joshwoodward_0b18",
+  "genre": "music",
+  "rep": 1,
+  "fps": 24.0,
+  "seconds": 20.04,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 0.8333,
+    "end": 0.875,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 7.47
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 1.8975,
+    "end": 2.1654,
+    "sub": "clip",
+    "visible": true,
+    "strength": -2.19
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 4.7083,
+    "end": 4.75,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 20.73
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 9.8333,
+    "end": 10.2083,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 19.58
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 11.0833,
+    "end": 11.125,
+    "sub": "black",
+    "visible": true,
+    "strength": 130.3
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 13.4583,
+    "end": 14.1667,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 9.32
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 15.8079,
+    "end": 16.0396,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -20.13
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 17.0417,
+    "end": 17.0833,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 83.94
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 17.2856,
+    "end": 17.4742,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -20.39
+   }
+  ],
+  "sha256": "ddffd05dd2dd3c86d48506aeb4458f0fe1b17058c62200b358cbe97d635b700a"
+ },
+ {
+  "file": "joshwoodward_0b18_2.mp4",
+  "source": "joshwoodward_0b18",
+  "genre": "music",
+  "rep": 2,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 0.9171,
+    "end": 1.1152,
+    "sub": "clip",
+    "visible": true,
+    "strength": 0.7
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.25,
+    "end": 1.2917,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 3.625,
+    "end": 3.75,
+    "sub": "dip"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 6.001,
+    "end": 6.1411,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -12.8
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 8.25,
+    "end": 9.375,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 8.33
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 9.3424,
+    "end": 9.4267,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -20.79
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 9.7917,
+    "end": 10.1667,
+    "sub": "break"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 10.75,
+    "end": 10.7917,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 8.76
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.7917,
+    "end": 12.8333,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 1.36
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 13.25,
+    "end": 13.2917,
+    "sub": "black",
+    "visible": true,
+    "strength": 128.55
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 14.5833,
+    "end": 14.9583,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 16.0,
+    "end": 16.0833,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 17.375,
+    "end": 17.5833,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 10.36
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.0,
+    "end": 18.0417,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 12.32
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 18.5,
+    "end": 18.875,
+    "sub": "strobe"
+   }
+  ],
+  "sha256": "199a20e190d70a8ffc6d43c56ca5cb274b0c95d664656b5eecec93039d619f90"
+ },
+ {
+  "file": "joshwoodward_0b18_3.mp4",
+  "source": "joshwoodward_0b18",
+  "genre": "music",
+  "rep": 3,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 8.2083,
+    "end": 8.75,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 9.3333,
+    "end": 9.5833,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 9.6042,
+    "end": 9.875,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 12.625,
+    "end": 12.6667,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 13.2083,
+    "end": 13.75,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 14.875,
+    "end": 14.9583,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "81d37be3471e944b4dc0ed3ad6a5e84565ec9480c3b02352693ece9dbb88004e"
+ },
+ {
+  "file": "madiator_e99c_0.mp4",
+  "source": "madiator_e99c",
+  "genre": "animation",
+  "rep": 0,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "0c42862eb14e1019b52af9e90c987b80da5ef0cd14bbceaac3f00f110124bf30"
+ },
+ {
+  "file": "madiator_e99c_1.mp4",
+  "source": "madiator_e99c",
+  "genre": "animation",
+  "rep": 1,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 2.2015,
+    "end": 2.3605,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -15.28
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 4.7917,
+    "end": 4.8333,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 50.58
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 6.9583,
+    "end": 7.0417,
+    "sub": "black",
+    "visible": true,
+    "strength": 94.34
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 7.8104,
+    "end": 8.0053,
+    "sub": "clip",
+    "visible": true,
+    "strength": -2.57
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 9.1779,
+    "end": 9.3712,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -15.62
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 10.875,
+    "end": 10.9167,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 29.15
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 13.125,
+    "end": 14.5,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 5.19
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 15.375,
+    "end": 15.4167,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 16.45
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 16.9167,
+    "end": 17.125,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 11.63
+   }
+  ],
+  "sha256": "b7bb4942d295a0ddb5f37ec211a939d3d20ef0461d77df239072a5d40aebabb7"
+ },
+ {
+  "file": "madiator_e99c_2.mp4",
+  "source": "madiator_e99c",
+  "genre": "animation",
+  "rep": 2,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 1.9832,
+    "end": 2.0757,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -12.66
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 2.4583,
+    "end": 2.75,
+    "sub": "dip"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 3.2917,
+    "end": 4.0833,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 10.38
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 4.6468,
+    "end": 4.8199,
+    "sub": "clip",
+    "visible": true,
+    "strength": -5.4
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 5.2083,
+    "end": 5.25,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 17.3
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 6.5417,
+    "end": 8.125,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 9.375,
+    "end": 9.4167,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 14.73
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 9.75,
+    "end": 10.1667,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 27.53
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 11.2917,
+    "end": 11.375,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 11.9583,
+    "end": 12.0,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 19.77
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 13.7083,
+    "end": 14.5,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 15.25,
+    "end": 15.4167,
+    "sub": "transition"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 16.4599,
+    "end": 16.5887,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -12.53
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 16.625,
+    "end": 16.7083,
+    "sub": "black",
+    "visible": true,
+    "strength": 87.4
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.0,
+    "end": 18.7917,
+    "sub": "stutter"
+   }
+  ],
+  "sha256": "c764b3b0b89369ec61e18eaad173456d92066159ae94f518b97c48546b15e20c"
+ },
+ {
+  "file": "madiator_e99c_3.mp4",
+  "source": "madiator_e99c",
+  "genre": "animation",
+  "rep": 3,
+  "fps": 24.0,
+  "seconds": 20.04,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.0417,
+    "end": 1.125,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 2.9583,
+    "end": 3.9583,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 7.5417,
+    "end": 7.75,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 10.2917,
+    "end": 13.2917,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 13.7083,
+    "end": 13.7917,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 15.125,
+    "end": 17.125,
+    "sub": "hold"
+   }
+  ],
+  "sha256": "e9da3b08a15b1bc7a122ad5c547309deb399792b6ac92e775aed747cad08fcb7"
+ },
+ {
+  "file": "mottram_b6ff_0.mp4",
+  "source": "mottram_b6ff",
+  "genre": "nature",
+  "rep": 0,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "ddceb54837a71cdf3d47d09724842bdf4708d1ccf92d4aed429ebc946d64d983"
+ },
+ {
+  "file": "mottram_b6ff_1.mp4",
+  "source": "mottram_b6ff",
+  "genre": "nature",
+  "rep": 1,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 7.5,
+    "end": 7.6333,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 8.93
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 7.9,
+    "end": 7.9333,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 13.83
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 9.2871,
+    "end": 9.5093,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -20.79
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 10.4009,
+    "end": 10.5153,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -22.41
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 11.0333,
+    "end": 11.0667,
+    "sub": "black",
+    "visible": true,
+    "strength": 176.32
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 13.1,
+    "end": 13.1333,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 3.91
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 14.7,
+    "end": 14.7333,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 109.17
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 16.1,
+    "end": 16.7,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 11.25
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 17.245,
+    "end": 17.4646,
+    "sub": "clip",
+    "visible": true,
+    "strength": -1.14
+   }
+  ],
+  "sha256": "4ffa268f255753f94b63f4adcaffc0e067bf311ab7962f52c068258a8ad40216"
+ },
+ {
+  "file": "mottram_b6ff_2.mp4",
+  "source": "mottram_b6ff",
+  "genre": "nature",
+  "rep": 2,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 0.6667,
+    "end": 1.3,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.9333,
+    "end": 2.5667,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 1.9333,
+    "end": 2.5667,
+    "sub": "break"
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 4.4127,
+    "end": 4.5872,
+    "sub": "clip",
+    "visible": true,
+    "strength": -5.95
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 6.3333,
+    "end": 6.3667,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 3.13
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 6.8333,
+    "end": 7.6667,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 8.82
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 7.9667,
+    "end": 8.0,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 44.47
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 9.0,
+    "end": 9.0333,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 22.4
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 9.3333,
+    "end": 9.4,
+    "sub": "black",
+    "visible": true,
+    "strength": 190.23
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 10.663,
+    "end": 10.8862,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -16.07
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 10.7333,
+    "end": 10.9667,
+    "sub": "transition"
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 13.6667,
+    "end": 13.8,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 0.0
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 16.1333,
+    "end": 18.0333,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 16.4172,
+    "end": 16.6649,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -12.82
+   }
+  ],
+  "sha256": "37d448862e984827d96f7b9f110ebc097d73d89e5eb8ad254f675f202784c6ff"
+ },
+ {
+  "file": "mottram_b6ff_3.mp4",
+  "source": "mottram_b6ff",
+  "genre": "nature",
+  "rep": 3,
+  "fps": 30.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 0.9,
+    "end": 1.0667,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 4.0,
+    "end": 4.2,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 6.5667,
+    "end": 7.2,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 10.35,
+    "end": 10.6667,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 11.9333,
+    "end": 12.5667,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 15.1,
+    "end": 16.3667,
+    "sub": "hold"
+   }
+  ],
+  "sha256": "cf1597dadd1218212c08b02b0bba3788c70f66dd65b4095cf9a081c0277b971d"
+ },
+ {
+  "file": "nonmerci_2f3c_0.mp4",
+  "source": "nonmerci_2f3c",
+  "genre": "music",
+  "rep": 0,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "0c9bd550dc76b2633e8d4ed9f98e6dda93b74b30beaaaf8ae26b17b719995388"
+ },
+ {
+  "file": "nonmerci_2f3c_1.mp4",
+  "source": "nonmerci_2f3c",
+  "genre": "music",
+  "rep": 1,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 1.28,
+    "end": 1.32,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 21.13
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 5.318,
+    "end": 5.5803,
+    "sub": "clip",
+    "visible": true,
+    "strength": -6.22
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 6.2,
+    "end": 6.24,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 74.52
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 6.8091,
+    "end": 6.8602,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -19.01
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 8.6,
+    "end": 8.64,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 12.35
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 8.6231,
+    "end": 8.7165,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -25.79
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 10.04,
+    "end": 10.84,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 9.34
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 12.08,
+    "end": 12.52,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 49.51
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 15.52,
+    "end": 15.6,
+    "sub": "black",
+    "visible": true,
+    "strength": 107.88
+   }
+  ],
+  "sha256": "5c8f18f88ffecb0d6974ea5da53ec3defd39b2638abda8f7dfc5f8a1cb7bc5bc"
+ },
+ {
+  "file": "nonmerci_2f3c_2.mp4",
+  "source": "nonmerci_2f3c",
+  "genre": "music",
+  "rep": 2,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 1.48,
+    "end": 1.72,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 2.88,
+    "end": 3.76,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 5.56,
+    "end": 6.0,
+    "sub": "stutter"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 7.1176,
+    "end": 7.2182,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -21.69
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 7.36,
+    "end": 7.4,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 51.31
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 8.64,
+    "end": 9.52,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 9.96,
+    "end": 10.0,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 16.64
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 10.44,
+    "end": 10.48,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 11.04,
+    "end": 11.12,
+    "sub": "black",
+    "visible": true,
+    "strength": 121.75
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.04,
+    "end": 12.08,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 27.35
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 13.72,
+    "end": 13.92,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 0.6
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 14.7082,
+    "end": 14.785,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -22.21
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 16.6787,
+    "end": 16.828,
+    "sub": "clip",
+    "visible": true,
+    "strength": -1.41
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 17.08,
+    "end": 17.88,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 10.1
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 19.24,
+    "end": 19.28,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "e17ff30151dc3ef0858ca08a81a6ce2f204c886e653795eed70533990cc0d7ec"
+ },
+ {
+  "file": "nonmerci_2f3c_3.mp4",
+  "source": "nonmerci_2f3c",
+  "genre": "music",
+  "rep": 3,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 3.68,
+    "end": 4.12,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 6.6,
+    "end": 6.64,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 7.52,
+    "end": 8.84,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 12.88,
+    "end": 12.96,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 16.84,
+    "end": 17.72,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.6,
+    "end": 19.04,
+    "sub": "stutter"
+   }
+  ],
+  "sha256": "b207d433e03eafa232a71a00ec89bdcb9f75c9f4ea7c10600ab7ef0bb0627403"
+ },
+ {
+  "file": "nuttybuddies_624b_0.mp4",
+  "source": "nuttybuddies_624b",
+  "genre": "music",
+  "rep": 0,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "08e6b1f5830a3ffa2fb1599870f9c16fc675c57dbc0834edb1005343d548801d"
+ },
+ {
+  "file": "nuttybuddies_624b_1.mp4",
+  "source": "nuttybuddies_624b",
+  "genre": "music",
+  "rep": 1,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 1.9238,
+    "end": 2.1285,
+    "sub": "clip",
+    "visible": true,
+    "strength": -2.84
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 6.25,
+    "end": 6.2917,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 2.15
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 7.4167,
+    "end": 8.2083,
+    "sub": "flicker",
+    "visible": false,
+    "strength": 5.44
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 7.9131,
+    "end": 8.1131,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -9.9
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 8.75,
+    "end": 9.0,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 7.12
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 10.375,
+    "end": 10.4167,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 15.42
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 11.293,
+    "end": 11.4274,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -15.08
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.9167,
+    "end": 12.9583,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 23.86
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 14.8333,
+    "end": 14.875,
+    "sub": "black",
+    "visible": true,
+    "strength": 17.97
+   }
+  ],
+  "sha256": "92fea5afcdf69c721de234b59b6f1ab353d919aa969ff420622c80dbbf9f8454"
+ },
+ {
+  "file": "nuttybuddies_624b_2.mp4",
+  "source": "nuttybuddies_624b",
+  "genre": "music",
+  "rep": 2,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 0.7917,
+    "end": 1.7917,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 2.7917,
+    "end": 2.8333,
+    "sub": "black",
+    "visible": true,
+    "strength": 21.42
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 3.1086,
+    "end": 3.2284,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -11.96
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 4.1667,
+    "end": 5.6667,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 7.6667,
+    "end": 7.7083,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 12.0
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 8.1667,
+    "end": 8.2083,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 9.75,
+    "end": 10.9167,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 4.6
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 12.7924,
+    "end": 13.0015,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -21.98
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 13.625,
+    "end": 14.0833,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 7.62
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 15.625,
+    "end": 15.6667,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.1667,
+    "end": 18.2083,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 16.97
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 19.0417,
+    "end": 19.0833,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 26.28
+   }
+  ],
+  "sha256": "b6f1ac448b8171d382a0ae041c00c670f230aab5fca114df7032a59299ed1c24"
+ },
+ {
+  "file": "nuttybuddies_624b_3.mp4",
+  "source": "nuttybuddies_624b",
+  "genre": "music",
+  "rep": 3,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 2.625,
+    "end": 3.0833,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 6.75,
+    "end": 7.0833,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 13.1667,
+    "end": 13.625,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 14.5833,
+    "end": 14.625,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 15.875,
+    "end": 16.3333,
+    "sub": "break"
+   }
+  ],
+  "sha256": "511e5f952ab4e4a58cb03fcc27c02b82b8c630cd97451cb109f66824bb9c4356"
+ },
+ {
+  "file": "pabloperez_5842_0.mp4",
+  "source": "pabloperez_5842",
+  "genre": "music",
+  "rep": 0,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "053a247f5cac7a887a6c1005de5b84cf7668122e5b1d0e8b304a04261a0df0a4"
+ },
+ {
+  "file": "pabloperez_5842_1.mp4",
+  "source": "pabloperez_5842",
+  "genre": "music",
+  "rep": 1,
+  "fps": 25.0,
+  "seconds": 20.04,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 4.6235,
+    "end": 4.818,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -16.46
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 5.587,
+    "end": 5.9536,
+    "sub": "clip",
+    "visible": true,
+    "strength": -6.64
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 6.36,
+    "end": 7.32,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 4.63
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 8.48,
+    "end": 8.52,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 24.71
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 10.88,
+    "end": 10.92,
+    "sub": "black",
+    "visible": true,
+    "strength": 127.36
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 16.0,
+    "end": 16.04,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 1.67
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 16.6831,
+    "end": 16.8039,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -15.97
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 17.56,
+    "end": 18.04,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 2.43
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.56,
+    "end": 18.6,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 20.58
+   }
+  ],
+  "sha256": "8515bad7f18c69fde014eeb2c5a10577ab7eeca380a6832927b28ccc1258064b"
+ },
+ {
+  "file": "pabloperez_5842_2.mp4",
+  "source": "pabloperez_5842",
+  "genre": "music",
+  "rep": 2,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 2.32,
+    "end": 2.36,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 23.25
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 3.28,
+    "end": 4.48,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 5.3403,
+    "end": 5.5891,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -19.57
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 5.76,
+    "end": 5.8,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 6.2322,
+    "end": 6.5863,
+    "sub": "clip",
+    "visible": true,
+    "strength": -6.75
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 7.6,
+    "end": 7.64,
+    "sub": "black",
+    "visible": true,
+    "strength": 127.71
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 8.2,
+    "end": 8.4,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 8.4,
+    "end": 8.8,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 9.48,
+    "end": 9.68,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 76.21
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 11.04,
+    "end": 11.08,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 5.4
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 11.76,
+    "end": 12.16,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 12.52,
+    "end": 12.72,
+    "sub": "transition"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 13.12,
+    "end": 13.96,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 5.18
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 13.3869,
+    "end": 13.5832,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -17.97
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 17.52,
+    "end": 17.56,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 1.98
+   }
+  ],
+  "sha256": "8b16a07e9dd9c34b4d52efcbed0a310b4f3c32b29c7573d53f16fc08dde7891d"
+ },
+ {
+  "file": "pabloperez_5842_3.mp4",
+  "source": "pabloperez_5842",
+  "genre": "music",
+  "rep": 3,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 0.72,
+    "end": 1.52,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 2.36,
+    "end": 2.4,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 4.72,
+    "end": 4.76,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 10.0,
+    "end": 10.24,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 14.24,
+    "end": 15.44,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 14.76,
+    "end": 14.96,
+    "sub": "break"
+   }
+  ],
+  "sha256": "452a1fde2791db7df5e99f3d056d10c63e2f4f8f933fb0cabcc08d4adadbad87"
+ },
+ {
+  "file": "pavanello_65b2_0.mp4",
+  "source": "pavanello_65b2",
+  "genre": "film",
+  "rep": 0,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "bede2566bb78742b5eb75acb6f6ac94a105ac2b306b686f8d11e634a73e4b8b5"
+ },
+ {
+  "file": "pavanello_65b2_1.mp4",
+  "source": "pavanello_65b2",
+  "genre": "film",
+  "rep": 1,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 2.4583,
+    "end": 2.5,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 2.18
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 4.9167,
+    "end": 4.9583,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 103.89
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 7.5,
+    "end": 8.125,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 6.79
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 9.0833,
+    "end": 9.125,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 8.79
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 9.7083,
+    "end": 9.875,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 57.05
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 17.5,
+    "end": 17.5833,
+    "sub": "black",
+    "visible": false,
+    "strength": 3.05
+   }
+  ],
+  "sha256": "12140101787fb54541cb6607fd84fb6118e55c52c6d630a83195d1d936c99dba"
+ },
+ {
+  "file": "pavanello_65b2_2.mp4",
+  "source": "pavanello_65b2",
+  "genre": "film",
+  "rep": 2,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 2.1667,
+    "end": 2.2083,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 3.0833,
+    "end": 4.3333,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 5.5833,
+    "end": 6.2083,
+    "sub": "stutter"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 6.6667,
+    "end": 6.75,
+    "sub": "black",
+    "visible": true,
+    "strength": 154.72
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 7.4167,
+    "end": 7.5417,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 8.6667,
+    "end": 10.5417,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 11.0417,
+    "end": 11.0833,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 5.52
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 11.75,
+    "end": 12.375,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.8333,
+    "end": 12.875,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 106.91
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 13.5417,
+    "end": 13.5833,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 1.12
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 14.4167,
+    "end": 15.3333,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 4.24
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 16.4583,
+    "end": 16.6667,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 13.68
+   }
+  ],
+  "sha256": "00b164b539c0b4dc6b0075cc171f72c48545358f6e9b066fb75c21edeb8d9131"
+ },
+ {
+  "file": "pavanello_65b2_3.mp4",
+  "source": "pavanello_65b2",
+  "genre": "film",
+  "rep": 3,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 2.9167,
+    "end": 3.2083,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 9.0833,
+    "end": 9.6667,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 11.3333,
+    "end": 11.9167,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 12.5,
+    "end": 13.0833,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.1667,
+    "end": 18.25,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "d013a567a30d57fabacfcbcfedd15da211d7aee2afb13f54409f0c144e9351f2"
+ },
+ {
+  "file": "pavanello_ae5b_0.mp4",
+  "source": "pavanello_ae5b",
+  "genre": "music",
+  "rep": 0,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "13eace1b39731c7a7c2ffb55ad3865b4f54933ebaa23ba426654197f2aae46ae"
+ },
+ {
+  "file": "pavanello_ae5b_1.mp4",
+  "source": "pavanello_ae5b",
+  "genre": "music",
+  "rep": 1,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 7.3333,
+    "end": 7.375,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 8.41
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 8.5417,
+    "end": 8.5833,
+    "sub": "black",
+    "visible": true,
+    "strength": 101.81
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 11.5417,
+    "end": 12.0417,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 5.08
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 14.5417,
+    "end": 14.5833,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 4.11
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 15.0417,
+    "end": 15.625,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 7.31
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 16.625,
+    "end": 16.6667,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 43.35
+   }
+  ],
+  "sha256": "07e0d448495e51f00560e49c57529e34e76839de8dd771def70801f92cb75d22"
+ },
+ {
+  "file": "pavanello_ae5b_2.mp4",
+  "source": "pavanello_ae5b",
+  "genre": "music",
+  "rep": 2,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 2.2917,
+    "end": 3.4583,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 3.9167,
+    "end": 3.9583,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 42.83
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 4.875,
+    "end": 4.9167,
+    "sub": "black",
+    "visible": true,
+    "strength": 103.51
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 9.2083,
+    "end": 9.7917,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 10.375,
+    "end": 12.125,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 12.6667,
+    "end": 12.7917,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 13.8333,
+    "end": 14.4167,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 15.375,
+    "end": 15.4167,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 7.91
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 15.9583,
+    "end": 16.0,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 29.11
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 17.1667,
+    "end": 17.6667,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 9.5
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 18.2083,
+    "end": 19.0833,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 7.89
+   }
+  ],
+  "sha256": "b8fd143e35df39ca9ec1fd62a7d1a1209a27abde00d4d9ee4b7a16a5f6da822c"
+ },
+ {
+  "file": "pavanello_ae5b_3.mp4",
+  "source": "pavanello_ae5b",
+  "genre": "music",
+  "rep": 3,
+  "fps": 24.0,
+  "seconds": 20.04,
+  "events": [
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 2.4167,
+    "end": 3.0,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 4.7917,
+    "end": 6.5417,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 7.375,
+    "end": 7.5833,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 10.8333,
+    "end": 11.4167,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 14.5,
+    "end": 14.5833,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 18.625,
+    "end": 19.2083,
+    "sub": "strobe"
+   }
+  ],
+  "sha256": "7186bc0ec4ca20854d3dfe22e46099915b03baebdb0a3e14d7915b355e95644f"
+ },
+ {
+  "file": "pavanello_c8d9_0.mp4",
+  "source": "pavanello_c8d9",
+  "genre": "film",
+  "rep": 0,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "65689d3ab32e31fb90504c597494959e57ba2dc3cd884d4d05dd7c5ff7d7e7e9"
+ },
+ {
+  "file": "pavanello_c8d9_1.mp4",
+  "source": "pavanello_c8d9",
+  "genre": "film",
+  "rep": 1,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 2.125,
+    "end": 3.0417,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 7.61
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 11.7917,
+    "end": 11.8333,
+    "sub": "black",
+    "visible": true,
+    "strength": 139.02
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 12.25,
+    "end": 12.6667,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 12.33
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 13.7917,
+    "end": 13.8333,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 18.12
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 14.375,
+    "end": 14.4167,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 14.71
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.2083,
+    "end": 18.25,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 96.94
+   }
+  ],
+  "sha256": "8d9f9d151c7ec4454f5a33f1c32f3f602d15657e33280f8a22a76d87260d1082"
+ },
+ {
+  "file": "pavanello_c8d9_2.mp4",
+  "source": "pavanello_c8d9",
+  "genre": "film",
+  "rep": 2,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 0.9167,
+    "end": 0.9583,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 1.625,
+    "end": 2.125,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 12.01
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 3.375,
+    "end": 3.4167,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 11.84
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 5.9167,
+    "end": 6.1667,
+    "sub": "transition"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 7.2917,
+    "end": 7.9167,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 5.39
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 8.4583,
+    "end": 8.5,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 11.95
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 10.9583,
+    "end": 11.0417,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 13.4167,
+    "end": 13.4583,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 138.77
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 14.4167,
+    "end": 15.0833,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 17.0417,
+    "end": 17.7083,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 19.0417,
+    "end": 19.0833,
+    "sub": "black",
+    "visible": false,
+    "strength": 7.17
+   }
+  ],
+  "sha256": "9db83197452c3b886ac4bd5676abe84c60681abf00abae4e9337c8ed65a0f8fa"
+ },
+ {
+  "file": "pavanello_c8d9_3.mp4",
+  "source": "pavanello_c8d9",
+  "genre": "film",
+  "rep": 3,
+  "fps": 24.0,
+  "seconds": 20.04,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.625,
+    "end": 2.1667,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 4.5833,
+    "end": 4.625,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 5.375,
+    "end": 5.9167,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 15.5417,
+    "end": 15.5833,
+    "sub": "flash"
+   }
+  ],
+  "sha256": "24d5fb6c79aa6987f66f18f7dc671ba84f37fcd0145f2d95eac6d4040f00133b"
+ },
+ {
+  "file": "pixelflowers_b346_0.mp4",
+  "source": "pixelflowers_b346",
+  "genre": "abstract",
+  "rep": 0,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "4d115ec2d900a173e382ce60a4ce9831fa8617514ce468f6a9279cc96af71827"
+ },
+ {
+  "file": "pixelflowers_b346_1.mp4",
+  "source": "pixelflowers_b346",
+  "genre": "abstract",
+  "rep": 1,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 1.6072,
+    "end": 1.7804,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -9.7
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 3.4167,
+    "end": 3.4583,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 88.17
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 3.8816,
+    "end": 3.9704,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -10.99
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 4.2083,
+    "end": 4.25,
+    "sub": "black",
+    "visible": true,
+    "strength": 65.39
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 8.3006,
+    "end": 8.5021,
+    "sub": "clip",
+    "visible": true,
+    "strength": 1.39
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 8.9167,
+    "end": 10.3333,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 5.95
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 16.25,
+    "end": 16.2917,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 135.58
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 17.2917,
+    "end": 17.3333,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 0.0
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 18.2083,
+    "end": 18.5833,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 32.04
+   }
+  ],
+  "sha256": "14a223abd438c57fb9823d92fab78140c541681ff0951dcaf0d2f4f7a0da58d0"
+ },
+ {
+  "file": "pixelflowers_b346_2.mp4",
+  "source": "pixelflowers_b346",
+  "genre": "abstract",
+  "rep": 2,
+  "fps": 24.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 0.6667,
+    "end": 0.7083,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 129.37
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.6667,
+    "end": 1.75,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 3.25,
+    "end": 3.4583,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 83.32
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 4.4583,
+    "end": 4.5,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 5.2917,
+    "end": 5.5833,
+    "sub": "dip"
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 6.5812,
+    "end": 6.83,
+    "sub": "clip",
+    "visible": true,
+    "strength": 8.31
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 7.4325,
+    "end": 7.6351,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -3.83
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 8.9167,
+    "end": 9.25,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 9.9583,
+    "end": 10.375,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 10.875,
+    "end": 11.75,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 8.02
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 12.25,
+    "end": 12.3333,
+    "sub": "black",
+    "visible": true,
+    "strength": 164.71
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 13.75,
+    "end": 13.7917,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 57.74
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 15.8544,
+    "end": 15.9436,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -1.7
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 16.9167,
+    "end": 17.3333,
+    "sub": "stutter"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.2083,
+    "end": 18.25,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 33.84
+   }
+  ],
+  "sha256": "50357d3125517b758fad33004220d3ba39b7a3b13120d3cb5de8822f4431cec4"
+ },
+ {
+  "file": "pixelflowers_b346_3.mp4",
+  "source": "pixelflowers_b346",
+  "genre": "abstract",
+  "rep": 3,
+  "fps": 24.0,
+  "seconds": 20.04,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.2917,
+    "end": 1.4583,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 2.375,
+    "end": 2.4167,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 10.0,
+    "end": 10.9167,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 12.0208,
+    "end": 12.25,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 13.125,
+    "end": 14.5,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 16.25,
+    "end": 16.7083,
+    "sub": "stutter"
+   }
+  ],
+  "sha256": "d85c01969f60c2a0592b529277456c0f268734e61e20993e4a5cae7e3a580ab6"
+ },
+ {
+  "file": "planeteboumboum_27ba_0.mp4",
+  "source": "planeteboumboum_27ba",
+  "genre": "music",
+  "rep": 0,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "363e7dbde5a9b320778e3a63e86cde82180b525345c4ea177e71fd382373773b"
+ },
+ {
+  "file": "planeteboumboum_27ba_1.mp4",
+  "source": "planeteboumboum_27ba",
+  "genre": "music",
+  "rep": 1,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 2.16,
+    "end": 3.16,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 4.23
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 2.4498,
+    "end": 2.5688,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -7.82
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 3.7473,
+    "end": 4.0479,
+    "sub": "clip",
+    "visible": true,
+    "strength": -0.73
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 3.76,
+    "end": 3.84,
+    "sub": "black",
+    "visible": true,
+    "strength": 100.62
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 5.88,
+    "end": 5.92,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 75.26
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 8.88,
+    "end": 8.92,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 76.0
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 9.28,
+    "end": 9.32,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 75.53
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 16.28,
+    "end": 16.56,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 28.15
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 19.2078,
+    "end": 19.262,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -8.05
+   }
+  ],
+  "sha256": "ead99d444018b2e7ed0847c078148b098e1778112aec98a44e5d62e63fdb30af"
+ },
+ {
+  "file": "planeteboumboum_27ba_2.mp4",
+  "source": "planeteboumboum_27ba",
+  "genre": "music",
+  "rep": 2,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 0.92,
+    "end": 0.96,
+    "sub": "corrupt",
+    "visible": false,
+    "strength": 23.2
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 1.96,
+    "end": 2.0,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 49.92
+   },
+   {
+    "label": "mistake",
+    "kind": "clip",
+    "start": 2.1761,
+    "end": 2.5727,
+    "sub": "clip",
+    "visible": true,
+    "strength": 7.12
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 2.6,
+    "end": 3.68,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 7.76
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 5.04,
+    "end": 5.2,
+    "sub": "freeze",
+    "visible": true,
+    "strength": 27.15
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 7.84,
+    "end": 7.92,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 7.9725,
+    "end": 8.0277,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -3.77
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 8.48,
+    "end": 9.28,
+    "sub": "hold"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 10.8,
+    "end": 10.88,
+    "sub": "black",
+    "visible": true,
+    "strength": 107.31
+   },
+   {
+    "label": "mistake",
+    "kind": "dropout",
+    "start": 10.9579,
+    "end": 11.0699,
+    "sub": "dropout",
+    "visible": true,
+    "strength": -3.08
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 12.76,
+    "end": 12.84,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 16.32,
+    "end": 16.72,
+    "sub": "stutter"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 18.8,
+    "end": 18.84,
+    "sub": "disorder",
+    "visible": true,
+    "strength": 41.91
+   }
+  ],
+  "sha256": "ab65b422c7ca3c2b6a72c34d1f2d53deb860ad9ccb0b836048b6adcfa5fdb750"
+ },
+ {
+  "file": "planeteboumboum_27ba_3.mp4",
+  "source": "planeteboumboum_27ba",
+  "genre": "music",
+  "rep": 3,
+  "fps": 25.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "style",
+    "kind": "clip",
+    "start": 0,
+    "end": 20.0,
+    "sub": "loud_master"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 2.28,
+    "end": 2.32,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 5.6,
+    "end": 6.4,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 6.88,
+    "end": 7.28,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 11.92,
+    "end": 12.0,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "dropout",
+    "start": 18.44,
+    "end": 18.64,
+    "sub": "break"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.64,
+    "end": 19.04,
+    "sub": "stutter"
+   }
+  ],
+  "sha256": "9437ac34bf1e42028fe34bc4e00cc943391369e207838f828d177f7062c5df2c"
+ },
+ {
+  "file": "tonton_a7ca_0.mp4",
+  "source": "tonton_a7ca",
+  "genre": "screen",
+  "rep": 0,
+  "fps": 60.0,
+  "seconds": 20.0,
+  "events": [],
+  "sha256": "765ea9073157c3747ae2eabe132ba6deee57fb5110cc172067740836879c17b1"
+ },
+ {
+  "file": "tonton_a7ca_1.mp4",
+  "source": "tonton_a7ca",
+  "genre": "screen",
+  "rep": 1,
+  "fps": 60.0,
+  "seconds": 20.0,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 0.85,
+    "end": 1.0333,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 0.73
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 3.1667,
+    "end": 3.1833,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 21.79
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 5.35,
+    "end": 5.3667,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 27.92
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 7.6,
+    "end": 8.3167,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 5.35
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 12.85,
+    "end": 12.8667,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 0.04
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 13.6833,
+    "end": 13.7167,
+    "sub": "black",
+    "visible": true,
+    "strength": 30.04
+   }
+  ],
+  "sha256": "9ffa459ed3ffc0ca56c08924b08d26aa1293ced26b1c4694a69db58d73606605"
+ },
+ {
+  "file": "tonton_a7ca_2.mp4",
+  "source": "tonton_a7ca",
+  "genre": "screen",
+  "rep": 2,
+  "fps": 60.0,
+  "seconds": 20.02,
+  "events": [
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 0.5667,
+    "end": 1.7,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 4.55,
+    "end": 4.65,
+    "sub": "transition"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 5.0833,
+    "end": 5.1,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 0.79
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 6.3,
+    "end": 6.3167,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 1.29
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 10.2167,
+    "end": 11.9167,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 12.1667,
+    "end": 12.8833,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 9.31
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 13.0667,
+    "end": 13.6333,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 14.55,
+    "end": 14.5667,
+    "sub": "foreign",
+    "visible": false,
+    "strength": 0.42
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 14.7667,
+    "end": 14.7833,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 14.9333,
+    "end": 14.95,
+    "sub": "black",
+    "visible": true,
+    "strength": 29.46
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 18.55,
+    "end": 18.6167,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 0.01
+   }
+  ],
+  "sha256": "d7e63dae4c1f9ff53980c9059af8b557f3788b5b87cdf189f24ea2a25d4eb6a2"
+ },
+ {
+  "file": "tonton_a7ca_3.mp4",
+  "source": "tonton_a7ca",
+  "genre": "screen",
+  "rep": 3,
+  "fps": 60.0,
+  "seconds": 20.02,
+  "events": [
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 3.3667,
+    "end": 3.4333,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 4.7167,
+    "end": 6.05,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 9.4333,
+    "end": 9.5667,
+    "sub": "transition"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 10.1,
+    "end": 10.7667,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 15.5,
+    "end": 15.5333,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 16.85,
+    "end": 18.1833,
+    "sub": "hold"
+   }
+  ],
+  "sha256": "a9aceb4e19ffe5f29ac8a780ff2dc9201f55e2f54245e97fcbb113ec9563048f"
+ },
+ {
+  "file": "zfootage_b3ea_0.mp4",
+  "source": "zfootage_b3ea",
+  "genre": "abstract",
+  "rep": 0,
+  "fps": 29.97,
+  "seconds": 19.99,
+  "events": [],
+  "sha256": "c62c3a5cd0af169ba54b4c8bfef0c91d61fc082be31d22ab2a5ad498dbc79a3b"
+ },
+ {
+  "file": "zfootage_b3ea_1.mp4",
+  "source": "zfootage_b3ea",
+  "genre": "abstract",
+  "rep": 1,
+  "fps": 29.97,
+  "seconds": 19.99,
+  "events": [
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 0.7007,
+    "end": 0.7341,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 4.21
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 5.4721,
+    "end": 5.5389,
+    "sub": "black",
+    "visible": true,
+    "strength": 33.3
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 10.4104,
+    "end": 10.4438,
+    "sub": "disorder",
+    "visible": false,
+    "strength": 2.88
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 11.2446,
+    "end": 11.2779,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 24.8
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 14.3143,
+    "end": 14.648,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 3.45
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 17.4842,
+    "end": 18.5853,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 6.86
+   }
+  ],
+  "sha256": "429627da7ede5c16a40cbc7bca5379d3f6ff9c8ac8ad15ed8cc7694cc8186454"
+ },
+ {
+  "file": "zfootage_b3ea_2.mp4",
+  "source": "zfootage_b3ea",
+  "genre": "abstract",
+  "rep": 2,
+  "fps": 29.97,
+  "seconds": 19.99,
+  "events": [
+   {
+    "label": "style",
+    "kind": "freeze",
+    "start": 1.0677,
+    "end": 1.6016,
+    "sub": "hold"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 2.1688,
+    "end": 2.7027,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 3.7704,
+    "end": 4.004,
+    "sub": "dip"
+   },
+   {
+    "label": "mistake",
+    "kind": "black",
+    "start": 4.5379,
+    "end": 4.5712,
+    "sub": "black",
+    "visible": true,
+    "strength": 33.9
+   },
+   {
+    "label": "mistake",
+    "kind": "flicker",
+    "start": 5.2386,
+    "end": 6.6066,
+    "sub": "flicker",
+    "visible": true,
+    "strength": 6.49
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 7.7411,
+    "end": 7.7744,
+    "sub": "foreign",
+    "visible": true,
+    "strength": 13.85
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 8.0747,
+    "end": 8.1415,
+    "sub": "flash"
+   },
+   {
+    "label": "mistake",
+    "kind": "freeze",
+    "start": 10.4438,
+    "end": 10.6773,
+    "sub": "freeze",
+    "visible": false,
+    "strength": 2.62
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 11.9786,
+    "end": 12.012,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 6.18
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 13.9806,
+    "end": 15.5822,
+    "sub": "strobe"
+   },
+   {
+    "label": "mistake",
+    "kind": "glitch",
+    "start": 17.6176,
+    "end": 17.651,
+    "sub": "corrupt",
+    "visible": true,
+    "strength": 11.23
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 18.8522,
+    "end": 19.3861,
+    "sub": "stutter"
+   }
+  ],
+  "sha256": "64bbb6f2662ba9e728ac994e71ce19cfae397241794c437c7052ff177ddf6842"
+ },
+ {
+  "file": "zfootage_b3ea_3.mp4",
+  "source": "zfootage_b3ea",
+  "genre": "abstract",
+  "rep": 3,
+  "fps": 29.97,
+  "seconds": 19.99,
+  "events": [
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 1.635,
+    "end": 1.6683,
+    "sub": "flash"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 2.2022,
+    "end": 2.7361,
+    "sub": "stutter"
+   },
+   {
+    "label": "style",
+    "kind": "flicker",
+    "start": 5.5055,
+    "end": 7.1071,
+    "sub": "strobe"
+   },
+   {
+    "label": "style",
+    "kind": "black",
+    "start": 7.7077,
+    "end": 7.9079,
+    "sub": "dip"
+   },
+   {
+    "label": "style",
+    "kind": "glitch",
+    "start": 12.1121,
+    "end": 12.3123,
+    "sub": "transition"
+   }
+  ],
+  "sha256": "aa96c34db2506050a26387f2709ac7808bfac8039bb81923383eb07bed589512"
+ }
+]
