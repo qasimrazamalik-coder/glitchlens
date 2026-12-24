@@ -1,0 +1,22 @@
+name: Missed mistake or false alarm
+description: GlitchLens missed a real mistake, or called a style choice a mistake
+labels: [detection]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Which one?
+      options: [It missed a mistake, It flagged a style choice, It repaired something badly]
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes:
+      label: Output of `glitchlens scan FILE --all --json`
+      render: json
+    validations: { required: true }
+  - type: textarea
+    id: truth
+    attributes:
+      label: What is really there, and at which time?
+      description: If the video is openly licensed, please add a link. Do not attach private footage.
+    validations: { required: true }

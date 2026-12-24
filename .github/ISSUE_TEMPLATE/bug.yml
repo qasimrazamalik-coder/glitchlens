@@ -1,0 +1,21 @@
+name: Something does not work
+description: An error, a crash or a wrong repair
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: command
+    attributes:
+      label: The command or tool call and its full answer
+      render: text
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: Output of `glitchlens --version`, your Python version and operating system
+    validations: { required: true }

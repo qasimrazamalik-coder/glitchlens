@@ -58,7 +58,8 @@ ignore = ["PLR0913", "PLR0917", "PLW2901", "PLR1702", "PLR0912", "PLR0915", "PLR
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S603", "S607"]
-"benchmarks/*" = ["S", "E402", "PTH"]
+"benchmarks/*" = ["S", "E402", "PTH", "PLW0603"]
+"tools/*" = ["S603", "S607"]
 
 [tool.mypy]
 python_version = "3.11"
