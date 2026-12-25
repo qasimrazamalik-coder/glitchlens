@@ -80,6 +80,9 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
 
     free_pic, free_snd = np.ones(n, bool), np.ones(m, bool)
     for i, c in enumerate(c0):
+        asked = chosen is None or i in chosen
+        if not asked:
+            continue  # nobody repaired it; whether it changed anyway is part of the check of the rest
         a, b = c.start - MARGIN, c.end + MARGIN
         h = _hops(s0, a, b)
         f0, f1 = max(0, c.f0 - 5), min(n, c.f1 + 5)
@@ -90,9 +93,8 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
             touched = bool(change[c.f0 : max(c.f0 + 1, c.f1)].max(initial=0) > 0.8)
             if touched:
                 free_pic[f0:f1] = False
-        asked = chosen is None or i in chosen
         if not touched:
-            if asked and (c.verdict == "mistake" or chosen is not None):
+            if c.verdict == "mistake" or chosen is not None:
                 checks.append(Check(i, c.kind, c.start, c.end, c.f0, c.f1, "left", "not changed in the new file"))
             continue
         still = [x for x in c1 if _alike(x.kind, c.kind) and x.start < c.end + 0.05 and x.end > c.start - 0.05]
@@ -110,9 +112,18 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
             detail = f"brightness wobble {w0:.1f}% before, {w1:.1f}% after"
         checks.append(Check(i, c.kind, c.start, c.end, c.f0, c.f1, "pass" if gone else "fail", detail))
     known = [(c.kind, c.start, c.end) for c in c0]
+
+    def changed(x: Candidate) -> bool:
+        """A borderline case can cross a limit after new encoding. It is new only if the video differs there."""
+        if x.kind in SOUND:
+            h = _hops(s0, x.start, x.end)
+            flatter = x.kind == "clip" and len(s0.crush[h]) and float(np.median(s1.crush[h])) > 1.5 * float(np.median(s0.crush[h])) + 0.05
+            return bool(flatter) or float(loud[h].max(initial=0)) > 1.0
+        return float(change[max(0, x.f0 - 1) : x.f1 + 1].max(initial=0)) > 0.8
+
     new = [
         x for x in c1
-        if x.verdict != "style" and not any(_alike(k, x.kind) and x.start < b + 0.1 and x.end > a - 0.1 for k, a, b in known)
+        if x.verdict != "style" and changed(x) and not any(_alike(k, x.kind) and x.start < b + 0.1 and x.end > a - 0.1 for k, a, b in known)
     ]  # fmt: skip
     if free_pic.any():
         worst = float(change[free_pic].max())

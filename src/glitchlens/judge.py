@@ -34,7 +34,7 @@ RAW = {
 CONTEXT = (
     "log_dur", "beat_dist", "beat_dist_end", "beat_strength", "onset", "onset_end", "cut_dist", "cut_dist_end", "cuts_per_min",
     "same_per_min", "same_gap", "same_regular", "same_like", "near_any", "video_motion", "still_share", "seen_before", "seen_near",
-    "sound_step", "picture_step", "loud", "edge_dist",
+    "sound_step", "picture_step", "loud", "edge_dist", "busy", "busy_far", "busy_top", "step_in", "step_out",
 )  # fmt: skip
 
 
@@ -101,6 +101,16 @@ def add_features(cands: list[Candidate], s: Signals, r: Rhythm) -> None:
         }
         i0, i1 = max(0, c.f0 - 1), min(s.n - 1, c.f1)
         f["picture_step"] = float(s.diff[0][max(1, i0) : i1 + 1].max()) if s.n > 1 else 0.0
+        # Where strong lights flash or tape noise jumps all the time, one more jump means little.
+        own = max(f["picture_step"], 1.0)
+        near_d = np.r_[s.diff[0][max(1, c.f0 - 13) : max(1, c.f0 - 1)], s.diff[0][c.f1 + 2 : c.f1 + 14]]
+        w3 = round(3 * s.fps)
+        far_d = np.r_[s.diff[0][max(1, c.f0 - w3) : max(1, c.f0 - 1)], s.diff[0][c.f1 + 2 : c.f1 + w3]]
+        f["busy"] = float((near_d > 0.35 * own).mean()) if len(near_d) else 0.0
+        f["busy_far"] = float((far_d > 0.35 * own).mean()) if len(far_d) else 0.0
+        f["busy_top"] = float(min(4.0, np.sort(far_d)[-3:].mean() / own)) if len(far_d) else 0.0
+        f["step_in"] = _level(s, c.start, c.start + 0.04) - _level(s, c.start - 0.05, c.start - 0.005) if len(s.rms) else 0.0
+        f["step_out"] = _level(s, c.end - 0.04, c.end) - _level(s, c.end + 0.005, c.end + 0.05) if len(s.rms) else 0.0
         # Has this exact picture been shown elsewhere? A stray copy points to a mistake.
         far = near = 40.0
         if c.kind in ("glitch", "black") and s.n > 20:
@@ -184,6 +194,10 @@ WORDS: dict[str, tuple[Phrase, Phrase]] = {
         lambda f: "brightness wavers a little on every frame, not in clear flashes" if f["strobe"] == 0 else None,
         lambda f: "it is a series of separate full flashes" if f["strobe"] > 0 else None,
     ),
+    "busy": (
+        lambda f: "the picture around it is calm" if f["busy"] < 0.05 else None,
+        lambda f: "the picture jumps like this all the time around it" if f["busy"] > 0.2 else None,
+    ),
     "sound_step": (
         lambda f: "the sound carries on unchanged" if f["sound_step"] < 3 else None,
         lambda f: "picture and sound change together" if f["sound_step"] >= 6 else None,
@@ -192,7 +206,7 @@ WORDS: dict[str, tuple[Phrase, Phrase]] = {
 ALIAS = {
     "same_gap": "same_per_min", "same_like": "same_per_min", "same_regular": "same_per_min", "near_any": "same_per_min", "amp": "strobe",
     "even": "strobe", "alternation": "strobe", "jump": "strobe", "onset_end": "onset", "cut_dist_end": "cut_dist", "at_cut": "cut_dist",
-    "above": "over", "density": "share", "seen_near": "seen_before", "near": "edge", "ratio": "edge",
+    "above": "over", "busy_far": "busy", "busy_top": "busy", "step_in": "over", "step_out": "over", "density": "share", "seen_near": "seen_before", "near": "edge", "ratio": "edge",
 }  # fmt: skip
 
 

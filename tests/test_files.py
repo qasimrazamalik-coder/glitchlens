@@ -151,3 +151,15 @@ def test_missing_file_and_folder(tmp_path: Path) -> None:
 def test_unknown_id(bad: Path) -> None:
     with pytest.raises(GlitchLensError, match="no item #99"):
         core.look(bad, [99])
+
+
+def test_running_out_of_memory_is_explained(good: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from glitchlens.errors import OutOfMemory
+
+    def full(_: object) -> None:
+        raise MemoryError
+
+    monkeypatch.setattr(core.media, "read", full)
+    core._cache.clear()
+    with pytest.raises(OutOfMemory, match="Close other programs"):
+        core.scan(good)

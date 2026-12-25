@@ -22,8 +22,8 @@ warnings.filterwarnings("ignore")
 
 
 def fresh(n: int) -> GradientBoostingClassifier:
-    return GradientBoostingClassifier(n_estimators=90, max_depth=3, learning_rate=0.08, subsample=0.7, max_features=0.5,
-                                      min_samples_leaf=max(4, n // 80), random_state=0)  # fmt: skip
+    return GradientBoostingClassifier(n_estimators=150, max_depth=4, learning_rate=0.05, subsample=0.7, max_features=0.5,
+                                      min_samples_leaf=max(4, n // 120), random_state=0)  # fmt: skip
 
 
 def pack(g: GradientBoostingClassifier, a: float, b: float, mid: np.ndarray) -> dict:
@@ -35,6 +35,18 @@ def pack(g: GradientBoostingClassifier, a: float, b: float, mid: np.ndarray) -> 
                       "v": [round(float(v) * g.learning_rate, 5) for v in q.value[:, 0, 0]]})  # fmt: skip
     prior = float(g.init_.class_prior_[1])
     return {"base": float(np.log(prior / (1 - prior))), "a": a, "b": b, "mid": [round(float(v), 5) for v in mid], "trees": trees}
+
+
+GRID = [round(x, 2) for x in np.arange(0.2, 0.85, 0.05)]
+
+
+def score(rows: list[dict], kind: str, hi: float) -> tuple[int, int]:
+    """Found mistakes and false alarms of one type at one threshold."""
+    for r in rows:
+        for f in r["found"]:
+            f["verdict"] = "mistake" if f["kind"] == kind and f["p"] >= hi else "style"
+    t = tally(rows)
+    return sum(v[0] for v in t["per"].values()), t["false"]
 
 
 def main() -> None:
@@ -61,7 +73,7 @@ def main() -> None:
             if m.sum() > 25:
                 w[m] = 25 / m.sum()
         z = np.zeros(len(Y))
-        for tr, te in GroupKFold(8).split(X, Y, G):
+        for tr, te in GroupKFold(13).split(X, Y, G):
             z[te] = fresh(len(tr)).fit(X[tr], Y[tr], sample_weight=w[tr]).decision_function(X[te])
         cal = LogisticRegression(C=10).fit(z[:, None], Y, sample_weight=w)
         a, b = float(cal.coef_[0, 0]), float(cal.intercept_[0])
@@ -73,20 +85,26 @@ def main() -> None:
         model[kind] = m
         top = sorted(zip(full.feature_importances_, ns, strict=True), reverse=True)[:7]
         print(f"{kind:8s} n={len(Y):5d} mistakes={Y.sum():4d}  " + ", ".join(f"{n} {v:.2f}" for v, n in top))
-    best = None
-    for hi in (0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7):
-        for r in rows:
+    # Thresholds: one per type, all at the same exchange rate between a found mistake and a false alarm.
+    both = rows + extra
+    count = {k: {h: score(both, k, h) for h in GRID} for k in RAW}
+    chosen: dict[str, float] = {}
+    for rate in np.arange(0.2, 4, 0.1):
+        pick = {k: max(GRID, key=lambda h, k=k: count[k][h][0] - rate * count[k][h][1]) for k in RAW}
+        hits, false = (sum(count[k][pick[k]][i] for k in RAW) for i in (0, 1))
+        if hits / max(1, hits + false) >= 0.90:
+            chosen = pick
+            break
+    for k, m in model.items():
+        m["hi"], m["lo"] = chosen[k], round(chosen[k] / 3, 3)
+    print("thresholds", chosen)
+    for name, part in (("dev", rows), ("dev and extra", both)):
+        for r in part:
             for f in r["found"]:
-                f["verdict"] = "mistake" if f["p"] >= hi else "style" if f["p"] <= hi / 3 else "unsure"
-        t = tally(rows)
-        n_uns = sum(f["verdict"] == "unsure" for r in rows for f in r["found"])
-        print(f"hi {hi:.2f}: recall {t['recall']:.3f} precision {t['precision']:.3f} unsure {n_uns}  {t['per']}")
-        gap = max(0, 0.95 - t["recall"]) + max(0, 0.90 - t["precision"])
-        if best is None or gap < best[0] - 1e-9:
-            best = (gap, hi)
-    for m in model.values():
-        m["hi"], m["lo"] = best[1], round(best[1] / 3, 3)
-    print("chosen threshold", best[1])
+                m = model[f["kind"]]
+                f["verdict"] = "mistake" if f["p"] >= m["hi"] else "style" if f["p"] <= m["lo"] else "unsure"
+        t = tally(part)
+        print(f"{name}: recall {t['recall']:.3f} precision {t['precision']:.3f} unsure {sum(f['verdict'] == 'unsure' for r in part for f in r['found'])} {t['per']}")
     if "--dry" not in sys.argv:
         (ROOT / "src" / "glitchlens" / "model.json").write_text(json.dumps(model, separators=(",", ":")), "utf8")
 

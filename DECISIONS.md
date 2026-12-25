@@ -12,3 +12,6 @@ Choices made where the brief left room, newest last.
 8. **Verdicts come from small gradient-boosted trees stored as JSON.** No model download, no scikit-learn at run time.
 9. **`mcp` 2.x and Python 3.11 or later.** Current PyAV wheels need Python 3.12, so 3.11 installs an earlier PyAV.
 10. **`fix` rewrites only the track that needs it.** A sound repair copies the picture packets unchanged, and the other way round.
+11. **Hardware decoding and codec motion vectors were tried and left out** (25 December 2026, RTX 5060, FFmpeg 9.1). Frames per second including the small grey copy, for 1280x720 and 1920x1080 H.264: CPU 558 and 240; Windows D3D11VA 183 and 158; DXVA2 110 and 103; NVIDIA 321 and 576. Only NVIDIA at 1080p was faster, and it needs one brand of card. Motion vectors cost little to read, but FFmpeg exports them for only some codecs, so every check would need a second method anyway.
+12. **Out of memory is one clear error**, whichever library hits it first.
+13. **The demo is The Daily Dweebs** (Blender Animation Studio, CC BY 4.0), a development source with six mistakes and one white flash planted by `benchmarks/demo.py`.

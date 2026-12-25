@@ -37,8 +37,6 @@ def _say(work: Callable[[], T]) -> T:
         return work()
     except GlitchLensError as e:
         raise ToolError(str(e)) from e
-    except MemoryError as e:
-        raise ToolError("Not enough memory for this video.") from e
 
 
 def _with_image(text: str, image: Any) -> list[str | Image]:

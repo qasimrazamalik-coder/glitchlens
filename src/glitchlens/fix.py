@@ -7,6 +7,7 @@ import shutil
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -152,21 +153,38 @@ def _frame(x: np.ndarray, fmt: str, like: Any, out_fmt: str) -> Any:
     return g
 
 
-def gains(s: Signals, repairs: list[Repair]) -> dict[int, float]:
+def gains(s: Signals, repairs: list[Repair], cuts: list[int]) -> dict[int, float]:
     """Brightness factor per frame that removes the alternation and keeps slower changes."""
     out: dict[int, float] = {}
+    k = np.array([1, 8, 28, 56, 70, 56, 28, 8, 1]) / 256
+    k = np.convolve(k, k)
     for r in repairs:
         if r.method != "gain":
             continue
         a, b = max(0, r.f0 - 4), min(s.n, r.f1 + 4)
-        x = np.log(s.luma[a:b].astype(np.float64) + 1)
-        p = np.pad(x, 4, mode="reflect")
-        k = np.array([1, 8, 28, 56, 70, 56, 28, 8, 1]) / 256
-        g = np.exp(np.convolve(p, k, "valid") - x)
-        for i, q in enumerate(g):
-            if abs(q - 1) > 0.002:
-                out[a + i] = float(np.clip(q, 0.6, 1.67))
+        marks = [a, *(c for c in cuts if a < c < b), b]
+        for i, j in pairwise(marks):  # each shot keeps its own brightness
+            x = np.log(np.maximum(s.luma[i:j].astype(np.float64), 0.5))
+            if j - i < 3:
+                continue
+            p = np.pad(x, 8, mode="reflect") if j - i > 8 else np.pad(x, 8, mode="symmetric")
+            for n, q in enumerate(np.exp(np.convolve(p, k, "valid") - x)):
+                if abs(q - 1) > 0.002:
+                    out[i + n] = float(np.clip(q, 0.6, 1.67))
     return out
+
+
+def _hold_mean(y: np.ndarray, want: float, top: float) -> float:
+    """White areas cannot get brighter, so the rest must change a little more to reach the wanted mean."""
+    small = np.maximum(y[::4, ::4], 0)
+    before = float(small.mean())
+    g = want
+    if before <= 0:
+        return g
+    for _ in range(6):
+        got = float(np.clip(small * g, 0, top).mean()) / before
+        g = float(np.clip(g * want / max(got, 1e-6), 0.5, 2.0))
+    return g
 
 
 def _pick_codec(fmt: str) -> tuple[str, str, dict[str, str]]:
@@ -176,8 +194,8 @@ def _pick_codec(fmt: str) -> tuple[str, str, dict[str, str]]:
     return "libx264", keep, {"crf": "15", "preset": "fast"}
 
 
-def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Callable[[Any], None], stop: Callable[[], bool]) -> None:
-    gain = gains(s, repairs)
+def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Callable[[Any], None], stop: Callable[[], bool], cuts: list[int]) -> None:
+    gain = gains(s, repairs, cuts)
     jobs = sorted((r for r in repairs if r.method in ("interpolate", "hold")), key=lambda r: r.f0)
     with open_media(src) as c:
         v = c.streams.video[0]
@@ -222,9 +240,10 @@ def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Ca
                 full = str(f.color_range).endswith(("2", "JPEG"))
                 unit = 256.0 if work.endswith("16le") else 1.0
                 black, mid = (0.0 if full else 16.0 * unit), 128.0 * unit
-                x[..., 0] = (x[..., 0] - black) * gain[i] + black
-                x[..., 1:] = (x[..., 1:] - mid) * gain[i] + mid
                 top = 65535.0 if unit > 1 else 255.0
+                g = _hold_mean(x[..., 0] - black, gain[i], top - black)
+                x[..., 0] = (x[..., 0] - black) * g + black
+                x[..., 1:] = (x[..., 1:] - mid) * g + mid
                 f = _frame(np.clip(x + (0.5 if unit == 1 else 0), 0, top).astype(np.uint16 if unit > 1 else np.uint8), work, f, fmt)
             if job is None and jobs and jobs[0].f0 == i:
                 job = jobs.pop(0)
@@ -385,7 +404,7 @@ def fix(s: Signals, cands: list[Candidate], cuts: list[int], output: str | Path 
     picture = [r for r in repairs if r.method in ("interpolate", "hold", "gain")]
     try:
         with av.open(part, "w", options={"movflags": "+faststart"} if out.suffix.lower() != ".mkv" else {}) as c:
-            _assemble(src, s, picture, sound, c, pcm, result.warnings, stop)
+            _assemble(src, s, picture, sound, c, pcm, result.warnings, stop, cuts)
         if any(r.done for r in repairs):
             part.replace(out)
             result.output = out
@@ -400,7 +419,7 @@ def fix(s: Signals, cands: list[Candidate], cuts: list[int], output: str | Path 
 
 
 def _assemble(src: Path, s: Signals, picture: list[Repair], sound: list[Repair], c: Any, pcm: Path, warnings: list[str],
-              stop: Callable[[], bool]) -> None:  # fmt: skip
+              stop: Callable[[], bool], cuts: list[int]) -> None:  # fmt: skip
     """Write each track to memory-light packet queues in turn; the container interleaves them."""
     queue: list[Any] = []
 
@@ -408,7 +427,7 @@ def _assemble(src: Path, s: Signals, picture: list[Repair], sound: list[Repair],
         queue.extend(p if isinstance(p, list) else [p])
 
     if picture:
-        _write_video(src, s, picture, c, keep, stop)
+        _write_video(src, s, picture, c, keep, stop, cuts)
     else:
         with open_media(src) as i:
             v = i.streams.video[0]

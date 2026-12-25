@@ -370,7 +370,7 @@ def write(w: Work, p: Plan, path: Path) -> None:
         v.codec_context.width, v.codec_context.height, v.codec_context.pix_fmt = w.w, w.h, "yuv420p"
         a = c.add_stream("aac", rate=RATE, layout="stereo") if p.sound is not None else None
         if a is not None:
-            a.bit_rate = 192000
+            a.codec_context.bit_rate = 192000
         for i in range(w.n):
             f = np.asarray(w.y[int(p.order[i])])
             if i in p.ops:

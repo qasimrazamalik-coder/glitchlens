@@ -6,20 +6,26 @@ import threading
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import wraps
 from pathlib import Path
+from typing import ParamSpec, TypeVar
 
+import cv2
 import numpy as np
 
 from . import look as looking
 from . import media, report
 from .detect import Candidate, detect
-from .errors import GlitchLensError
+from .errors import GlitchLensError, OutOfMemory
 from .fix import FixResult
 from .fix import fix as repair
 from .judge import judge
 from .rhythm import Rhythm
 from .verify import Report
 from .verify import verify as compare
+
+P = ParamSpec("P")
+T = TypeVar("T")
 
 
 @dataclass
@@ -43,6 +49,22 @@ _cache: OrderedDict[tuple[str, int, int], Scan] = OrderedDict()
 _lock = threading.Lock()
 
 
+def _guard(work: Callable[P, T]) -> Callable[P, T]:
+    """Running out of memory shows up in several shapes; callers get one."""
+
+    @wraps(work)
+    def run(*args: P.args, **kwargs: P.kwargs) -> T:
+        try:
+            return work(*args, **kwargs)
+        except (MemoryError, cv2.error) as e:
+            if isinstance(e, cv2.error) and "memory" not in str(e).lower():
+                raise
+            raise OutOfMemory("This computer ran out of memory. Close other programs and try again.") from e
+
+    return run
+
+
+@_guard
 def scan(path: str | Path) -> Scan:
     """Measure and judge a video. The last few results are kept while the program runs."""
     if "\0" in str(path):
@@ -68,6 +90,7 @@ def scan(path: str | Path) -> Scan:
         return out
 
 
+@_guard
 def look(path: str | Path, ids: Sequence[int] | None = None, budget: int = 1200) -> tuple[str, np.ndarray | None]:
     """Text evidence, and one picture, for the unsure cases or for the given ids."""
     s = scan(path)
@@ -84,6 +107,7 @@ def look(path: str | Path, ids: Sequence[int] | None = None, budget: int = 1200)
     return "\n".join(text), image
 
 
+@_guard
 def fix(path: str | Path, output: str | Path | None = None, ids: Sequence[int] | None = None, overwrite: bool = False,
         stop: Callable[[], bool] = lambda: False) -> tuple[FixResult, list[int]]:  # fmt: skip
     """Repair the mistakes, or the given ids, into a new file."""
@@ -93,6 +117,7 @@ def fix(path: str | Path, output: str | Path | None = None, ids: Sequence[int] |
     return result, [i + 1 for i in chosen]
 
 
+@_guard
 def verify(original: str | Path, repaired: str | Path, ids: Sequence[int] | None = None, budget: int = 1200) -> tuple[Report, np.ndarray | None]:
     """Rescan the repaired file and compare it with the original."""
     a, b = scan(original), scan(repaired)

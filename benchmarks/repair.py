@@ -51,19 +51,23 @@ def run(clip: dict[str, Any], split: str, oracle: bool) -> dict[str, Any]:
 
 if __name__ == "__main__":
     split, oracle = sys.argv[1], "--oracle" in sys.argv
-    res = []
+    from glitchlens.errors import OutOfMemory
+
+    store = ROOT / "logs" / f"repair_{split}{'_oracle' if oracle else ''}.json"
+    res = json.loads(store.read_text("utf8")) if "--resume" in sys.argv and store.exists() else []
+    known = {r["file"] for r in res}
     for c in labels(split):
-        if not any(e["label"] == "mistake" for e in c["events"]):
+        if c["file"] in known or not any(e["label"] == "mistake" for e in c["events"]):
             continue
-        for attempt in range(20):
+        for attempt in range(40):
             try:
                 res.append(run(c, split, oracle))
                 break
-            except MemoryError:  # the computer is busy with something else: wait and measure the same clip again
-                if attempt == 19:
+            except OutOfMemory:  # the computer is busy with something else: wait and measure the same clip again
+                if attempt == 39:
                     raise
                 time.sleep(30)
-    (ROOT / "logs" / f"repair_{split}{'_oracle' if oracle else ''}.json").write_text(json.dumps(res, indent=1), "utf8")
+        store.write_text(json.dumps(res, indent=1), "utf8")
     table: dict[str, dict[str, int]] = {}
     for r in res:
         for e in r["events"]:

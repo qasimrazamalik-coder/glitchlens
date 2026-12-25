@@ -357,6 +357,19 @@ Checked 2026-12-25. FFmpeg defaults are from the [filter documentation](https://
 
 Papers for the models in section 8: [Beat This!](https://arxiv.org/abs/2407.21658), [EfficientAT](https://arxiv.org/abs/2211.04772), [Whisper](https://arxiv.org/abs/2212.04356), [SEA-RAFT](https://arxiv.org/abs/2405.14793), [CoTracker3](https://arxiv.org/abs/2410.11831), [TAPIR](https://arxiv.org/abs/2306.08637), [BootsTAP](https://arxiv.org/abs/2402.00847), [RIFE](https://arxiv.org/abs/2011.06294).
 
+### Tools that let an agent watch a video
+Checked 2026-12-25. "Not documented" means that the page read does not mention it, not that the tool cannot do it.
+
+| Tool | What its page says | Defect detection |
+| - | - | - |
+| [claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video) 2.1.0, MIT | Samples frames by "scene-change detection + density floor" (at least one frame a second by default), drops near-duplicates, transcribes locally, has an MCP server | Not documented |
+| [watch-video](https://github.com/marwanm7moud/watch-video) 0.3.0, MIT | A timestamped transcript plus scene-selected keyframes, through an MCP server and a skill | Not documented |
+| [Telestream Vidchecker](https://www.telestream.net/vidchecker/overview.htm), commercial | Automatic checks including dropouts and black frames, with "automatic audio and video correction, as an additional option" | Yes; judging intent and MCP are not documented on that page |
+
+Sampling and dropping near-duplicates can miss a fault that lasts one frame and can hide a freeze (*derived*).
+
+QCTools: version 1.4.1 is listed by [MediaArea](https://mediaarea.net/QCTools).
+
 ### Photosensitive flashing
 **WCAG 2.2, criterion 2.3.1, Level A** ([specification](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold)). Content passes if it flashes no more than three times in any one-second period, or stays below the general and red flash thresholds.
 
