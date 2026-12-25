@@ -93,10 +93,13 @@ def test_rgb_source_is_labelled_as_what_it_became(tmp_path: Path) -> None:
     core.fix(p, tmp_path / "out.mkv", [n])
     with av.open(p) as a, av.open(tmp_path / "out.mkv") as b:
         x, y = next(a.decode(video=0)), next(b.decode(video=0))
-        assert y.colorspace == 1
-        # halving the colour resolution blurs saturated detail, but the average colour must not move
-        shift = x.to_ndarray(format="rgb24").mean((0, 1)) - y.to_ndarray(format="rgb24").mean((0, 1))
-    assert np.abs(shift).max() < 2, shift
+        assert (y.colorspace, y.color_range) == (1, 1)
+        # BT.709 by hand: converting back with FFmpeg rounds differently on every platform and hid a wrong range
+        r, g, b = x.to_ndarray(format="rgb24").mean((0, 1)) / 255
+        stored = [np.frombuffer(p, np.uint8).reshape(p.height, p.line_size)[:, : p.width].mean() for p in y.planes]
+    luma = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    shift = np.array(stored) - [16 + 219 * luma, 128 + 224 * (b - luma) / 1.8556, 128 + 224 * (r - luma) / 1.5748]
+    assert np.abs(shift).max() < 0.5, shift
 
 
 def test_facts_about_the_file_are_kept(tmp_path: Path) -> None:

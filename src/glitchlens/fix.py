@@ -169,7 +169,7 @@ def _planes(f: Any, fmt: str) -> np.ndarray:
 
 def _as_yuv(f: Any, ten: bool) -> Any:
     """RGB pictures become BT.709 video, and are labelled so."""
-    g = f.reformat(format="yuv444p10le" if ten else "yuv444p", dst_colorspace=1)
+    g = f.reformat(format="yuv444p10le" if ten else "yuv444p", dst_colorspace=1, dst_color_range=1)
     g.colorspace, g.color_range = 1, 1
     g.pts, g.time_base = f.pts, f.time_base
     return g
