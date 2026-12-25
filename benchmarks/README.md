@@ -20,10 +20,11 @@ uv run python benchmarks/build.py make test
 uv run python benchmarks/evaluate.py dev
 uv run python benchmarks/evaluate.py test "why"  # checks the hashes first
 uv run python benchmarks/repair.py test
-uv run python benchmarks/cost.py VIDEO
+uv run python benchmarks/cost.py VIDEO          # tokens, time and memory
+uv run python benchmarks/compare.py            # scores the stored answers of Claude Code
 ```
 
-`build.py make extra` and `train.py` retrain the intent model. Video encoders differ between versions, so clips built on another computer can have other hashes; the evaluation then stops instead of scoring them as the frozen set.
+`demo.py` makes the video used in the README, and `pictures.py` its pictures. `build.py make extra` and `train.py` retrain the intent model. Video encoders differ between versions, so clips built on another computer can have other hashes; the evaluation then stops instead of scoring them as the frozen set.
 
 ## How do I add my own labels?
 
