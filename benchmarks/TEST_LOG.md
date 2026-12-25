@@ -93,3 +93,29 @@ without  fcr_bd25_2.mp4         found 6 of 6, 2 false, 155 s, 12 tool calls, 216
 with     total: found 17 of 20, 1 false, 150 s, 11 tool calls, 531078 tokens
 without  total: found 19 of 20, 9 false, 361 s, 30 tool calls, 643290 tokens
 ```
+
+## 2026-12-25 - The code of the v0.1.0 release: loud blasts are now found, RGB repair and memory measurement changed. Nothing was tuned on test clips.
+
+```text
+== everything the detectors raise (before judgement)
+recall 96.1% [92.1%, 98.7%] (342/356)  precision 31.1% [22.8%, 41.2%] (758 false)  hidden caught 20/68
+  by type: black 45/46, clip 41/41, dropout 81/83, flicker 45/45, freeze 32/34, glitch 98/107
+  false alarms: {'freeze': {'natural': 59, 'style': 55}, 'glitch': {'natural': 109, 'style': 120}, 'flicker': {'natural': 80, 'style': 80}, 'dropout': {'style': 30, 'natural': 49}, 'black': {'style': 32}, 'clip': {'style': 128, 'natural': 16}}
+== verdict: mistake
+recall 89.3% [83.9%, 94.3%] (318/356)  precision 92.4% [89.5%, 95.4%] (26 false)  hidden caught 13/68
+  by type: black 42/46, clip 35/41, dropout 79/83, flicker 42/45, freeze 25/34, glitch 95/107
+  false alarms: {'glitch': {'natural': 8, 'style': 3}, 'freeze': {'natural': 3, 'style': 6}, 'dropout': {'style': 6}}
+  abstract   recall 81.0% (47/58) precision 97.9% (1 false)
+  action     recall 94.1% (32/34) precision 91.4% (3 false)
+  animation  recall 90.2% (37/41) precision 86.0% (6 false)
+  film       recall 89.7% (26/29) precision 96.3% (1 false)
+  live       recall 100.0% (32/32) precision 94.1% (2 false)
+  music      recall 89.8% (88/98) precision 91.7% (8 false)
+  nature     recall 60.0% (9/15) precision 81.8% (2 false)
+  screen     recall 95.7% (22/23) precision 88.0% (3 false)
+  talk       recall 96.2% (25/26) precision 100.0% (0 false)
+== verdict: mistake or unsure
+recall 93.5% [88.8%, 97.0%] (333/356)  precision 83.7% [76.2%, 89.3%] (65 false)  hidden caught 17/68
+unsure: 58 of 1121
+seconds of video per second of work, one worker: 25.6
+```

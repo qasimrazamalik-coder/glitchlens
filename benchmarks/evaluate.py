@@ -41,7 +41,8 @@ def frozen_ok() -> None:
     for f, h in want["clips"].items():
         if hashlib.sha256((ROOT / "media" / "bench" / "test" / f).read_bytes()).hexdigest() != h:
             raise SystemExit(f"{f} differs from the frozen test set")
-    if hashlib.sha256((HERE / "labels_test.json").read_bytes()).hexdigest() != want["labels"]:
+    text = (HERE / "labels_test.json").read_text("utf8").replace("\n", "\r\n")  # it had Windows line ends when it was frozen
+    if hashlib.sha256(text.encode()).hexdigest() != want["labels"]:
         raise SystemExit("labels_test.json differs from the frozen test set")
 
 
