@@ -50,6 +50,8 @@ def _save(image: object, where: str) -> None:
     from .look import encode
 
     path = Path(where)
+    if path.exists():
+        raise GlitchLensError(f"{path.name} already exists. Choose another name for the picture.")
     fmt = path.suffix.lower()
     if fmt not in (".jpg", ".jpeg", ".png"):
         raise GlitchLensError("The picture name must end in .jpg or .png")

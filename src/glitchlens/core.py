@@ -16,7 +16,7 @@ import numpy as np
 from . import look as looking
 from . import media, report
 from .detect import Candidate, detect
-from .errors import GlitchLensError, OutOfMemory
+from .errors import GlitchLensError, OutOfMemory, check_stop, stopped
 from .fix import FixResult
 from .fix import fix as repair
 from .judge import judge
@@ -38,6 +38,8 @@ class Scan:
         """Positions of the asked ids, or of everything with the given verdict."""
         if ids is None:
             return [i for i, c in enumerate(self.candidates) if c.verdict == verdict]
+        if not ids:
+            raise GlitchLensError("The list of item numbers is empty. Leave it out to use the default choice.")
         bad = [i for i in ids if not 1 <= i <= len(self.candidates)]
         if bad:
             top = len(self.candidates)
@@ -70,15 +72,19 @@ def scan(path: str | Path) -> Scan:
     if "\0" in str(path):
         raise GlitchLensError("The path contains an invalid character.")
     p = Path(path).expanduser()
-    with _lock:
-        key = None
-        # is_file() would already contact another computer for a network path, so check that first
-        if not media.is_remote(path) and p.is_file():
-            st = p.stat()
-            key = (str(p.resolve()), st.st_mtime_ns, st.st_size)
-            if key in _cache:
-                _cache.move_to_end(key)
-                return _cache[key]
+    key = None
+    # is_file() would already contact another computer for a network path, so check that first
+    if not media.is_remote(path) and p.is_file():
+        st = p.stat()
+        key = (str(p.resolve()), st.st_mtime_ns, st.st_size)
+    if known := _cache.get(key) if key else None:
+        return known
+    while not _lock.acquire(timeout=0.2):  # one scan at a time, to keep memory low
+        check_stop()
+    try:
+        if key and key in _cache:
+            _cache.move_to_end(key)
+            return _cache[key]
         s = media.read(str(path) if key is None else p)
         cands, rhythm = detect(s)
         judge(cands, s, rhythm)
@@ -88,6 +94,8 @@ def scan(path: str | Path) -> Scan:
             while len(_cache) > 4:
                 _cache.popitem(last=False)
         return out
+    finally:
+        _lock.release()
 
 
 @_guard
@@ -111,7 +119,11 @@ def look(path: str | Path, ids: Sequence[int] | None = None, budget: int = 1200)
 def fix(path: str | Path, output: str | Path | None = None, ids: Sequence[int] | None = None, overwrite: bool = False,
         stop: Callable[[], bool] = lambda: False) -> tuple[FixResult, list[int]]:  # fmt: skip
     """Repair the mistakes, or the given ids, into a new file."""
-    s = scan(path)
+    token = stopped.set(stop)
+    try:
+        s = scan(path)
+    finally:
+        stopped.reset(token)
     chosen = s.pick(ids, "mistake")
     result = repair(s.signals, [s.candidates[i] for i in chosen], s.rhythm.cuts, output, overwrite, stop)
     return result, [i + 1 for i in chosen]

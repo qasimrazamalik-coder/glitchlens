@@ -60,16 +60,7 @@ Next: verify compares the new file with the original.
 
 ```text
 $ glitchlens verify dweebs_broken.mp4 dweebs_fixed.mp4 --ids 2,4,5,6,9
-PASS: 5 of 5 repairs confirmed, 0 new problems
-#2 0:08.75 wrong or damaged frame: pass, strongest jump 33 before, 3 after (0 to 255)
-#4 0:20.25 black frame: pass, strongest jump 101 before, 2 after (0 to 255)
-#5 0:25.34 sound dropout: pass, no longer detected
-#6 0:31.04 flicker: pass, brightness wobble 13.5% before, 0.0% after
-#9 0:46.33 clipped sound: pass, flat-topped samples 36% before, 1% after
-Checked: length 60.04 s, same as before
-Checked: picture and sound still in sync
-Checked: picture outside the repairs unchanged (largest difference 0.1 of 255)
-Checked: sound outside the repairs unchanged (within 0.2 dB)
+
 ```
 
 One planted mistake is missing from the list: a seven-frame freeze at 0:14.50. It starts within 20 milliseconds of a beat, and GlitchLens took it for a style choice. `glitchlens scan FILE --all` shows such items, and `--ids` repairs them if you disagree.
@@ -90,9 +81,9 @@ GlitchLens 0.1.0 found 89.3% of the visible and audible mistakes on a frozen tes
 | Planted mistakes fixed, scan to verify | **84.8%** (302 of 356) | | 80%, met | cannot repair |
 | Of those it found, fixed | **95.0%** (302 of 318) | | | |
 | Files where a repair added a new problem | **0 of 50** | | 0, met | |
-| Tokens for a full check of a 60 s video, answers and pictures | **1,866** | | under 5,000, met | not measured |
+| Tokens for a full check of a 60 s video, answers and pictures | **1,870** | | under 5,000, met | not measured |
 
-Speed: scanning ran about 17 to 19 times faster than real time for a 60 second 1280x720 film (3.1 to 3.4 s, three runs) on an Intel Core Ultra 7 255H without a graphics card; the repair took 17 to 27 s and the check 3 to 5 s. Peak memory for the whole check: 335 MB.
+Speed: scanning a 60 second 1280x720 film took 1.8 to 3.4 s (17 to 33 times faster than real time) in six runs on an Intel Core Ultra 7 255H without a graphics card; the repair took 10 to 27 s, and in the last three runs the check took 8 to 10 s. Peak memory for the whole check: 335 MB for that film, and more for larger pictures: 572 MB for 60 s of 1920x1080.
 
 | Type | Found | False alarms | Precision |
 |---|---|---|---|
@@ -140,6 +131,8 @@ Most of the nine false alarms were deliberate edits. Six runs are too few for fi
 - Not checked: spelling in captions, lip sync, sound drifting against the picture, judder, colour taste, story.
 - Black, silence or freezes longer than about a second look like choices to it.
 - When GlitchLens takes a style edit for a mistake and you run `fix` without choosing, that edit is "repaired" too. Read the list first.
+- A problem in the very first or last frame, or at the very start or end of the sound, is not reported: there is nothing on the other side to compare it with.
+- A picture repair cannot keep transparency, more than 10 bits of colour depth, attached cover pictures, attachments or the timecode track. `fix` says so when it happens.
 
 ## How does it work?
 
@@ -148,7 +141,7 @@ Most of the nine false alarms were deliberate edits. Six runs are too few for fi
 3. **Judge** turns the context (beats, cuts, repetition, strength, sound) into a calibrated P(mistake) and a verdict: `mistake`, `style` or `unsure`, with reasons.
 4. **Look** shows an agent only the unsure ones, inside a token budget.
 5. **Fix** writes a new file. It never writes over the original and refuses guesswork.
-6. **Verify** scans the new file: the problem is gone, nothing new appeared, the rest is unchanged, length and sync are the same.
+6. **Verify** scans the new file: the problem is gone, nothing new appeared, the rest looks and sounds the same (small areas of colour, fine detail, frame times, each sound track by pitch range), and length and sync are kept.
 
 More detail: [docs/how-it-works.md](docs/how-it-works.md). Choices and failed experiments: [DECISIONS.md](DECISIONS.md).
 

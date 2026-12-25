@@ -1,6 +1,20 @@
 """Errors whose message is written for the person or agent who will read it."""
 
 
+from __future__ import annotations
+
+from collections.abc import Callable
+from contextvars import ContextVar
+
+stopped: ContextVar[Callable[[], bool]] = ContextVar("stopped", default=lambda: False)
+
+
+def check_stop() -> None:
+    """Long loops call this, so that a cancelled request ends soon."""
+    if stopped.get()():
+        raise KeyboardInterrupt
+
+
 class GlitchLensError(Exception):
     """A problem the caller can understand and act on."""
 

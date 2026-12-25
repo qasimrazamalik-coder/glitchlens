@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from .compare import COLOUR, picture_changes, picture_problems, sound_problems
 from .detect import HOP_S, Candidate
 from .media import Signals
 
@@ -41,15 +42,10 @@ def _hops(s: Signals, a: float, b: float) -> slice:
     return slice(max(0, int(a / HOP_S)), max(0, int(b / HOP_S)) + 1)
 
 
-def lag_seconds(a: np.ndarray, b: np.ndarray) -> float:
-    """How much later the sound of b is than the sound of a."""
-    n = min(len(a), len(b))
-    if n < 400:
-        return 0.0
-    x, y = (np.diff(np.log(v[:n] + 1e-4)) for v in (a, b))
-    x, y = x - x.mean(), y - y.mean()
-    c = [float(np.dot(x[60 : n - 61], y[60 + k : n - 61 + k])) for k in range(-60, 61)]
-    return (int(np.argmax(c)) - 60) * HOP_S if max(c) > 0 else 0.0
+def _way(s: Signals) -> tuple[int, ...]:
+    """Turned or mirrored, without the scale."""
+    m = s.info.matrix or (1, 0, 0, 0, 1)
+    return tuple(int(np.sign(m[k])) if abs(m[k]) * 2 > max(abs(m[0]), abs(m[1])) else 0 for k in (0, 1, 3, 4))
 
 
 def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], chosen: list[int] | None = None) -> Report:
@@ -64,19 +60,19 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
         facts.append(f"length {s1.duration:.2f} s, same as before")
     if s0.info.display_size != s1.info.display_size and max(np.abs(np.subtract(s0.info.display_size, s1.info.display_size))) > 1:
         problems.append("the picture size changed")
+    if _way(s0) != _way(s1):
+        problems.append("the picture is turned or mirrored in another way")
     n = min(s0.n, s1.n)
+    late = np.abs(s0.times[:n] - s1.times[:n])
+    if late.max(initial=0) > max(0.003, 0.25 / s0.fps):
+        problems.append(f"frames are shown at other times, by up to {late.max() * 1000:.0f} ms at {s0.times[int(np.argmax(late))]:.2f} s")
     change = np.abs(s0.thumbs[:n].astype(np.int16) - s1.thumbs[:n]).mean((1, 2))
     change = np.maximum(change, np.abs(s0.luma[:n] - s1.luma[:n]))
+    area, sharp = picture_changes(s0, s1) if s0.n == s1.n else (np.zeros(n), np.full(n, np.nan))
     m = min(len(s0.rms), len(s1.rms))
     if s0.info.has_audio != s1.info.has_audio:
         problems.append("the sound track is missing" if s0.info.has_audio else "a sound track was added")
     loud = np.abs(20 * np.log10((s0.rms[:m] + 1e-3) / (s1.rms[:m] + 1e-3)))
-    if m > 400:
-        lag = lag_seconds(s0.rms, s1.rms)
-        if abs(lag) > 0.02:
-            problems.append(f"the sound moved by {lag * 1000:.0f} ms against the picture")
-        else:
-            facts.append("picture and sound still in sync")
 
     free_pic, free_snd = np.ones(n, bool), np.ones(m, bool)
     for i, c in enumerate(c0):
@@ -95,7 +91,8 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
             touched = bool(len(loud[h]) and loud[_hops(s0, c.start, c.end)].max(initial=0) > 1.0)
             free_snd[h] = False
         else:
-            touched = bool(change[c.f0 : max(c.f0 + 1, c.f1)].max(initial=0) > 0.8)
+            spot = slice(c.f0, max(c.f0 + 1, c.f1))
+            touched = bool(change[spot].max(initial=0) > 0.8 or area[spot].max(initial=0) > COLOUR)
             if touched:
                 free_pic[f0:f1] = False
         if not touched:
@@ -136,14 +133,21 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
         worst = float(change[free_pic].max())
         if worst > 3.0:
             problems.append(f"the picture changed outside the repairs, by up to {worst:.1f} of 255 at {s0.times[int(np.argmax(np.where(free_pic, change, 0)))]:.2f} s")
-        else:
-            facts.append(f"picture outside the repairs unchanged (largest difference {worst:.1f} of 255)")
+        elif s0.n == s1.n:
+            more, known_facts = picture_problems(area, sharp, free_pic, s0.times)
+            problems += more
+            facts += known_facts
     if free_snd.any():
         off = float(np.percentile(loud[free_snd], 99))
         if off > 2.0:
             problems.append(f"the loudness changed outside the repairs, by up to {off:.1f} dB")
         else:
             facts.append(f"sound outside the repairs unchanged (within {off:.1f} dB)")
+    if s0.info.has_audio and s1.info.has_audio:
+        spans = [(c.start - MARGIN, c.end + MARGIN) for i, c in enumerate(c0) if c.kind in SOUND and (chosen is None or i in chosen)]
+        more, known_facts = sound_problems(s0, s1, spans)
+        problems += more
+        facts += known_facts
     return Report(checks, new, problems, facts)
 
 

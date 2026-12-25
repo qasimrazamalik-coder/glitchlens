@@ -60,14 +60,16 @@ def declip(x: F32, a: int, b: int, rate: int) -> tuple[F32, float]:
     return (seg * gain).astype(np.float32), lost_total / max(1, seg.size)
 
 
-def fill_gap(x: F32, a: int, b: int, rate: int) -> F32:
-    """Fill a gap with the nearby passage whose edges match best, cross-faded at both ends."""
+def fill_gap(x: F32, a: int, b: int, rate: int) -> F32 | None:
+    """Fill a gap with the nearby passage whose edges match best, cross-faded at both ends. None if there is no such passage."""
     ln, edge = b - a, rate // 100
     lo, hi = max(0, a - 3 * rate // 2), min(len(x), b + 3 * rate // 2)
     mono = x.mean(1).astype(np.float64)
     need = ln + 2 * edge
     head, tail = mono[a - edge : a], mono[b : b + edge]
     best, at = -np.inf, None
+    hop = max(1, rate // 200)
+    side = np.sqrt(((head**2).mean() + (tail**2).mean()) / 2) + 1e-9
     for s0, s1 in ((lo, a - need), (b, hi - need)):
         if s1 <= s0:
             continue
@@ -81,12 +83,18 @@ def fill_gap(x: F32, a: int, b: int, rate: int) -> F32:
         body = (energy[need : need + m] - energy[:m]) / need
         q = (c1 + c2[: len(c1)]) / np.sqrt(e + 1e-9)
         q[body < 0.05 * ((head**2).mean() + (tail**2).mean() + 1e-12)] = -np.inf
+        # a passage with another hole in it has loud edges too, so it could look like the best match
+        lows = np.sqrt(np.add.reduceat(z**2, np.arange(0, len(z), hop)) / hop) < 0.02 * side
+        holes = np.cumsum(np.r_[0, lows[: len(z) // hop]])
+        first = np.arange(m) // hop
+        last = np.minimum((np.arange(m) + need) // hop, len(holes) - 1)
+        q[holes[last] - holes[np.minimum(first, last)] > 0] = -np.inf
         i = int(np.argmax(q))
         if q[i] > best:
             best, at = float(q[i]), s0 + i
     out = x[a - edge : b + edge].copy()
     if at is None:
-        return out
+        return None
     src = x[at : at + need].copy()
     up = np.sin(np.linspace(0, np.pi / 2, edge))[:, None] ** 2
     out[edge:-edge] = src[edge:-edge]

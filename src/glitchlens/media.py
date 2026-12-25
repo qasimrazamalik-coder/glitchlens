@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import struct
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from itertools import pairwise
@@ -19,7 +20,7 @@ import av
 import numpy as np
 from numpy.typing import NDArray
 
-from .errors import GlitchLensError, reason
+from .errors import GlitchLensError, check_stop, reason
 
 F32 = NDArray[np.float32]
 F64 = NDArray[np.float64]
@@ -43,6 +44,7 @@ class Info:
     duration: float
     has_audio: bool
     codec: str
+    matrix: tuple[int, ...] | None = None  # how a player turns or mirrors the picture
 
     @property
     def display_size(self) -> tuple[int, int]:
@@ -97,8 +99,8 @@ FORMATS = (
 
 
 def is_remote(path: str | Path) -> bool:
-    """A web address, an FFmpeg protocol or a network share, however its slashes are mixed."""
-    return bool(re.match(r"\s*([A-Za-z][A-Za-z0-9+.\-]+:|[\\/]{2})", str(path)))
+    """A web address or a network share, however its slashes are mixed. FFmpeg only ever gets a full local path."""
+    return bool(re.match(r"\s*([A-Za-z][A-Za-z0-9+.\-]+:[\\/]|[\\/]{2})", str(path)))
 
 
 def open_media(path: str | Path) -> Any:
@@ -144,7 +146,9 @@ def probe(path: str | Path) -> Info:
         if first is None:
             raise GlitchLensError(f"{Path(path).name} has no readable frames.")
         rot = int(-(getattr(first, "rotation", 0) or 0)) % 360 or rot
-        return Info(Path(path), first.width, first.height, rot, fps, max(0.0, dur), bool(c.streams.audio), v.codec_context.name)
+        side = first.side_data.get("DISPLAYMATRIX")
+        matrix = struct.unpack("<9i", bytes(side)[:36]) if side is not None else None
+        return Info(Path(path), first.width, first.height, rot, fps, max(0.0, dur), bool(c.streams.audio), v.codec_context.name, matrix)
 
 
 def small_size(w: int, h: int, long_side: int = LONG_SIDE) -> tuple[int, int]:
@@ -197,6 +201,7 @@ def decode_frames(container: Any, stream: Any, warnings: list[str]) -> Iterator[
     """Decode every frame; skip damaged packets instead of giving up."""
     bad = 0
     for packet in container.demux(stream):
+        check_stop()
         try:
             yield from packet.decode()
         except av.FFmpegError:
@@ -233,16 +238,17 @@ def _read_video(path: Path, info: Info, warnings: list[str]) -> tuple[float, F64
     return times[0], np.array(times, np.float64) - times[0], stats.arrays()
 
 
-def audio_blocks(path: Path, warnings: list[str], start: float = 0.0) -> Iterator[F32]:
+def audio_blocks(path: Path, warnings: list[str], start: float = 0.0, track: int = 0) -> Iterator[F32]:
     """Stereo float sound at 48 kHz as (samples, 2) blocks; gaps in the timestamps become silence."""
     with open_media(path) as c:
-        a = c.streams.audio[0]
+        a = c.streams.audio[track]
         rs = av.AudioResampler(format="fltp", layout="stereo", rate=RATE)
         written = 0
         drop = 0  # sound that plays before the first picture
         first = True
         bad = 0
         for packet in c.demux(a):
+            check_stop()
             try:
                 frames = packet.decode()
             except av.FFmpegError:
@@ -348,7 +354,7 @@ def read(path: str | Path) -> Signals:
         try:
             sound = _read_audio(info.path, warnings, t0)
         except av.FFmpegError as e:
-            warnings.append(f"the sound track could not be read: {e}")
+            warnings.append(f"the sound track could not be read: {reason(e)}")
         if not sound:
             info.has_audio = False
     return Signals(info=info, times=times, warnings=warnings, t0=t0, **video, **sound)

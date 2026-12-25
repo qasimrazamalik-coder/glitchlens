@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import os
 import shutil
+import struct
 import tempfile
 import threading
 from bisect import bisect_left
@@ -29,7 +30,7 @@ LONGEST_BLACK = 0.2
 LONGEST_GAP = 0.3
 AAC_RATES = (96000, 88200, 64000, 48000, 44100, 32000)
 AAC_LAYOUTS = ("3.0", "4.0", "5.0", "5.1", "5.1(side)", "7.1", "7.1(wide)")
-STALE = ("major_brand", "minor_version", "compatible_brands", "encoder", "duration", "bps", "number_of_frames", "number_of_bytes")  # true of the old file only
+STALE = ("major_brand", "minor_version", "compatible_brands", "encoder", "duration", "bps", "number_of_frames", "number_of_bytes", "timecode")  # true of the old file only
 _busy: set[Path] = set()  # outputs being written by this process
 _busy_lock = threading.Lock()
 
@@ -44,6 +45,7 @@ class Repair:
     method: str = ""  # interpolate, hold, gain, declip, fill; empty means refused
     note: str = ""
     index: int = -1
+    odd: bool = False  # the pictures on both sides differ far more than this video usually changes
 
     @property
     def done(self) -> bool:
@@ -81,6 +83,9 @@ def plan(cands: list[Candidate], s: Signals, cuts: list[int]) -> list[Repair]:
                 r.method, r.note = "hold", "it sits at a cut, so the frame next to it is repeated instead of blending two shots"
             else:
                 r.method = "interpolate"
+                across = float(np.abs(s.thumbs[c.f0 - 1].astype(int) - s.thumbs[c.f1]).mean())
+                usual = float(np.median(s.diff[0][max(1, c.f0 - 10) : c.f1 + 11]))
+                r.odd = across > max(4.0, 3 * (usual + 0.5))
         elif c.kind == "flicker":
             if c.raw.get("strobe", 0) > 0:
                 r.note = "these are full flashes, so the picture under them is missing and cannot be recovered by changing brightness"
@@ -209,14 +214,48 @@ def _hold_mean(y: np.ndarray, want: float, top: float) -> float:
     return g
 
 
-def _pick_codec(fmt: str) -> tuple[str, str, dict[str, str]]:
-    if "10" in fmt or "12" in fmt or "p0" in fmt:
-        return "libx265", "yuv420p10le", {"crf": "16", "preset": "fast", "x265-params": "log-level=error"}
-    keep = fmt if fmt in ("yuv420p", "yuv422p", "yuv444p", "yuvj420p") else "yuv420p"
-    return "libx264", keep, {"crf": "15", "preset": "fast"}
+def _pick_codec(fmt: str) -> tuple[str, str, dict[str, str], list[str]]:
+    """Encoder, pixel format and options that keep the source as it is, and what cannot be kept."""
+    f = av.VideoFormat(fmt, 64, 64)
+    parts = [x for x in f.components if not x.is_alpha]
+    bits = max(x.bits for x in parts)
+    if len(parts) < 3 or f.is_rgb or f.has_palette:
+        chroma = "444" if f.is_rgb and bits > 8 else "420"
+    else:
+        chroma = {(64, 64): "444", (32, 64): "422"}.get((parts[1].width, parts[1].height), "420")
+    lost = []
+    if any(x.is_alpha for x in f.components):
+        lost.append("transparency")
+    if bits > 10:
+        lost.append(f"{bits}-bit colour depth (now 10-bit)")
+    if f.is_rgb and chroma != "444":
+        lost.append("full colour resolution (now 4:2:0)")
+    if chroma == "420" and not f.is_rgb and len(parts) == 3 and parts[1].width * parts[1].height > 32 * 32:
+        lost.append("part of the colour resolution (now 4:2:0)")
+    if bits > 8:
+        return "libx265", f"yuv{chroma}p10le", {"crf": "16", "preset": "fast", "x265-params": "log-level=error"}, lost
+    return "libx264", f"yuv{'j' if fmt.startswith('yuvj') else ''}{chroma}p", {"crf": "15", "preset": "fast"}, lost
 
 
-def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Callable[[Any], None], stop: Callable[[], bool], cuts: list[int]) -> None:
+def _hdr(f: Any) -> str:
+    """The brightness data of HDR10 as options for x265, which writes them into the new video."""
+    out = ""
+    m, light = f.side_data.get("MASTERING_DISPLAY_METADATA"), f.side_data.get("CONTENT_LIGHT_LEVEL")
+    if m is not None and len(bytes(m)) >= 88:
+        v = struct.unpack("<22i", bytes(m)[:88])
+        q = [a / b if b else 0.0 for a, b in zip(v[:20:2], v[1:20:2], strict=True)]
+        if v[20] and v[21]:
+            c = [round(x * 50000) for x in q[:8]]
+            low, high = (round(x * 10000) for x in q[8:])
+            out += f":master-display=G({c[2]},{c[3]})B({c[4]},{c[5]})R({c[0]},{c[1]})WP({c[6]},{c[7]})L({high},{low})"
+    if light is not None and len(bytes(light)) >= 8:
+        a, b = struct.unpack("<2I", bytes(light)[:8])
+        out += f":max-cll={a},{b}"
+    return out + (":hdr10=1:repeat-headers=1" if out else "")
+
+
+def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Callable[[Any], None], stop: Callable[[], bool], cuts: list[int],
+                 warnings: list[str]) -> None:  # fmt: skip
     gain = gains(s, repairs, cuts)
     jobs = sorted((r for r in repairs if r.method in ("interpolate", "hold")), key=lambda r: r.f0)
     with open_media(src) as c:
@@ -224,7 +263,12 @@ def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Ca
         v.codec_context.thread_type, v.codec_context.thread_count = "AUTO", THREADS
         source = v.codec_context.pix_fmt or "yuv420p"
         rgb = source.startswith(("gbr", "rgb", "bgr", "argb", "abgr", "pal8", "0rgb", "0bgr", "x2"))
-        codec, fmt, opts = _pick_codec(source)
+        codec, fmt, opts, lost = _pick_codec(source)
+        if codec == "libx265":
+            with open_media(src) as again:
+                opts["x265-params"] += _hdr(next(again.decode(video=0)))
+        if lost:
+            warnings.append(f"the new picture could not keep: {', '.join(lost)}")
         order = int(getattr(v.codec_context, "field_order", 0) or 0)
         if codec == "libx264" and order >= 2:  # keep interlaced video interlaced
             opts["x264-params"] = "tff=1" if order in (2, 5) else "bff=1"
@@ -245,7 +289,10 @@ def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Ca
             e.codec_context.codec_tag = "hvc1"  # the name that Apple players accept
         if v.codec_context.sample_aspect_ratio:
             e.codec_context.sample_aspect_ratio = v.codec_context.sample_aspect_ratio
-        if s.info.rotation:
+        e.disposition = v.disposition
+        if s.info.matrix and hasattr(e, "set_display_matrix"):
+            e.set_display_matrix(s.info.matrix)
+        elif s.info.rotation:
             if not hasattr(e, "set_display_rotation"):
                 raise GlitchLensError("Repairing a rotated phone video needs PyAV 15 or later: pip install -U av")
             e.set_display_rotation(-s.info.rotation)
@@ -303,11 +350,11 @@ def _rebuild(job: Repair, a: Any, b: Any, held: list[Any], work: str, fmt: str) 
     if job.method == "hold":
         return [_frame(pa, work, h, fmt) for h in held]
     m = Between(pa, _planes(b, work))
-    if m.trust < 0.25:
+    if m.trust < (0.6 if job.odd and job.kind != "freeze" else 0.25):  # a big jump that motion does not explain is a cut
         if job.kind == "freeze":
             job.method, job.note = "", "the picture changes too much across the gap to follow the motion, so a repair would be guesswork"
             return held
-        job.method, job.note = "hold", "the motion could not be followed, so the frame before it is repeated"
+        job.method, job.note = "hold", "the frames on both sides show different things, so the frame before it is repeated"
         return [_frame(pa, work, h, fmt) for h in held]
     t0, t1 = float(a.time or 0), float(b.time or 1)
     out = []
@@ -337,7 +384,7 @@ def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any]
             layout, ch = "stereo", 2
         if had != f"{rate} Hz, {ch} channels":
             warnings.append(f"the sound was {had} and is now {rate} Hz, {ch} channels")
-        tags = dict(a.metadata)
+        tags, flags = {k: v for k, v in a.metadata.items() if k.lower() not in STALE}, a.disposition
         rs = av.AudioResampler(format="fltp", layout=layout, rate=rate)
         begin: float | None = None
         n = 0
@@ -384,11 +431,16 @@ def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any]
             if i - k < 0 or j + k > n:
                 r.method, r.note = "", "the gap touches the start or end of the sound"
                 continue
-            x[i - k : j + k] = fill_gap(x, i, j, rate)
+            patch = fill_gap(x, i, j, rate)
+            if patch is None:
+                r.method, r.note = "", "there is no undamaged sound close enough to fill it with"
+                continue
+            x[i - k : j + k] = patch
     e = out.add_stream("pcm_s24le" if lossless else "aac", rate=rate, layout=layout)
     e.metadata.update(tags)
     if not lossless:
         e.codec_context.bit_rate = 160000 if ch == 1 else 128000 * ch
+    e.disposition = flags
     shift = round(begin * rate)
     for k in range(0, n, 1024):
         block = np.ascontiguousarray(x[k : k + 1024].T)  # not limited to 1.0: lossy sound goes a little above, and cutting it there would clip it
@@ -434,7 +486,11 @@ def _copy_streams(src: Path, out: Any, mux: Callable[[Any], None], skip_first_so
                 pairs[st.index] = _same_track(out, st)
             except (av.FFmpegError, ValueError, TypeError):
                 warnings.append(f"a {st.type} track ({st.codec_context.name if st.codec_context else 'unknown'}) could not be kept in this file type")
+        if any("timecode" in x.metadata for x in c.streams):
+            warnings.append("the timecode track was not copied")
         lost = len(c.streams) - len(c.streams.audio) - len(c.streams.subtitles) - 1
+        # MP4 keeps chapter names and the timecode as data tracks of their own
+        lost -= sum(x.type == "data" and ("timecode" in x.metadata or bool(c.chapters())) for x in c.streams)
         if lost > 0:
             warnings.append(f"{lost} other track{'s' if lost > 1 else ''} (cover picture, attachment or data) not copied")
         held: dict[int, list[Any]] = {i: [] for i in pairs}
@@ -449,7 +505,8 @@ def _copy_streams(src: Path, out: Any, mux: Callable[[Any], None], skip_first_so
 def _copy_facts(src: Path, out: Any) -> None:
     """Title, artist, chapters and other text that belongs to the whole file."""
     with open_media(src) as c:
-        out.metadata.update({k: v for k, v in c.metadata.items() if k.lower() not in STALE})
+        own = any("." in k for k in c.metadata) and out.format.name != "matroska"  # the date would be stored twice
+        out.metadata.update({k: v for k, v in c.metadata.items() if k.lower() not in STALE and not (own and k.lower() == "creation_time")})
         with contextlib.suppress(av.FFmpegError, ValueError, TypeError, KeyError):
             if c.chapters():
                 out.set_chapters(c.chapters())
@@ -478,7 +535,7 @@ def fix(s: Signals, cands: list[Candidate], cuts: list[int], output: str | Path 
     if out.exists() and (out.resolve() == src.resolve() or out.samefile(src)):
         raise GlitchLensError("The output is the original file. GlitchLens never overwrites the original: choose another name.")
     if out.exists() and not overwrite:
-        raise GlitchLensError(f"{out.name} already exists. Choose another name, or allow overwriting it.")
+        raise GlitchLensError(f"{out.name} already exists. Choose another name (on the command line, --overwrite replaces it).")
     if not out.parent.is_dir():
         raise GlitchLensError(f"The output folder does not exist: {out.parent}")
     repairs = plan(cands, s, cuts)
@@ -506,7 +563,7 @@ def fix(s: Signals, cands: list[Candidate], cuts: list[int], output: str | Path 
         os.close(fd)
         part = Path(made)
         with tempfile.TemporaryFile(dir=out.parent) as pcm:
-            with av.open(part, "w", options={"movflags": "+faststart+use_metadata_tags"} if out.suffix.lower() != ".mkv" else {}) as c:
+            with av.open(part, "w", options=_options(src, out)) as c:
                 _assemble(src, s, picture, sound, c, pcm, result.warnings, stop, cuts)
             if stop():
                 raise KeyboardInterrupt
@@ -528,6 +585,14 @@ def fix(s: Signals, cands: list[Candidate], cuts: list[int], output: str | Path 
     return result
 
 
+def _options(src: Path, out: Path) -> dict[str, str]:
+    if out.suffix.lower() == ".mkv":
+        return {}
+    with open_media(src) as c:  # names such as com.apple.quicktime.make need another way of storing
+        own = any("." in k for k in c.metadata)
+    return {"movflags": "+faststart" + ("+use_metadata_tags" if own else "")}
+
+
 def _open_to_others(p: Path) -> None:
     """mkstemp makes a file only its owner can read; give it the usual rights of a new file."""
     if os.name != "nt":
@@ -546,7 +611,7 @@ def _assemble(src: Path, s: Signals, picture: list[Repair], sound: list[Repair],
         queue.extend(p if isinstance(p, list) else [p])
 
     if picture:
-        _write_video(src, s, picture, c, keep, stop, cuts)
+        _write_video(src, s, picture, c, keep, stop, cuts, warnings)
     else:
         with open_media(src) as i:
             v = i.streams.video[0]

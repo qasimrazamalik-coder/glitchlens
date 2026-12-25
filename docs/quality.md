@@ -6,12 +6,14 @@
 | A clean video gives no mistakes; fast movement and real cuts are not mistakes | `test_detect.py`: `test_clean_video_has_no_mistakes`, `test_fast_movement_is_not_a_cut`, `test_a_real_cut_is_a_cut_and_not_a_mistake` |
 | Repairs work and are close to the true frames | `test_repair.py`: `test_fix_and_verify_every_type`, `test_repaired_frames_are_close_to_the_true_ones` |
 | Verify catches bad repairs, lost length and lost sound | `test_repair.py`: `test_verify_*` |
+| Verify passes good repairs, and fails lost colour, blur, small changed areas, mirroring, moved frames, swapped or dulled sound, lost tracks and lost sync | `test_verify.py` |
+| HDR data, mirroring, chapters and dates are kept; what cannot be kept is said | `test_verify.py`: `test_hdr_...`, `test_mirrored_...`, `test_chapters_...`, `test_lost_picture_...`, `test_timecode_track` |
 | Guesswork is refused, and a gap is not filled with damaged sound | `test_repair.py`: `test_long_freeze_and_gap_are_refused`, `test_a_gap_is_not_filled_with_clipped_sound` |
 | The original and other files are never overwritten by accident | `test_repair.py`: `test_original_and_existing_files_are_protected`, `test_bad_output_names` |
 | A full disk or a cancelled run leaves nothing behind | `test_repair.py`: `test_full_disk`, `test_disk_fills_up_while_writing`, `test_cancelled_run_leaves_nothing_behind` |
 | Every picture survives a sound repair in MKV and MP4; 10-bit, RGB and interlaced video can be repaired | `test_formats.py`: `test_sound_repair_keeps_every_picture_of_an_mkv`, `test_ten_bit_picture_repair`, `test_rgb_...`, `test_interlaced_...` |
 | Titles, chapters, languages and the sound format are kept, or the change is said | `test_formats.py`: `test_facts_about_the_file_are_kept`, `test_sound_format_is_kept`, `test_a_changed_sound_format_is_said` |
-| Repairs at the same time, and cancelling one, are safe | `test_formats.py`: `test_two_repairs_to_one_output_at_once`, `test_cancelling_over_mcp_stops_the_repair` |
+| Repairs at the same time, and cancelling one, are safe | `test_formats.py`: `test_two_repairs_to_one_output_at_once`, `test_cancelling_over_mcp_stops_the_repair`; `test_verify.py`: `test_a_cancelled_scan_does_not_block_the_next` |
 | A repair copies the other track unchanged | `test_repair.py`: `test_sound_only_repair_...`, `test_picture_only_repair_...` |
 | Variable frame rate, rotated phone video, no sound, very short and long videos | `test_files.py` |
 | Damaged files, files that are not video, spaces and non-English names | `test_files.py` |

@@ -187,6 +187,6 @@ def verify_text(r: Report) -> str:
     for x in r.new[:5]:
         out.append(f"NEW: {clock(x.start)} {NAMES[x.kind]}, {_len(x)}")
     out += [f"Checked: {f}" for f in r.facts]
-    if not r.checks:
+    if not r.checks and not r.new and not r.problems:
         out.append("No repaired place was found: the two files look the same.")
     return "\n".join(out)

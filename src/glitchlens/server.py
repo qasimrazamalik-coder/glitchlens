@@ -14,7 +14,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from . import __version__
-from .errors import GlitchLensError
+from .errors import GlitchLensError, stopped
 
 # The engine loads on first use, so the server answers the client's first message quickly.
 
@@ -34,11 +34,23 @@ server = MCPServer(
 )
 
 
-def _say(work: Callable[[], T]) -> T:
+async def _say(work: Callable[[], T]) -> T:
+    """Run in a thread, so that the server keeps answering, and stop the work when the request is cancelled."""
+    stop = threading.Event()
+    stopped.set(stop.is_set)  # the thread gets a copy of this context
+
+    def guarded() -> T:
+        try:
+            return work()
+        except GlitchLensError as e:
+            raise ToolError(str(e)) from e
+        except KeyboardInterrupt:
+            raise ToolError("Cancelled. Nothing was written.") from None
+
     try:
-        return work()
-    except GlitchLensError as e:
-        raise ToolError(str(e)) from e
+        return await anyio.to_thread.run_sync(guarded, abandon_on_cancel=True)
+    finally:
+        stop.set()
 
 
 def _with_image(text: str, image: Any) -> list[str | Image]:
@@ -48,18 +60,18 @@ def _with_image(text: str, image: Any) -> list[str | Image]:
 
 
 @server.tool(title="Scan a video for technical mistakes", annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False), structured_output=False)
-def scan(
+async def scan(
     path: Video,
     everything: Annotated[bool, Field(description="Also list the style choices, with no length limit")] = False,
 ) -> str:
     """Check every frame and all sound of a video. Lists mistakes and unsure cases with time, type, probability and reasons."""
     from . import core, report
 
-    return _say(lambda: report.scan_text(core.scan(path), everything))
+    return await _say(lambda: report.scan_text(core.scan(path), everything))
 
 
 @server.tool(title="Look at unsure cases", annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False), structured_output=False)
-def look(
+async def look(
     path: Video,
     ids: Ids = None,
     max_tokens: Annotated[int, Field(description="Upper limit for the picture, in visual tokens", ge=200, le=4000)] = 1200,
@@ -67,7 +79,7 @@ def look(
     """Show the frames before, during and after each unsure case, or the given items, with the numbers around them."""
     from . import core
 
-    return _with_image(*_say(lambda: core.look(path, ids, max_tokens)))
+    return _with_image(*await _say(lambda: core.look(path, ids, max_tokens)))
 
 
 @server.tool(title="Repair into a new file", annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False), structured_output=False)
@@ -79,22 +91,11 @@ async def fix(
     """Repair all mistakes, or only the given items, into a new file. The original is never changed. Repairs that would be guesswork are refused."""
     from . import core, report
 
-    stop = threading.Event()
-
-    def work() -> str:
-        try:
-            return report.fix_text(*core.fix(path, output, ids, stop=stop.is_set))
-        except KeyboardInterrupt:
-            raise GlitchLensError("The repair was cancelled. Nothing was written.") from None
-
-    try:
-        return await anyio.to_thread.run_sync(lambda: _say(work), abandon_on_cancel=True)
-    finally:
-        stop.set()  # a cancelled request ends here while the thread still works
+    return await _say(lambda: report.fix_text(*core.fix(path, output, ids, stop=stopped.get())))
 
 
 @server.tool(title="Verify a repair", annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False), structured_output=False)
-def verify(
+async def verify(
     original: Video,
     repaired: Annotated[str, Field(description="Path of the repaired file")],
     ids: Ids = None,
@@ -102,7 +103,7 @@ def verify(
     """Rescan the repaired file: is each problem gone, is anything new, is the rest untouched, are length and sync the same."""
     from . import core, report
 
-    r, image = _say(lambda: core.verify(original, repaired, ids))
+    r, image = await _say(lambda: core.verify(original, repaired, ids))
     return _with_image(report.verify_text(r), image)
 
 

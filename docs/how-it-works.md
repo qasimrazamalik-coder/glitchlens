@@ -38,11 +38,11 @@ The trees are a JSON file inside the package. Nothing is downloaded, and no grap
 | Sound dropout | the best-matching sound from nearby, cross-faded into the gap |
 | Clipped sound | peaks rebuilt from the samples around them, then the passage set to the loudness around it |
 
-A repair is refused when it would be guesswork: a long freeze, a long sound gap, a cut inside the damage, or motion that cannot be followed with confidence. The original file is never written to. A sound repair copies the picture stream unchanged, and a picture repair copies the sound unchanged. Sound is written as AAC with the same channels, or as uncompressed 24-bit sound when the source was lossless and the new file is MOV or MKV. If anything about the format has to change, `fix` says so.
+A repair is refused when it would be guesswork: a long freeze, a long sound gap, a cut inside the damage, or a freeze whose motion cannot be followed with confidence. A bad frame between two different shots is replaced by its neighbour, not by a mixture. The original file is never written to. A sound repair copies the picture stream unchanged, and a picture repair copies the sound unchanged. Sound is written as AAC with the same channels, or as uncompressed 24-bit sound when the source was lossless and the new file is MOV or MKV. If anything about the format has to change, `fix` says so.
 
 ## 5. Verify
 
-The new file is scanned again and compared with the original. Each repair passes only if the problem is gone. The whole file passes only if nothing new appeared, the frames that should be untouched are the same picture, and length and sound sync are the same.
+The new file is scanned again and compared with the original. Each repair passes only if the problem is gone. The whole file passes only if nothing new appeared and the rest is the same. For that, both files are played side by side: the colour of every small area, fine detail, the time of every frame, mirroring and rotation, the number of tracks, and the level of seven pitch ranges in every channel and sound track. Sync is measured on the sound itself. New encoding always changes a little, so the limits allow for that; a change smaller than them is not noticed. The limits are at the top of `src/glitchlens/compare.py`.
 
 ## The prototype it is compared with
 
