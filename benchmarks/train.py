@@ -37,7 +37,7 @@ def pack(g: GradientBoostingClassifier, a: float, b: float, mid: np.ndarray) -> 
     return {"base": float(np.log(prior / (1 - prior))), "a": a, "b": b, "mid": [round(float(v), 5) for v in mid], "trees": trees}
 
 
-GRID = [round(x, 2) for x in np.arange(0.2, 0.85, 0.05)]
+GRID = [round(float(x), 2) for x in np.arange(0.5, 0.85, 0.05)]  # a mistake must be the likelier answer
 
 
 def score(rows: list[dict], kind: str, hi: float) -> tuple[int, int]:
@@ -75,7 +75,7 @@ def main() -> None:
         z = np.zeros(len(Y))
         for tr, te in GroupKFold(13).split(X, Y, G):
             z[te] = fresh(len(tr)).fit(X[tr], Y[tr], sample_weight=w[tr]).decision_function(X[te])
-        cal = LogisticRegression(C=10).fit(z[:, None], Y, sample_weight=w)
+        cal = LogisticRegression(C=10).fit(z[:, None], Y)  # unweighted, so that the number means what it says
         a, b = float(cal.coef_[0, 0]), float(cal.intercept_[0])
         p = 1 / (1 + np.exp(-(a * z + b)))
         for f, q in zip(where, p, strict=True):
@@ -96,7 +96,7 @@ def main() -> None:
             chosen = pick
             break
     for k, m in model.items():
-        m["hi"], m["lo"] = chosen[k], round(chosen[k] / 3, 3)
+        m["hi"], m["lo"] = chosen[k], round(chosen[k] * 0.4, 3)
     print("thresholds", chosen)
     for name, part in (("dev", rows), ("dev and extra", both)):
         for r in part:
@@ -105,6 +105,11 @@ def main() -> None:
                 f["verdict"] = "mistake" if f["p"] >= m["hi"] else "style" if f["p"] <= m["lo"] else "unsure"
         t = tally(part)
         print(f"{name}: recall {t['recall']:.3f} precision {t['precision']:.3f} unsure {sum(f['verdict'] == 'unsure' for r in part for f in r['found'])} {t['per']}")
+    ps = np.array([f["p"] for r in both for f in r["found"]])
+    ys = np.array([assign(r["events"], f["kind"], f["start"], f["end"]) == "mistake" for r in both for f in r["found"]])
+    for low in np.arange(0, 1, 0.2):
+        m = (ps >= low) & (ps < low + 0.2)
+        print(f"P {low:.1f} to {low + 0.2:.1f}: {m.sum()} cases, said {ps[m].mean():.2f}, true {ys[m].mean():.2f}")
     if "--dry" not in sys.argv:
         (ROOT / "src" / "glitchlens" / "model.json").write_text(json.dumps(model, separators=(",", ":")), "utf8")
 

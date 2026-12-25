@@ -245,4 +245,8 @@ def judge(cands: list[Candidate], s: Signals, r: Rhythm) -> None:
         c.p = _p(z)
         hi, lo = m.get("hi", MISTAKE_AT), m.get("lo", STYLE_AT)
         c.verdict = "mistake" if c.p >= hi else "style" if c.p <= lo else "unsure"
-        c.reasons = explain(m, c.kind, x, z, c.features, c.p >= 0.5)
+        if c.verdict == "unsure":  # the best argument for each side
+            sides = [explain(m, c.kind, x, z, c.features, side)[:1] for side in (True, False)]
+            c.reasons = [f"{word}: {r[0]}" for word, r in zip(("for a mistake", "for a choice"), sides, strict=True) if r]
+        else:
+            c.reasons = explain(m, c.kind, x, z, c.features, c.verdict == "mistake")
