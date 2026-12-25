@@ -206,7 +206,7 @@ It is built not to. `fix` repairs only what was judged a mistake, unless you cho
 
 ### Which files can it read?
 
-Whatever FFmpeg can decode, including MP4, MOV, MKV and WebM, with a constant or variable frame rate, and rotated phone video. It writes MP4, MOV, M4V or MKV. A picture repair encodes the picture again as H.264 (or H.265 for 10-bit) and copies the sound; a sound repair copies the picture and encodes the sound again (AAC, or uncompressed 24-bit when the source was lossless and the new file is MOV or MKV). Title, chapters, languages and other sound and subtitle tracks are kept; cover pictures and attachments are not, and `fix` says so. Playlists are refused.
+Ordinary video files that FFmpeg can decode, including MP4, MOV, MKV and WebM, with a constant or variable frame rate, and rotated phone video. It writes MP4, MOV, M4V or MKV. A picture repair encodes the picture again as H.264 (or H.265 for 10-bit) and copies the sound; a sound repair copies the picture and encodes the sound again (AAC, or uncompressed 24-bit when the source was lossless and the new file is MOV or MKV). Title, chapters, languages and other sound and subtitle tracks are kept; cover pictures and attachments are not, and `fix` says so. Playlists are refused.
 
 ## Privacy and security
 
