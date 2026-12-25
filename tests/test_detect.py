@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 import clips
@@ -20,6 +21,7 @@ from glitchlens import core
         (clips.flicker, "flicker", 118 / 30, 148 / 30),
         (clips.dropout, "dropout", 1.13, 1.25),
         (clips.clip, "clip", 5.02, 5.27),
+        (clips.blast, "clip", 3.4, 3.7),
     ],
 )
 def test_each_type_is_found_alone(tmp_path: Path, edit: Callable, kind: str, start: float, end: float) -> None:
@@ -34,6 +36,11 @@ def test_each_type_is_found_alone(tmp_path: Path, edit: Callable, kind: str, sta
 
 def test_clean_video_has_no_mistakes(good: Path) -> None:
     assert core.scan(good).candidates == []
+
+
+def test_a_loud_sound_that_dies_away_is_not_a_blast(tmp_path: Path) -> None:
+    """A drum or an explosion starts hard but fades; a wrong gain also stops hard."""
+    assert core.scan(clips.make(tmp_path / "x.mp4", edit=partial(clips.blast, fade=0.6))).candidates == []
 
 
 def test_every_type_in_one_video(bad: Path) -> None:

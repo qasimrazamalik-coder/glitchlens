@@ -39,6 +39,18 @@ def test_fix_and_verify_every_type(bad: Path, tmp_path: Path) -> None:
     assert not list(tmp_path.glob(".*part*"))
 
 
+def test_a_blast_is_turned_down_and_verify_can_tell(tmp_path: Path) -> None:
+    """Hardly any sample of a blast is flat, so verify has to compare its loudness with the sound around it."""
+    bad = clips.make(tmp_path / "bad.mp4", edit=clips.blast)
+    r, _ = core.fix(bad, tmp_path / "out.mp4", [1])
+    assert "turned down" in r.repairs[0].note
+    rep, _ = core.verify(bad, tmp_path / "out.mp4", [1])
+    assert rep.ok, rep
+    weak = clips.make(tmp_path / "weak.mp4", edit=lambda f, x: [clips.blast(f, x), x.__setitem__(slice(163200, 177600), x[163200:177600] * 0.6)])
+    rep, _ = core.verify(bad, weak, [1])
+    assert [c.status for c in rep.checks] == ["fail"]
+
+
 def test_a_gap_is_not_filled_with_clipped_sound() -> None:
     """The best match for a gap can lie in a clipped passage, so that passage is repaired first."""
     order: list[str] = []

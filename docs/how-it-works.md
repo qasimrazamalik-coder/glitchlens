@@ -17,7 +17,7 @@ Simple rules look for anything that *could* be a mistake. Most compare each mome
 | Freeze | the picture stops while the shot was moving, then jumps |
 | Flicker | brightness that alternates up and down from frame to frame |
 | Sound dropout | sound that falls to nothing and returns within a second, with a hard edge |
-| Clipped sound | flat-topped sound at full scale |
+| Clipped sound | flat-topped sound at full scale; or a blast of up to a second that reaches full scale, 15 dB above both sides, and stops as hard as it starts |
 
 This step finds too much on purpose. A strobe, a freeze on the beat and a flash to black all pass it.
 

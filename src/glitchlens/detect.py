@@ -12,6 +12,7 @@ from .rhythm import Rhythm, analyse, local_median
 
 KINDS = ("black", "glitch", "freeze", "flicker", "dropout", "clip")
 HOP_S = HOP / RATE
+BLAST = 15.0  # dB above both sides; no alarm in 57 minutes of untouched development sound, where 12 gave two
 
 
 @dataclass
@@ -264,8 +265,33 @@ def dropouts(s: Signals) -> list[Candidate]:
     return out
 
 
+def _blasts(s: Signals) -> list[tuple[int, int]]:
+    """Moments that reach full scale, far louder than both sides, and start and stop abruptly.
+
+    A wrong gain can cut off so few peaks that hardly any sample is flat. A drum or an explosion starts as hard but dies away.
+    """
+    db = 20 * np.log10(s.rms + 1e-5)
+    n = len(db)
+    longest, reach, smear, side = 200, 40, 5, 45  # hops of 5 ms; lossy sound smears an edge over about 20 ms
+    out: list[tuple[int, int]] = []
+    for g in _groups(np.nonzero(s.peak >= 0.97)[0], 30):
+        a, b = int(g[0]), int(g[-1]) + 1
+        if b - a > longest:
+            continue
+        limit = float(np.median(db[a:b])) - BLAST
+        while a > max(0, g[0] - reach) and db[a - 1] > limit:
+            a -= 1
+        while b < min(n, g[-1] + reach) and db[b] > limit:
+            b += 1
+        if a < side or b > n - side or not 6 <= b - a <= longest:
+            continue
+        if max(db[a - side : a - smear].max(), db[b + smear : b + side].max()) < limit:
+            out.append((a, b))
+    return out
+
+
 def clips(s: Signals) -> list[Candidate]:
-    """Flat-topped sound at full scale."""
+    """Flat-topped sound at full scale, and blasts that reach full scale."""
     n = len(s.flat)
     out: list[Candidate] = []
     if n < 100:
@@ -274,17 +300,16 @@ def clips(s: Signals) -> list[Candidate]:
     typical = float(np.percentile(s.peak, 95))
     share = len(hot) / n
     med = float(np.median(20 * np.log10(s.rms + 1e-5)))
-    for g in _groups(hot, 30):
-        if len(g) < 3:
-            continue
-        a, b = int(g[0]), int(g[-1]) + 1
+    flat = [(g, int(g[0]), int(g[-1]) + 1, 0) for g in _groups(hot, 30) if len(g) >= 3]
+    blasts = [(np.arange(a, b), a, b, 1) for a, b in _blasts(s) if not any(a < y and x < b for _, x, y, _ in flat)]
+    for g, a, b, blast in flat + blasts:
         around = np.r_[s.rms[max(0, a - 200) : max(0, a - 4)], s.rms[b + 4 : b + 200]]
         near = float(np.median(20 * np.log10(around + 1e-5))) if len(around) else med
         lev = float(20 * np.log10(s.rms[g].mean() + 1e-5))
         fl = s.flat[g]
         out.append(
             _sound("clip", s, a, b, amp=100 * fl.mean(), top=100 * np.percentile(fl, 90), level=lev, over=lev - near, above=lev - med,
-                   density=len(g) / (b - a), share=100 * share, typical=typical, frames=b - a, ratio=lev - near)
+                   density=len(g) / (b - a), share=100 * share, typical=typical, frames=b - a, ratio=lev - near, blast=blast)
         )  # fmt: skip
     return out
 

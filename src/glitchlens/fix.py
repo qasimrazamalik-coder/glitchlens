@@ -94,6 +94,8 @@ def plan(cands: list[Candidate], s: Signals, cuts: list[int]) -> list[Repair]:
                 r.method = "gain"
         elif c.kind == "clip":
             r.method = "declip"
+            if c.raw.get("blast"):
+                r.note = "turned down to the loudness around it"
         elif c.kind == "dropout":
             if dur > LONGEST_GAP:
                 r.note = f"{dur:.2f} s of sound is missing. Filling it would be guesswork: use another take or cut it"
@@ -425,7 +427,8 @@ def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any]
             y[:pad] = y[:pad] * fade + x[i : i + pad] * (1 - fade)
             y[-pad:] = y[-pad:] * (1 - fade) + x[j - pad : j] * fade
             x[i:j] = y
-            r.note = f"{lost:.0%} of the samples were cut off and had to be estimated" + (", so some roughness can remain" if lost > 0.3 else "")
+            cut = f"{lost:.0%} of the samples were cut off and had to be estimated" + (", so some roughness can remain" if lost > 0.3 else "")
+            r.note = f"{r.note}; {cut}" if r.note else cut
         elif r.method == "fill":
             k, pad = rate // 100, rate // 500
             i, j = i - pad, j + pad

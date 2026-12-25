@@ -105,7 +105,11 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
         gone, detail = not still, "no longer detected"
         if still:
             detail = "still detected in the new file"
-        if c.kind == "clip":
+        if c.kind == "clip" and c.raw.get("blast"):  # too few flat samples to compare
+            before, after = (_over(s, c.start, c.end) for s in (s0, s1))
+            gone = after < 6
+            detail = f"{before:.0f} dB above the sound around it before, {after:.0f} dB after"
+        elif c.kind == "clip":
             before, after = (float(np.median(s.crush[_hops(s, c.start, c.end)])) for s in (s0, s1))
             gone = after < 0.12 and after < 0.6 * before
             detail = f"flat-topped samples {before:.0%} before, {after:.0%} after"
@@ -149,6 +153,14 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
         problems += more
         facts += known_facts
     return Report(checks, new, problems, facts)
+
+
+def _over(s: Signals, a: float, b: float) -> float:
+    """How far a passage stands above the half second on each side, in dB."""
+    h = _hops(s, a, b)
+    db = 20 * np.log10(s.rms + 1e-5)
+    around = np.r_[db[max(0, h.start - 100) : max(0, h.start - 5)], db[h.stop + 5 : h.stop + 100]]
+    return float(np.median(db[h]) - np.median(around)) if len(db[h]) and len(around) else 0.0
 
 
 def _alike(a: str, b: str) -> bool:

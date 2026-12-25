@@ -103,6 +103,16 @@ def clip(f: list[np.ndarray], x: np.ndarray, at: float = 5.02, length: float = 0
     x[i:j] = np.clip(x[i:j] * 4 / np.abs(x[i:j]).max(), -1, 1)
 
 
+def blast(f: list[np.ndarray], x: np.ndarray, at: float = 3.4, length: float = 0.3, fade: float = 0.0) -> None:
+    """Far too loud for a moment, but with so few cut peaks that hardly any sample is flat. fade: seconds it takes to die away."""
+    r = np.random.default_rng(8)
+    x[:] = np.repeat(r.normal(0, 0.02, len(x))[:, None], 2, 1)
+    i, j = int(at * RATE), int((at + length) * RATE)
+    k = min(len(x), j + int(fade * RATE))
+    gain = np.r_[np.full(j - i, 20.0), np.geomspace(20, 1, k - j)][:, None]
+    x[i:k] = np.clip(x[i:k] * gain, -1, 1)
+
+
 def broken(f: list[np.ndarray], x: np.ndarray) -> None:
     for e in (black, foreign, freeze, flicker, dropout, clip):
         e(f, x)
