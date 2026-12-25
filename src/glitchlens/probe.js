@@ -1,5 +1,5 @@
 // Runs inside a page and only reads it. Returns [kind, verdict, sentence, element] lists.
-() => {
+async () => {
   const out = [], W = document.documentElement.clientWidth;
   const add = (kind, verdict, what, el) => out.push([kind, verdict, what, el ? path(el) : '']);
   const quote = s => '"' + s.replace(/\s+/g, ' ').trim().slice(0, 50) + '"';
@@ -28,15 +28,26 @@
   if (!document.title.trim()) add('no title', 'mistake', 'the page has no title');
   if (!document.documentElement.lang) add('no language', 'mistake', 'the html element has no lang, so screen readers guess the language');
 
+  const role = '[role=button],[role=link],[role=checkbox],[role=switch],[role=tab],[role=menuitem]';
+  const names = el => {
+    const by = (el.getAttribute('aria-labelledby') || '').split(/\s+/).map(i => i && document.getElementById(i)?.textContent || '').join('');
+    const pic = [...el.querySelectorAll('img[alt],svg title,[aria-label]')].map(x => x.getAttribute('alt') || x.getAttribute('aria-label') || x.textContent).join('');
+    const label = el.labels ? [...el.labels].map(l => l.textContent).join('') : '';
+    const own = el.matches('input[type=submit],input[type=reset],input[type=button]') ? el.value || (el.type === 'button' ? '' : el.type) : '';
+    return [by, el.getAttribute('aria-label'), label, el.matches('select,textarea') ? '' : el.textContent, pic, own, el.alt, el.title, el.placeholder].map(x => (x || '').trim()).find(Boolean) || '';
+  };
   for (const i of document.images) {
     if (i.complete && !i.naturalWidth && (i.currentSrc || i.getAttribute('src'))) add('broken picture', 'mistake', `the picture ${quote((i.currentSrc || i.src).split('/').pop() || '')} did not load`, i);
-    if (shown(i) && !i.hasAttribute('alt') && !i.closest('[aria-hidden=true]') && !/^(none|presentation)$/.test(i.getAttribute('role') || '')) add('no picture text', 'mistake', 'the picture has no alt text', i);
+    if (shown(i) && !i.hasAttribute('alt') && !i.closest('[aria-hidden=true]') && !/^(none|presentation)$/.test(i.getAttribute('role') || '')) {
+      const link = i.closest('a[href],button');
+      if (!link || names(link)) add('no picture text', 'mistake', 'the picture has no alt text', i); // else the link has no name, for the same reason
+    }
   }
   for (const m of document.querySelectorAll('video,audio')) {
     if (m.error || (m.networkState === 3 && (m.src || m.querySelector('source')))) add('broken media', 'mistake', `the ${m.tagName.toLowerCase()} cannot be played`, m);
   }
 
-  if (W > screen.width * 1.5) add('no phone layout', 'mistake', `the page is laid out ${W} px wide and shrunk to a ${screen.width} px screen; it has no viewport setting`);
+  if (W > screen.width * 1.5) add('no phone layout', 'mistake', `the page is laid out ${W} px wide and shrunk to a ${screen.width} px screen; its viewport setting is missing or fixes a width`);
   const wide = document.scrollingElement.scrollWidth - W;
   if (wide > 1 && !/hidden|clip/.test(getComputedStyle(document.body).overflowX + getComputedStyle(document.documentElement).overflowX)) {
     let worst = null, far = W + 1;
@@ -47,26 +58,38 @@
     add('sideways scroll', 'mistake', `the page is ${wide} px wider than the ${W} px screen`, worst);
   }
 
-  const role = '[role=button],[role=link],[role=checkbox],[role=switch],[role=tab],[role=menuitem]';
-  const names = el => {
-    const by = (el.getAttribute('aria-labelledby') || '').split(/\s+/).map(i => i && document.getElementById(i)?.textContent || '').join('');
-    const pic = [...el.querySelectorAll('img[alt],svg title,[aria-label]')].map(x => x.getAttribute('alt') || x.getAttribute('aria-label') || x.textContent).join('');
-    const label = el.labels ? [...el.labels].map(l => l.textContent).join('') : '';
-    const own = el.matches('input[type=submit],input[type=reset],input[type=button]') ? el.value || (el.type === 'button' ? '' : el.type) : '';
-    return [by, el.getAttribute('aria-label'), label, el.matches('select,textarea') ? '' : el.textContent, pic, own, el.alt, el.title, el.placeholder].map(x => (x || '').trim()).find(Boolean) || '';
-  };
   const controls = [...document.querySelectorAll(`a[href],button,input:not([type=hidden]),select,textarea,${role}`)].filter(shown);
+  const solid = e => { const s = getComputedStyle(e), c = s.backgroundColor.match(/[\d.]+/g) || []; return (c.length === 3 || +c[3] === 1) || s.backgroundImage !== 'none' || /^(IMG|VIDEO|CANVAS)$/.test(e.tagName); };
+  const middle = c => { // of its first line: the middle of a link over two lines can lie between its words
+    const r = [...c.getClientRects()].find(q => q.width > 4 && q.height > 4);
+    return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
+  function covered(c) {
+    const m = middle(c);
+    if (!m || m.x <= 0 || m.y <= 0 || m.x >= innerWidth || m.y >= innerHeight || !visibleBox(c.getBoundingClientRect(), c) || getComputedStyle(c).pointerEvents === 'none') return false;
+    const top = document.elementFromPoint(m.x, m.y);
+    if (!top || c.contains(top) || top.contains(c) || [...(c.labels || [])].some(l => l.contains(top))) return false;
+    let a = c, b = top; // the two branches below their common parent
+    while (a.parentElement && !a.parentElement.contains(top)) a = a.parentElement;
+    while (b.parentElement && b.parentElement !== a.parentElement) b = b.parentElement;
+    const slides = a !== c && a.tagName === b.tagName && (a.tagName === 'LI' || [...a.classList].some(x => b.classList.contains(x)));
+    if (slides && solid(b)) return false; // one slide of a stack lies on the other
+    const box = top.getBoundingClientRect();
+    if (m.x < box.left || m.x > box.right || m.y < box.top || m.y > box.bottom) return false; // a banner that floats inside a web component
+    return !floating(top) && !top.closest('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]'); // scrolls away or is closed
+  }
+  const hidden = [];
   for (const c of controls) {
     if (!names(c)) add('no name', 'mistake', `the ${c.getAttribute('role') || c.tagName.toLowerCase()} has no name, so a screen reader cannot announce it`, c);
-    const r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-    if (r.width > 4 && r.height > 4 && x > 0 && y > 0 && x < innerWidth && y < innerHeight && visibleBox(r, c) && getComputedStyle(c).pointerEvents !== 'none') {
-      const top = document.elementFromPoint(x, y);
-      const mine = top && (c.contains(top) || top.contains(c) || [...(c.labels || [])].some(l => l.contains(top)));
-      const overlay = top && (floating(top) || top.closest('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]')); // scrolls away or is closed
-      if (top && !mine && !overlay) add('covered control', 'unsure', `${quote(names(c))} is covered by another element at its centre`, c);
-    }
+    if (covered(c)) hidden.push(c);
   }
+  if (hidden.length) await new Promise(done => setTimeout(done, 900)); // a slide may just be moving past
+  for (const c of hidden) if (covered(c)) add('covered control', 'unsure', `${quote(names(c))} is covered by another element at its centre`, c);
 
+  const fades = el => { // the text runs out softly: shortened on purpose
+    if (getComputedStyle(el).maskImage !== 'none') return true;
+    return ['::before', '::after'].some(p => { const s = getComputedStyle(el, p); return s.content !== 'none' && s.position === 'absolute' && (s.maskImage + s.backgroundImage).includes('gradient'); });
+  };
   const texts = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode()) && texts.length < 900;) {
@@ -74,11 +97,11 @@
     if (!n.data.trim() || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEXTAREA|TITLE)$/.test(el.tagName) || !shown(el)) continue;
     const g = document.createRange(); g.selectNodeContents(n);
     const r = g.getBoundingClientRect(), box = visibleBox(r, el);
-    if (!box) continue;
+    if (!box || box.b + scrollY <= 0 || box.r + scrollX <= 0) continue; // a skip link waits above the page
     const s = getComputedStyle(el);
     const q = el.getBoundingClientRect(), size = parseFloat(s.fontSize), cut = v => /hidden|clip/.test(v);
     // measured on the text itself: decoration may stick out, and a tall font reaches a little over a tight line
-    if (s.textOverflow !== 'ellipsis' && s.webkitLineClamp === 'none' && el.clientWidth > 4 && el.clientHeight > 4 &&
+    if (s.textOverflow !== 'ellipsis' && s.webkitLineClamp === 'none' && !fades(el) && el.clientWidth > 4 && el.clientHeight > 4 &&
         ((cut(s.overflowX) && r.right > q.right + 3) || (cut(s.overflowY) && r.bottom > q.bottom + 0.5 * size)))
       add('cut-off text', 'unsure', `${quote(n.data)} does not fit in its box`, el);
     if (!floating(el)) for (const q of [...g.getClientRects()].slice(0, 8)) { // by line, and only as high as the letters
@@ -86,7 +109,6 @@
       if (line) texts.push({ el, box: line, s: n.data });
     }
   }
-  const solid = e => { const s = getComputedStyle(e), c = s.backgroundColor.match(/[\d.]+/g) || []; return (c.length === 3 || +c[3] === 1) || s.backgroundImage !== 'none' || /^(IMG|VIDEO|CANVAS)$/.test(e.tagName); };
   let looks = 0;
   function bothSeen(a, b, x, y) { // a slide with its own background hides the slide below it
     if (++looks > 60) return true;

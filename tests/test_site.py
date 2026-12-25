@@ -47,6 +47,14 @@ PAGES = {
     + "".join(f"<p><a href=#a{i}>Item number {i}</a></p>" for i in range(30))
     + """<div style="position:fixed;left:0;right:0;bottom:0;background:#fff;padding:20px">We use cookies <button onclick="this.parentNode.remove()">Fine</button></div>
         <script>navigator.serviceWorker.register('/sw.js').then(r => console.log(r.scope)); new SharedWorker('/w.js'); window.open('/good')</script>""",
+    "/real": HEAD + """<style>.fade{position:relative;height:40px;overflow:hidden;width:200px}.fade::after{content:'';position:absolute;right:0;bottom:0;width:100%;height:20px;background:linear-gradient(90deg,#fff0,#fff)}
+        .skip{position:absolute;top:-300px;left:0}.slide{position:absolute;inset:0;background:#ccc;transition:left .3s}</style><a class=skip href=#a>Skip to main content</a><a class=skip href=#b>Skip to search now</a>
+        <h1 id=a>Real pages</h1><p class=fade>This teaser is long and fades out softly at its end because the rest is in the article that opens when it is pressed.</p>
+        <p id=b style="width:260px;line-height:40px">These words come first here <a href=#a>and a link that wraps</a> <a href=#b>ends</a> in the text</p>
+        <div style="position:relative;height:60px;overflow:hidden"><a href=#a>Learn more</a><div class=slide id=m></div></div><script>addEventListener('load', () => setTimeout(() => m.remove(), 1500))</script>
+        <p><a href=#a>A link under a banner</a></p><x-banner></x-banner><script>document.querySelector('x-banner').attachShadow({mode: 'open'}).innerHTML = '<div style="position:fixed;inset:0;background:#fffc">Donate</div>'</script>""",
+    "/busy": HEAD + "<h1>Busy</h1>" + "".join(f"<a href=/slow{i}>Page {i}</a> " for i in range(9)),
+    "/one": HEAD + "<h1>One</h1><a href=#x><img src=/ok.svg width=40 height=40></a>",
     "/feeds": HEAD + "<h1>Feeds</h1><a href=/feed>Feed</a> <a href=/getonly>Get</a>",
     "/works": HEAD + """<button onclick="alert('Hi')">Alert</button><button onclick="window.open('/good')">New window</button><button onclick="q.value++">Plus</button>
         <input id=q value=1 aria-label=Number><button onclick="document.getElementById('u').click()">Choose</button><input type=file id=u hidden>
@@ -84,6 +92,8 @@ class Handler(BaseHTTPRequestHandler):
             body, kind, code = "<rss></rss>", "application/rss+xml", 200
         if self.path == "/getonly":
             body, code = PAGES["/good"], 404 if self.command == "HEAD" else 200
+        if self.path.startswith("/slow"):
+            code = 503
         if self.path == "/w.js":
             body, kind, code = "fetch('/order', {method: 'POST', body: 'x'})", "text/javascript", 200
         self.send_response(code)
@@ -173,6 +183,38 @@ def test_common_patterns_are_not_faults(site: Site) -> None:
     assert len(c.places) >= 2
     c = check_site(site.url + "/feeds", pages=3)
     assert not c.findings, c.findings
+
+
+def test_designs_of_well_known_sites_are_not_faults(site: Site) -> None:
+    c = check_site(site.url + "/real", pages=1)
+    assert not c.findings, c.findings
+
+
+def test_trouble_of_this_computer_is_not_a_fault_of_the_site(site: Site, monkeypatch: pytest.MonkeyPatch) -> None:
+    from glitchlens.site import _Visit
+
+    class Request:
+        failure, resource_type, url = "net::ERR_INSUFFICIENT_RESOURCES", "image", "http://localhost/a.png"
+
+    ready = _Visit._response
+    monkeypatch.setattr(_Visit, "_response", lambda self, r: (ready(self, r), self._failed(Request())))
+    c = check_site(site.url + "/bad", pages=1)
+    assert not c.findings, c.findings
+    assert not c.places
+    assert any("this computer" in n for n in c.notes)
+
+
+def test_a_busy_server_does_not_make_links_broken(site: Site, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("glitchlens.site.time.sleep", lambda _: None)
+    site.asked.clear()
+    c = check_site(site.url + "/busy", pages=1)
+    assert not c.findings, c.findings
+    assert any("slow down" in n for n in c.notes)
+    assert {p for _, p in site.asked if p.startswith("/slow")} == {"/slow0"}
+
+
+def test_a_picture_link_without_text_is_one_finding(site: Site) -> None:
+    assert [f.kind for f in check_site(site.url + "/one", pages=1).findings] == ["no name"]
 
 
 def test_buttons_with_other_results_are_not_dead(site: Site) -> None:

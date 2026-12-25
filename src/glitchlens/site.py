@@ -38,6 +38,8 @@ READING = ("GET", "HEAD", "OPTIONS")
 RISKY = re.compile(r"log-?out|sign-?out|delete|remove|unsubscribe|cancel|checkout|cart|buy|pay|add-to|confirm|approve|revoke", re.I)
 FILES = re.compile(r"\.(pdf|zip|gz|7z|rar|exe|msi|dmg|apk|iso|xml|rss|atom|json|txt|ics|docx?|xlsx?|pptx?|csv|mp[34]|m4a|mov|mkv|webm|wav|jpe?g|png|gif|webp|svg|avif)$", re.I)
 MOST = 2000  # links that are read from one page
+OURS = re.compile(r"INSUFFICIENT_RESOURCES|OUT_OF_MEMORY|NETWORK_CHANGED|INTERNET_DISCONNECTED|NO_BUFFER_SPACE|IO_SUSPENDED")
+BUSY = (429, 503)  # the answer to too many requests; it says nothing about the page
 LINKS = 40  # links whose answer is checked without opening the page
 CLICKS = 20
 PATIENCE = 60.0  # seconds without any progress before the browser is ended
@@ -152,6 +154,7 @@ class _Visit:
         self.browser, self.start, self.video_dir = browser, start, video_dir
         self.errors: list[tuple[str, str, str]] = []  # kind, sentence, target
         self.stopped = 0
+        self.ill = ""  # why this computer, not the site, spoiled the check
         self.shown = 0  # pop-ups, messages and file choosers
         self.status = 0
         self.loading = False
@@ -286,6 +289,9 @@ class _Visit:
 
     def _failed(self, r: Any) -> None:
         why = str(r.failure or "")
+        if OURS.search(why):
+            self.ill = why
+            return
         if "ABORTED" not in why and "BLOCKED_BY" not in why:  # the page or a rule ended those on purpose
             self._note("missing file", f"{r.resource_type} did not load: {why}", r.url.split("?")[0])
 
@@ -301,6 +307,7 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
     v.where = where
     v.errors.clear()
     v.stopped = v.status = 0
+    v.ill = ""
     try:
         answer = v.goto(page, url)
     except Exception as e:
@@ -331,6 +338,9 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
     page.evaluate("() => scrollTo(0, 0)")
     page.wait_for_timeout(150)
     _stay(v, page)
+    if v.ill:
+        check.notes.append(f"{where} was not fully checked: this computer had a problem of its own ({v.ill}). Close other programs and check again.")
+        return []
     found = page.evaluate(resources.files(__package__).joinpath("probe.js").read_text("utf8"))
     # a script can fail because this check stopped its request
     soft = ("console error", "refused request", "script error") if v.stopped else ("console error", "refused request")
@@ -602,13 +612,21 @@ def _broken_link(page: str, link: str, status: int) -> Finding:
 
 
 def _links(context: Any, todo: list[str], linked: dict[str, str], start: str, check: Check) -> None:
+    pause = 0.0 if is_local(urlsplit(start).hostname or "") else 0.1
     for x in todo[:LINKS]:
         check_stop()
         with contextlib.suppress(Exception):
             r = context.request.head(x, timeout=8000, max_redirects=0)
-            if r.status >= 400:  # some servers answer HEAD wrongly
+            for wait in (pause, 2, 5):  # some servers answer HEAD wrongly, and some ask a quick visitor to wait
+                if r.status < 400 or (wait > 1 and r.status not in BUSY):
+                    break
+                time.sleep(wait)
                 r = context.request.get(x, timeout=8000, max_redirects=0)
+            if r.status in BUSY:
+                check.notes.append(f"The server asked to slow down (it answered {r.status}), so the other links were not tried.")
+                return
             if _broken(r.status):
                 check.findings.append(_broken_link(linked[x], x, r.status))
+        time.sleep(pause)
     if len(todo) > LINKS:
         check.notes.append(f"{len(todo) - LINKS} links were not tried.")
