@@ -16,4 +16,4 @@ The intent model in `src/glitchlens/model.json` was trained for this project wit
 ## Pictures and fonts
 
 - Frames in `docs/img/` and `site/img/` are from *The Daily Dweebs*, © 2017 Blender Animation Studio, [studio.blender.org](https://studio.blender.org/films/dailydweebs/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: scaled down, mistakes planted and repaired, labels and curves added.
-- The website uses [Familjen Grotesk](https://github.com/Familjen/Familjen-Grotesk) and [Barlow Condensed](https://github.com/jpt/barlow), both under the [SIL Open Font License 1.1](https://openfontlicense.org), reduced to Latin characters.
+- The website uses [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) and [Barlow Condensed](https://github.com/jpt/barlow), both under the [SIL Open Font License 1.1](https://openfontlicense.org), reduced to Latin characters.

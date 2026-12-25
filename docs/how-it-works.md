@@ -4,11 +4,11 @@ GlitchLens runs five steps. Only the third needs an AI agent's eyes, and only fo
 
 ## 1. Scan
 
-The video is decoded once, with [PyAV](https://github.com/PyAV-Org/PyAV) (FFmpeg). Each frame is reduced to a small grey picture, and these numbers are kept: how much it differs from the one, two and three frames before, brightness, structure, how much of it is black, and a thumbnail. The sound is reduced to numbers for every 5 milliseconds: loudness, peak, how flat the peaks are, and 24 frequency bands. Memory grows by a small amount per minute, not with resolution.
+The video is decoded once, with [PyAV](https://github.com/PyAV-Org/PyAV) (FFmpeg). Each frame is reduced to a small grey picture, and these numbers are kept: how much it differs from each of the four frames before, brightness, contrast, structure, and a thumbnail. The sound is reduced to numbers for every 5 milliseconds: loudness, peak, how flat the peaks are, and 24 frequency bands. Memory grows by a small amount per minute, not with resolution.
 
 ## 2. Detect
 
-Simple rules look for anything that *could* be a mistake. They compare each moment with this video's own normal, not with fixed limits.
+Simple rules look for anything that *could* be a mistake. Most compare each moment with this video's own normal; a few fixed limits remain, such as what counts as black.
 
 | Type | What the rule looks for |
 |---|---|
@@ -38,7 +38,7 @@ The trees are a JSON file inside the package. Nothing is downloaded, and no grap
 | Sound dropout | the best-matching sound from nearby, cross-faded into the gap |
 | Clipped sound | peaks rebuilt from the samples around them, then the passage set to the loudness around it |
 
-A repair is refused when it would be guesswork: a long freeze, a long sound gap, a cut inside the damage, or motion that cannot be followed with confidence. The original file is never written to. A sound repair copies the picture stream unchanged, and a picture repair copies the sound unchanged.
+A repair is refused when it would be guesswork: a long freeze, a long sound gap, a cut inside the damage, or motion that cannot be followed with confidence. The original file is never written to. A sound repair copies the picture stream unchanged, and a picture repair copies the sound unchanged. Sound is written as AAC with the same channels, or as uncompressed 24-bit sound when the source was lossless and the new file is MOV or MKV. If anything about the format has to change, `fix` says so.
 
 ## 5. Verify
 

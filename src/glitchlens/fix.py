@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import contextlib
+import os
 import shutil
-from collections.abc import Callable
+import tempfile
+import threading
+from bisect import bisect_left
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import pairwise
@@ -16,13 +20,18 @@ import cv2
 import numpy as np
 
 from .detect import Candidate
-from .errors import GlitchLensError
-from .media import THREADS, Signals, decode_frames, open_media
+from .errors import GlitchLensError, reason
+from .media import THREADS, Signals, decode_frames, is_remote, open_media
 from .sound import declip, fill_gap
 
 LONGEST_FREEZE = 0.42  # seconds that motion can be invented for
 LONGEST_BLACK = 0.2
 LONGEST_GAP = 0.3
+AAC_RATES = (96000, 88200, 64000, 48000, 44100, 32000)
+AAC_LAYOUTS = ("3.0", "4.0", "5.0", "5.1", "5.1(side)", "7.1", "7.1(wide)")
+STALE = ("major_brand", "minor_version", "compatible_brands", "encoder", "duration", "bps", "number_of_frames", "number_of_bytes")  # true of the old file only
+_busy: set[Path] = set()  # outputs being written by this process
+_busy_lock = threading.Lock()
 
 
 @dataclass
@@ -140,13 +149,26 @@ class Between:
         return np.asarray(np.clip(mix * (1 - k) + near * k, 0, top).astype(self.a.dtype))
 
 
+def _planes_first(fmt: str) -> bool:
+    """PyAV orders some formats as (3, h, w) and others as (h, w, 3), and this changed between versions."""
+    return bool(av.VideoFrame(32, 16, fmt).to_ndarray().shape[0] == 3)
+
+
 def _planes(f: Any, fmt: str) -> np.ndarray:
     a = f.reformat(format=fmt).to_ndarray()
-    return np.asarray(np.moveaxis(a, 0, -1) if a.shape[0] == 3 else a)
+    return np.asarray(np.moveaxis(a, 0, -1) if _planes_first(fmt) else a)
+
+
+def _as_yuv(f: Any, ten: bool) -> Any:
+    """RGB pictures become BT.709 video, and are labelled so."""
+    g = f.reformat(format="yuv444p10le" if ten else "yuv444p", dst_colorspace=1)
+    g.colorspace, g.color_range = 1, 1
+    g.pts, g.time_base = f.pts, f.time_base
+    return g
 
 
 def _frame(x: np.ndarray, fmt: str, like: Any, out_fmt: str) -> Any:
-    f = av.VideoFrame.from_ndarray(np.ascontiguousarray(np.moveaxis(x, -1, 0)), format=fmt)
+    f = av.VideoFrame.from_ndarray(np.ascontiguousarray(np.moveaxis(x, -1, 0) if _planes_first(fmt) else x), format=fmt)
     f.color_range, f.colorspace = like.color_range, like.colorspace
     g = f.reformat(format=out_fmt)
     g.pts, g.time_base = like.pts, like.time_base
@@ -200,7 +222,12 @@ def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Ca
     with open_media(src) as c:
         v = c.streams.video[0]
         v.codec_context.thread_type, v.codec_context.thread_count = "AUTO", THREADS
-        codec, fmt, opts = _pick_codec(v.codec_context.pix_fmt or "yuv420p")
+        source = v.codec_context.pix_fmt or "yuv420p"
+        rgb = source.startswith(("gbr", "rgb", "bgr", "argb", "abgr", "pal8", "0rgb", "0bgr", "x2"))
+        codec, fmt, opts = _pick_codec(source)
+        order = int(getattr(v.codec_context, "field_order", 0) or 0)
+        if codec == "libx264" and order >= 2:  # keep interlaced video interlaced
+            opts["x264-params"] = "tff=1" if order in (2, 5) else "bff=1"
         work = "yuv444p16le" if "10" in fmt else "yuv444p"
         e = out.add_stream(codec, rate=v.average_rate or Fraction(25), options=opts)
         # x264 needs even sizes for 4:2:0
@@ -208,9 +235,14 @@ def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Ca
         e.codec_context.width, e.codec_context.height = size
         e.codec_context.pix_fmt = fmt
         e.codec_context.time_base = v.time_base
+        e.metadata.update({k: x for k, x in v.metadata.items() if k.lower() not in (*STALE, "rotate")})
         for k in ("color_primaries", "color_trc", "colorspace", "color_range"):
             with contextlib.suppress(AttributeError, ValueError, TypeError):
                 setattr(e.codec_context, k, getattr(v.codec_context, k))
+        if rgb:
+            e.codec_context.colorspace, e.codec_context.color_range = 1, 1
+        if codec == "libx265" and out.format.name in ("mp4", "mov", "ipod"):
+            e.codec_context.codec_tag = "hvc1"  # the name that Apple players accept
         if v.codec_context.sample_aspect_ratio:
             e.codec_context.sample_aspect_ratio = v.codec_context.sample_aspect_ratio
         if s.info.rotation:
@@ -235,6 +267,8 @@ def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Ca
         for i, f in enumerate(decode_frames(c, v, [])):
             if stop():
                 raise KeyboardInterrupt
+            if rgb:
+                f = _as_yuv(f, "10" in fmt)
             if i in gain:
                 x = _planes(f, work).astype(np.float32)
                 full = str(f.color_range).endswith(("2", "JPEG"))
@@ -286,36 +320,50 @@ def _rebuild(job: Repair, a: Any, b: Any, held: list[Any], work: str, fmt: str) 
 # ---- sound ------------------------------------------------------------------------------------
 
 
-def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any], None], tmp: Path, t0: float) -> None:
+def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any], None], tmp: Any, t0: float, warnings: list[str], stop: Callable[[], bool]) -> None:
     """Decode the first sound track to disk, repair it there and encode it again."""
     with open_media(src) as c:
         a = c.streams.audio[0]
         rate = a.codec_context.sample_rate or 48000
-        layout = "mono" if a.codec_context.channels == 1 else "stereo"
-        rate = rate if rate in (32000, 44100, 48000) else 48000
-        ch = 1 if layout == "mono" else 2
+        ch = a.codec_context.channels
+        layout = a.codec_context.layout.name if ch > 2 else "mono" if ch == 1 else "stereo"
+        lossless = (a.codec_context.name.startswith("pcm_") or a.codec_context.name in ("flac", "alac")) and out.format.name in ("mov", "matroska")
+        had = f"{rate} Hz, {ch} channels"
+        if not lossless:
+            rate = rate if rate in AAC_RATES else 48000
+            if ch > 2 and layout not in AAC_LAYOUTS:
+                layout, ch = "stereo", 2
+        elif ch > 2 and len(av.AudioLayout(layout).channels) != ch:
+            layout, ch = "stereo", 2
+        if had != f"{rate} Hz, {ch} channels":
+            warnings.append(f"the sound was {had} and is now {rate} Hz, {ch} channels")
+        tags = dict(a.metadata)
         rs = av.AudioResampler(format="fltp", layout=layout, rate=rate)
         begin: float | None = None
         n = 0
-        with tmp.open("wb") as w:
-            for p in c.demux(a):
-                try:
-                    frames = p.decode()
-                except av.FFmpegError:
-                    continue
-                for f in frames:
-                    if f.time is not None:
-                        begin = float(f.time) if begin is None else begin
-                        gap = int((float(f.time) - begin) * rate) - n
-                        if gap > rate // 50:
-                            w.write(np.zeros((gap, ch), np.float32).tobytes())
-                            n += gap
-                    f.pts = None
-                    for q in rs.resample(f):
-                        x = q.to_ndarray().T.astype(np.float32)
-                        w.write(np.ascontiguousarray(x).tobytes())
-                        n += len(x)
+        for p in c.demux(a):
+            if stop():
+                raise KeyboardInterrupt
+            try:
+                frames = p.decode()
+            except av.FFmpegError:
+                continue
+            for f in frames:
+                if f.time is not None:
+                    begin = float(f.time) if begin is None else begin
+                    gap = int((float(f.time) - begin) * rate) - n
+                    if gap > rate // 50:
+                        tmp.write(np.zeros((gap, ch), np.float32).tobytes())
+                        n += gap
+                f.pts = None
+                for q in rs.resample(f):
+                    x = q.to_ndarray().T.astype(np.float32)
+                    tmp.write(np.ascontiguousarray(x).tobytes())
+                    n += len(x)
     begin = begin or 0.0
+    if not n:
+        raise GlitchLensError("The sound track could not be decoded.")
+    tmp.flush()
     x = np.memmap(tmp, np.float32, "r+", shape=(n, ch))
     # clipped passages first: a gap may be filled with sound from next to one
     for r in sorted(repairs, key=lambda r: r.method != "declip"):
@@ -337,8 +385,10 @@ def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any]
                 r.method, r.note = "", "the gap touches the start or end of the sound"
                 continue
             x[i - k : j + k] = fill_gap(x, i, j, rate)
-    e = out.add_stream("aac", rate=rate, layout=layout)
-    e.codec_context.bit_rate = 256000 if ch == 2 else 160000
+    e = out.add_stream("pcm_s24le" if lossless else "aac", rate=rate, layout=layout)
+    e.metadata.update(tags)
+    if not lossless:
+        e.codec_context.bit_rate = 160000 if ch == 1 else 128000 * ch
     shift = round(begin * rate)
     for k in range(0, n, 1024):
         block = np.ascontiguousarray(x[k : k + 1024].T)  # not limited to 1.0: lossy sound goes a little above, and cutting it there would clip it
@@ -349,21 +399,60 @@ def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any]
     del x
 
 
+def _stamped(packets: Iterable[Any]) -> list[Any]:
+    """Packets of one track with a decoding time each. Matroska has none, and PyAV leaves the first ones after a key
+    frame empty; dropping those would drop pictures. The order of decoding is the order in the file."""
+    ps = [p for p in packets if p.size]
+    if all(p.dts is not None for p in ps):
+        return ps
+    if any(p.pts is None for p in ps):
+        return [p for p in ps if p.pts is not None or p.dts is not None]
+    shown = sorted(p.pts for p in ps)
+    # decoding runs ahead of showing by as many packets as the most delayed picture needs
+    late = max(i - bisect_left(shown, p.pts) for i, p in enumerate(ps))
+    step = max(1, (shown[-1] - shown[0]) // max(1, len(shown) - 1))
+    for i, p in enumerate(ps):
+        p.dts = shown[i - late] if i >= late else shown[0] - (late - i) * step
+    return ps
+
+
+def _same_track(out: Any, st: Any) -> Any:
+    o = out.add_stream_from_template(st)
+    o.metadata.update({k: v for k, v in st.metadata.items() if k.lower() not in STALE})
+    with contextlib.suppress(AttributeError, ValueError):
+        o.disposition = st.disposition
+    if st.type == "video" and st.codec_context.name == "hevc" and out.format.name in ("mp4", "mov", "ipod"):
+        o.codec_context.codec_tag = "hvc1"
+    return o
+
+
 def _copy_streams(src: Path, out: Any, mux: Callable[[Any], None], skip_first_sound: bool, warnings: list[str]) -> None:
     with open_media(src) as c:
         pairs = {}
         for st in [*c.streams.audio[1 if skip_first_sound else 0 :], *c.streams.subtitles]:
             try:
-                pairs[st.index] = out.add_stream_from_template(st)
+                pairs[st.index] = _same_track(out, st)
             except (av.FFmpegError, ValueError, TypeError):
                 warnings.append(f"a {st.type} track ({st.codec_context.name if st.codec_context else 'unknown'}) could not be kept in this file type")
-        if not pairs:
-            return
-        for p in c.demux([c.streams[i] for i in pairs]):
-            if p.dts is None:
-                continue
-            p.stream = pairs[p.stream.index]
-            mux(p)
+        lost = len(c.streams) - len(c.streams.audio) - len(c.streams.subtitles) - 1
+        if lost > 0:
+            warnings.append(f"{lost} other track{'s' if lost > 1 else ''} (cover picture, attachment or data) not copied")
+        held: dict[int, list[Any]] = {i: [] for i in pairs}
+        for p in c.demux([c.streams[i] for i in pairs]) if pairs else []:
+            held[p.stream.index].append(p)
+        for i, ps in held.items():
+            for p in _stamped(ps):
+                p.stream = pairs[i]
+                mux(p)
+
+
+def _copy_facts(src: Path, out: Any) -> None:
+    """Title, artist, chapters and other text that belongs to the whole file."""
+    with open_media(src) as c:
+        out.metadata.update({k: v for k, v in c.metadata.items() if k.lower() not in STALE})
+        with contextlib.suppress(av.FFmpegError, ValueError, TypeError, KeyError):
+            if c.chapters():
+                out.set_chapters(c.chapters())
 
 
 def default_output(src: Path) -> Path:
@@ -379,9 +468,11 @@ def default_output(src: Path) -> Path:
 def fix(s: Signals, cands: list[Candidate], cuts: list[int], output: str | Path | None = None, overwrite: bool = False,
         stop: Callable[[], bool] = lambda: False) -> FixResult:  # fmt: skip
     src = s.info.path
-    if output and (str(output).startswith(("\\\\", "//")) or "\0" in str(output)):
+    if output and (is_remote(output) or "\0" in str(output)):
         raise GlitchLensError("Give a local path for the output. Network addresses are not used.")
     out = Path(output).expanduser() if output else default_output(src)
+    if os.name == "nt" and any(ch in '<>:"|?*' for ch in out.name):
+        raise GlitchLensError("The output name contains a character that Windows does not allow.")
     if out.suffix.lower() not in (".mp4", ".mov", ".mkv", ".m4v"):
         raise GlitchLensError("The output name must end in .mp4, .mov, .m4v or .mkv")
     if out.exists() and (out.resolve() == src.resolve() or out.samefile(src)):
@@ -396,33 +487,60 @@ def fix(s: Signals, cands: list[Candidate], cuts: list[int], output: str | Path 
     result = FixResult(None, repairs)
     if not any(r.done for r in repairs):
         return result
-    part = out.with_name(f".{out.stem}.part{out.suffix}")
-    pcm = out.with_name(f".{out.stem}.part.pcm")
+    if (s.info.width % 2 or s.info.height % 2) and any(r.method in ("interpolate", "hold", "gain") for r in repairs):
+        result.warnings.append(f"the picture was {s.info.width}x{s.info.height} and loses its last odd row or column")
     size = src.stat().st_size
     if shutil.disk_usage(out.parent).free < size + 50_000_000:
         raise GlitchLensError(f"Not enough free disk space next to {out.name}: at least {(size + 50_000_000) / 1e6:.0f} MB is needed.")
     sound = [r for r in repairs if r.method in ("declip", "fill")]
     picture = [r for r in repairs if r.method in ("interpolate", "hold", "gain")]
+    name = out.resolve()
+    with _busy_lock:
+        if name in _busy:
+            raise GlitchLensError(f"{out.name} is being written by another repair right now. Wait for it, or choose another name.")
+        _busy.add(name)
+    part: Path | None = None
     try:
-        with av.open(part, "w", options={"movflags": "+faststart"} if out.suffix.lower() != ".mkv" else {}) as c:
-            _assemble(src, s, picture, sound, c, pcm, result.warnings, stop, cuts)
+        # names nobody else uses; the sound copy has no name left on disk even if the program is killed
+        fd, made = tempfile.mkstemp(suffix=out.suffix, prefix=".glitchlens-", dir=out.parent)
+        os.close(fd)
+        part = Path(made)
+        with tempfile.TemporaryFile(dir=out.parent) as pcm:
+            with av.open(part, "w", options={"movflags": "+faststart+use_metadata_tags"} if out.suffix.lower() != ".mkv" else {}) as c:
+                _assemble(src, s, picture, sound, c, pcm, result.warnings, stop, cuts)
+            if stop():
+                raise KeyboardInterrupt
         if any(r.done for r in repairs):
+            if out.exists() and not overwrite:
+                raise GlitchLensError(f"{out.name} was made by something else in the meantime. Choose another name.")
+            _open_to_others(part)
             part.replace(out)
             result.output = out
-    except OSError as e:  # PyAV errors are OSErrors too
+    except (OSError, av.FFmpegError) as e:
         full = shutil.disk_usage(out.parent).free < 1_000_000 or getattr(e, "errno", 0) == 28
-        raise GlitchLensError("The disk is full, so the repaired file could not be written." if full else f"Could not write {out.name}: {e}") from e
+        raise GlitchLensError("The disk is full, so the repaired file could not be written." if full else f"Could not write {out.name}: {reason(e)}") from e
     finally:
-        for p in (part, pcm):
+        with _busy_lock:
+            _busy.discard(name)
+        if part:
             with contextlib.suppress(OSError):
-                p.unlink(missing_ok=True)
+                part.unlink(missing_ok=True)
     return result
 
 
-def _assemble(src: Path, s: Signals, picture: list[Repair], sound: list[Repair], c: Any, pcm: Path, warnings: list[str],
+def _open_to_others(p: Path) -> None:
+    """mkstemp makes a file only its owner can read; give it the usual rights of a new file."""
+    if os.name != "nt":
+        mask = os.umask(0)
+        os.umask(mask)
+        p.chmod(0o666 & ~mask)
+
+
+def _assemble(src: Path, s: Signals, picture: list[Repair], sound: list[Repair], c: Any, pcm: Any, warnings: list[str],
               stop: Callable[[], bool], cuts: list[int]) -> None:  # fmt: skip
     """Write each track to memory-light packet queues in turn; the container interleaves them."""
     queue: list[Any] = []
+    _copy_facts(src, c)
 
     def keep(p: Any) -> None:
         queue.extend(p if isinstance(p, list) else [p])
@@ -432,13 +550,12 @@ def _assemble(src: Path, s: Signals, picture: list[Repair], sound: list[Repair],
     else:
         with open_media(src) as i:
             v = i.streams.video[0]
-            o = c.add_stream_from_template(v)
-            for p in i.demux(v):
-                if p.dts is not None:
-                    p.stream = o
-                    queue.append(p)
+            o = _same_track(c, v)
+            for p in _stamped(i.demux(v)):
+                p.stream = o
+                queue.append(p)
     if s.info.has_audio and sound:
-        _write_sound(src, sound, c, keep, pcm, s.t0)
+        _write_sound(src, sound, c, keep, pcm, s.t0, warnings, stop)
     _copy_streams(src, c, keep, bool(sound), warnings)
     queue.sort(key=lambda p: float((p.dts if p.dts is not None else p.pts or 0) * p.time_base))
     for p in queue:

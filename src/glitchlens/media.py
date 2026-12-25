@@ -19,7 +19,7 @@ import av
 import numpy as np
 from numpy.typing import NDArray
 
-from .errors import GlitchLensError
+from .errors import GlitchLensError, reason
 
 F32 = NDArray[np.float32]
 F64 = NDArray[np.float64]
@@ -89,10 +89,22 @@ class Signals:
         return int(np.clip(np.searchsorted(self.times, t + 1e-6, side="right") - 1, 0, max(0, self.n - 1)))
 
 
+# Only containers that hold the video themselves. Playlists (HLS, DASH, concat) could name other files or addresses.
+FORMATS = (
+    "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,mpeg,mpegvideo,flv,live_flv,f4v,asf,ogg,mxf,gif,gif_pipe,apng,webp_anim,h264,hevc,av1,obu,ivf,m4v,"
+    "dv,nut,rm,swf,wtv,yuv4mpegpipe,vc1,vvc,dnxhd,gxf,r3d,amv,wav,mp3,flac,aac,aiff,caf"
+)
+
+
+def is_remote(path: str | Path) -> bool:
+    """A web address, an FFmpeg protocol or a network share, however its slashes are mixed."""
+    return bool(re.match(r"\s*([A-Za-z][A-Za-z0-9+.\-]+:|[\\/]{2})", str(path)))
+
+
 def open_media(path: str | Path) -> Any:
     p = Path(path)
     # A local file only: never let a "path" become a network address or an FFmpeg protocol.
-    if re.match(r"^[A-Za-z][A-Za-z0-9+.\-]+:", str(path)) or str(path).startswith(("\\\\", "//")):
+    if is_remote(path):
         raise GlitchLensError("Give the path of a local file. Web and network addresses are not opened.")
     if not p.exists():
         raise GlitchLensError(f"File not found: {p}")
@@ -101,10 +113,9 @@ def open_media(path: str | Path) -> Any:
     if p.stat().st_size == 0:
         raise GlitchLensError(f"The file is empty (0 bytes): {p.name}")
     try:
-        # "file" only: playlists inside a file must not make FFmpeg open other addresses
-        return av.open(p.resolve(), options={"protocol_whitelist": "file"})
+        return av.open(p.resolve(), options={"protocol_whitelist": "file", "format_whitelist": FORMATS})
     except (av.FFmpegError, OSError, ValueError) as e:
-        raise GlitchLensError(f"Cannot read {p.name} as a video: {e}") from e
+        raise GlitchLensError(f"Cannot read {p.name} as a video: {reason(e)}") from e
 
 
 def _rotation(stream: Any) -> int:
@@ -129,7 +140,7 @@ def probe(path: str | Path) -> Info:
         try:
             first = next(c.decode(v), None)
         except av.FFmpegError as e:
-            raise GlitchLensError(f"Cannot decode {Path(path).name}: {e}") from e
+            raise GlitchLensError(f"Cannot decode {Path(path).name}: {reason(e)}") from e
         if first is None:
             raise GlitchLensError(f"{Path(path).name} has no readable frames.")
         rot = int(-(getattr(first, "rotation", 0) or 0)) % 360 or rot

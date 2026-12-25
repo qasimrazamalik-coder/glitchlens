@@ -1,6 +1,6 @@
 # Every run on the frozen test set
 
-The test set was fixed and hashed (`test_hashes.json`) before any tuning. No clip in it was watched, and no threshold was chosen on it. Each run is recorded here, good or bad.
+The split by creator was fixed before any measurement, and the test clips were hashed (`test_hashes.json`) before they were first scanned. Detector thresholds were adjusted on development clips while the test clips were still being written to disk (DECISIONS.md, item 6). No test clip was watched, and no threshold was chosen on one. Each run is recorded here, good or bad.
 
 Targets, set before the first run: recall 95% or more on visible and audible mistakes, precision 90% or more including music videos, 80% or more of repairable mistakes fixed.
 

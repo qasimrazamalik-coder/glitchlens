@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from typing import Annotated, Any, TypeVar
 
+import anyio
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Image
 from mcp.server.mcpserver.exceptions import ToolError
@@ -69,7 +71,7 @@ def look(
 
 
 @server.tool(title="Repair into a new file", annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False), structured_output=False)
-def fix(
+async def fix(
     path: Video,
     output: Annotated[str | None, Field(description="New file to write. Default: NAME.fixed.mp4 next to the original")] = None,
     ids: Ids = None,
@@ -77,7 +79,18 @@ def fix(
     """Repair all mistakes, or only the given items, into a new file. The original is never changed. Repairs that would be guesswork are refused."""
     from . import core, report
 
-    return _say(lambda: report.fix_text(*core.fix(path, output, ids)))
+    stop = threading.Event()
+
+    def work() -> str:
+        try:
+            return report.fix_text(*core.fix(path, output, ids, stop=stop.is_set))
+        except KeyboardInterrupt:
+            raise GlitchLensError("The repair was cancelled. Nothing was written.") from None
+
+    try:
+        return await anyio.to_thread.run_sync(lambda: _say(work), abandon_on_cancel=True)
+    finally:
+        stop.set()  # a cancelled request ends here while the thread still works
 
 
 @server.tool(title="Verify a repair", annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False), structured_output=False)

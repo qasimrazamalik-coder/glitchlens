@@ -86,7 +86,12 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
         a, b = c.start - MARGIN, c.end + MARGIN
         h = _hops(s0, a, b)
         f0, f1 = max(0, c.f0 - 5), min(n, c.f1 + 5)
-        if c.kind in SOUND:
+        inside = _hops(s0, c.start, c.end)
+        if c.kind == "dropout":  # new encoding alone moves near-silence by some decibels
+            quiet, now = (float(np.median(s.rms[inside])) if len(s.rms[inside]) else 0.0 for s in (s0, s1))
+            touched = now > 2 * quiet + 0.001
+            free_snd[h] = False
+        elif c.kind in SOUND:
             touched = bool(len(loud[h]) and loud[_hops(s0, c.start, c.end)].max(initial=0) > 1.0)
             free_snd[h] = False
         else:
@@ -98,6 +103,8 @@ def verify(s0: Signals, c0: list[Candidate], s1: Signals, c1: list[Candidate], c
                 checks.append(Check(i, c.kind, c.start, c.end, c.f0, c.f1, "left", "not changed in the new file"))
             continue
         still = [x for x in c1 if _alike(x.kind, c.kind) and x.start < c.end + 0.05 and x.end > c.start - 0.05]
+        if still and chosen is None and c.verdict != "mistake":
+            continue  # nobody said that it was repaired, and it is still there
         gone, detail = not still, "no longer detected"
         if still:
             detail = "still detected in the new file"

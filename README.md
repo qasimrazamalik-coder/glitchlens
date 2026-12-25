@@ -117,7 +117,7 @@ Speed: scanning ran about 17 to 19 times faster than real time for a 60 second 1
 
 It also raised 58 `unsure` cases for the agent to look at; they count as not found above. If an agent called all of them mistakes, recall would be 93.5% and precision 83.7%. Another 68 planted mistakes were too faint to see or hear by fixed rules, for example a frozen frame in a still shot; 13 of those were found.
 
-The test set is 100 clips from 25 sources, fixed and hashed before tuning and split by creator. How it was made, and every run on it: [benchmarks/README.md](benchmarks/README.md) and [benchmarks/TEST_LOG.md](benchmarks/TEST_LOG.md).
+The test set is 100 clips from 25 sources, split by creator before any measurement. No test clip was used for tuning, and their hashes were stored before the score. How it was made, and every run on it: [benchmarks/README.md](benchmarks/README.md) and [benchmarks/TEST_LOG.md](benchmarks/TEST_LOG.md).
 
 ### Does it help Claude?
 
@@ -206,7 +206,7 @@ It is built not to. `fix` repairs only what was judged a mistake, unless you cho
 
 ### Which files can it read?
 
-Whatever FFmpeg can decode, including MP4, MOV, MKV and WebM, with a constant or variable frame rate, and rotated phone video. It writes MP4, MOV, M4V or MKV. A picture repair encodes the picture again as H.264 (or H.265 for 10-bit) and copies the sound; a sound repair copies the picture unchanged.
+Whatever FFmpeg can decode, including MP4, MOV, MKV and WebM, with a constant or variable frame rate, and rotated phone video. It writes MP4, MOV, M4V or MKV. A picture repair encodes the picture again as H.264 (or H.265 for 10-bit) and copies the sound; a sound repair copies the picture and encodes the sound again (AAC, or uncompressed 24-bit when the source was lossless and the new file is MOV or MKV). Title, chapters, languages and other sound and subtitle tracks are kept; cover pictures and attachments are not, and `fix` says so. Playlists are refused.
 
 ## Privacy and security
 

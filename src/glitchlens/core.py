@@ -73,7 +73,7 @@ def scan(path: str | Path) -> Scan:
     with _lock:
         key = None
         # is_file() would already contact another computer for a network path, so check that first
-        if not str(path).startswith(("\\\\", "//")) and p.is_file():
+        if not media.is_remote(path) and p.is_file():
             st = p.stat()
             key = (str(p.resolve()), st.st_mtime_ns, st.st_size)
             if key in _cache:

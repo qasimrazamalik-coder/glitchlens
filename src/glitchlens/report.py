@@ -149,6 +149,8 @@ def evidence(k: int, c: Candidate, scan: Scan) -> str:
 
 
 def fix_text(r: FixResult, ids: list[int]) -> str:
+    if not ids:
+        return "Nothing to repair: no mistakes were found."
     done = [(i, x) for i, x in zip(ids, r.repairs, strict=True) if x.done]
     left = [(i, x) for i, x in zip(ids, r.repairs, strict=True) if not x.done]
     out = [f"Wrote {r.output}" if r.output else "Nothing was written: no repair was possible."]
@@ -164,7 +166,7 @@ def fix_text(r: FixResult, ids: list[int]) -> str:
         out += [f"#{i} {clock(x.start)} {NAMES[x.kind]}: {x.note}" for i, x in left[:8]]
         if len(left) > 8:
             out.append(f"and {len(left) - 8} more")
-    out += [f"Note: {clean(w)}" for w in r.warnings[:3]]
+    out += [f"Note: {clean(w)}" for w in r.warnings[:5]]
     if r.output:
         out.append("Next: verify compares the new file with the original.")
     return "\n".join(out)

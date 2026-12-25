@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import itertools
 import json
 import sys
 from pathlib import Path
 
 from . import __version__
-from .errors import GlitchLensError
+from .errors import GlitchLensError, reason
 
 
 def _ids(text: str) -> list[int]:
@@ -30,7 +31,7 @@ def parser() -> argparse.ArgumentParser:
     k = sub.add_parser("look", help="save a picture of the unsure cases")
     k.add_argument("video")
     k.add_argument("--ids", type=_ids, help="item numbers from scan, such as 1,4")
-    k.add_argument("--picture", default="look.jpg", help="where to save the picture (default: look.jpg)")
+    k.add_argument("--picture", help="where to save the picture (default: look.jpg, or the next free name)")
     f = sub.add_parser("fix", help="repair the mistakes into a new file")
     f.add_argument("video")
     f.add_argument("-o", "--output", help="new file (default: NAME.fixed.mp4 next to the original)")
@@ -55,7 +56,7 @@ def _save(image: object, where: str) -> None:
     try:
         path.write_bytes(encode(image, ".png" if fmt == ".png" else ".jpg"))  # type: ignore[arg-type]
     except OSError as e:
-        raise GlitchLensError(f"Could not write {path}: {e}") from e
+        raise GlitchLensError(f"Could not write {path.name}: {reason(e)}") from e
     print(f"Picture: {path}")
 
 
@@ -74,10 +75,10 @@ def run(a: argparse.Namespace) -> int:
         text, image = core.look(a.video, a.ids)
         print(text)
         if image is not None:
-            _save(image, a.picture)
+            _save(image, a.picture or next(n for i in itertools.count(1) if not Path(n := f"look{i if i > 1 else ''}.jpg").exists()))
     elif a.command == "fix":
         done, ids = core.fix(a.video, a.output, a.ids, a.overwrite)
-        print(report.fix_text(done, ids) if ids else "Nothing to repair: no mistakes were found.")
+        print(report.fix_text(done, ids))
     else:
         rep, image = core.verify(a.original, a.repaired, a.ids)
         print(report.verify_text(rep))
