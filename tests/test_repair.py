@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import shutil
+import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 import av
@@ -35,6 +37,23 @@ def test_fix_and_verify_every_type(bad: Path, tmp_path: Path) -> None:
     assert image is not None
     assert sha(bad) == before
     assert not list(tmp_path.glob(".*part*"))
+
+
+def test_a_gap_is_not_filled_with_clipped_sound() -> None:
+    """The best match for a gap can lie in a clipped passage, so that passage is repaired first."""
+    order: list[str] = []
+
+    def note(name: str, real: Callable[..., object]) -> Callable[..., object]:
+        return lambda *a: (order.append(name), real(*a))[1]
+
+    from glitchlens import fix as module
+
+    with pytest.MonkeyPatch.context() as m, tempfile.TemporaryDirectory() as d:
+        m.setattr(module, "declip", note("declip", module.declip))
+        m.setattr(module, "fill_gap", note("fill", module.fill_gap))
+        bad = clips.make(Path(d) / "bad.mp4", edit=lambda f, x: [clips.dropout(f, x, at=3.0), clips.clip(f, x, at=3.4)])
+        core.fix(bad, Path(d) / "out.mp4", all_ids(bad))
+    assert order == ["declip", "fill"]
 
 
 def test_repaired_frames_are_close_to_the_true_ones(tmp_path: Path) -> None:

@@ -16,7 +16,7 @@ import sys
 import time
 from typing import Any
 
-from common import HERE, ROOT, assign, interval, labels, overlaps, same_kind, tally
+from common import HERE, ROOT, interval, labels, overlaps, same_kind, tally
 
 
 def run(clip: dict[str, Any], split: str) -> dict[str, Any]:
@@ -65,24 +65,28 @@ if __name__ == "__main__":
         why = sys.argv[2]
     rows = results(split)
     (ROOT / "logs" / f"rows_{split}.json").write_text(json.dumps(rows), "utf8")
-    print("== everything the detectors raise (before judgement)")
-    print(show(rows, ("mistake", "unsure", "style")).splitlines()[0])
-    print(show(rows, ("mistake", "unsure", "style")).splitlines()[1])
-    print(show(rows, ("mistake", "unsure", "style")).splitlines()[2])
+    log: list[str] = []
+
+    def say(text: str) -> None:
+        print(text)
+        log.append(text)
+
+    say("== everything the detectors raise (before judgement)")
+    say("\n".join(show(rows, ("mistake", "unsure", "style")).splitlines()[:3]))
     if "--recall-only" not in sys.argv:
-        print("== verdict: mistake")
-        print(text := show(rows, ("mistake",)))
-        print("== verdict: mistake or unsure")
-        print(show(rows, ("mistake", "unsure")).splitlines()[0])
+        say("== verdict: mistake")
+        say(show(rows, ("mistake",)))
+        say("== verdict: mistake or unsure")
+        say(show(rows, ("mistake", "unsure")).splitlines()[0])
         n = sum(len(x["found"]) for x in rows)
-        print("unsure:", sum(f["verdict"] == "unsure" for x in rows for f in x["found"]), "of", n)
+        say(f"unsure: {sum(f['verdict'] == 'unsure' for x in rows for f in x['found'])} of {n}")
     if "--misses" in sys.argv:
         for x in rows:
             for e in x["events"]:
                 if e["label"] == "mistake" and e["visible"] and not any(same_kind(e["kind"], f["kind"]) and overlaps(e, f["start"], f["end"]) for f in x["found"]):
                     print("  MISS", x["file"], e["start"], e["kind"], e["sub"], e["strength"])
-    print("seconds of video per second of work, one worker:", round(sum(x["seconds"] for x in rows) / sum(x["took"] for x in rows), 1))
+    say(f"seconds of video per second of work, one worker: {sum(x['seconds'] for x in rows) / sum(x['took'] for x in rows):.1f}")
     if split == "test":
+        text = "\n".join(log)
         with (HERE / "TEST_LOG.md").open("a", encoding="utf8") as f:
             f.write(f"\n## {dt.date.today()} - {why}\n\n```text\n{text}\n```\n")
-    _ = assign

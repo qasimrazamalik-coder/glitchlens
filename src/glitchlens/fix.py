@@ -317,7 +317,8 @@ def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any]
                         n += len(x)
     begin = begin or 0.0
     x = np.memmap(tmp, np.float32, "r+", shape=(n, ch))
-    for r in repairs:
+    # clipped passages first: a gap may be filled with sound from next to one
+    for r in sorted(repairs, key=lambda r: r.method != "declip"):
         # problem times count from the first picture, samples from the start of the sound track
         i, j = max(0, int((r.start + t0 - begin) * rate)), min(n, int((r.end + t0 - begin) * rate))
         if r.method == "declip":
@@ -340,7 +341,7 @@ def _write_sound(src: Path, repairs: list[Repair], out: Any, mux: Callable[[Any]
     e.codec_context.bit_rate = 256000 if ch == 2 else 160000
     shift = round(begin * rate)
     for k in range(0, n, 1024):
-        block = np.ascontiguousarray(np.clip(x[k : k + 1024], -1, 1).T)
+        block = np.ascontiguousarray(x[k : k + 1024].T)  # not limited to 1.0: lossy sound goes a little above, and cutting it there would clip it
         f = av.AudioFrame.from_ndarray(block, format="fltp", layout=layout)
         f.sample_rate, f.pts, f.time_base = rate, k + shift, Fraction(1, rate)
         mux(e.encode(f))
