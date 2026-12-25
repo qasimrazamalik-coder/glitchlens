@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import threading
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -199,6 +200,15 @@ def test_a_page_that_hangs_ends_the_check(site: Site, monkeypatch: pytest.Monkey
     assert any("ENDED EARLY" in n for n in c.notes)
 
 
+def test_a_browser_that_dies_gives_a_clear_error(site: Site, monkeypatch: pytest.MonkeyPatch) -> None:
+    def crash(*_: object) -> None:
+        raise RuntimeError("Connection closed\nwhile reading")
+
+    monkeypatch.setattr("glitchlens.site._crawl", crash)
+    with pytest.raises(GlitchLensError, match="ended unexpectedly"):
+        check_site(site.url)
+
+
 def test_a_server_that_is_down_proves_nothing(site: Site) -> None:
     before = check_site(site.url + "/bad", pages=1)
     keep = PAGES.pop("/bad")
@@ -233,6 +243,24 @@ def test_addresses_that_are_refused(bad: str) -> None:
     with pytest.raises(GlitchLensError) as e:
         address(bad)
     assert "secret" not in str(e.value)
+
+
+def test_a_server_that_listens_on_ipv6_only() -> None:
+    class Six(Site):
+        address_family = socket.AF_INET6
+
+    try:
+        s = Six(("::1", 0), Handler)
+    except OSError:
+        pytest.skip("this machine has no IPv6")
+    s.asked = []
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    try:
+        c = check_site(f"http://localhost:{s.server_port}/good", pages=1)
+    finally:
+        s.shutdown()
+    assert not c.findings, c.findings
+    assert len(c.places) >= 2
 
 
 def test_buttons_of_a_public_site_are_never_pressed() -> None:

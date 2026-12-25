@@ -20,6 +20,7 @@ import tempfile
 import threading
 import time
 import urllib.request
+from collections.abc import Iterator
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -52,7 +53,9 @@ QUIET = """delete window.fetchLater;
  if (navigator.clipboard) for (const k of ['write', 'writeText']) Object.defineProperty(navigator.clipboard, k, {value: async () => { window.__n = (window.__n || 0) + 1; }});"""
 WATCH = """() => { window.__gl = {shift: 0, lcp: 0};
  new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) __gl.shift += e.value; }).observe({type: 'layout-shift', buffered: true});
- new PerformanceObserver(l => { for (const e of l.getEntries()) __gl.lcp = e.startTime; }).observe({type: 'largest-contentful-paint', buffered: true}); }"""
+ new PerformanceObserver(l => {
+   const from = performance.getEntriesByType('navigation')[0]?.responseStart || 0;
+   for (const e of l.getEntries()) __gl.lcp = e.startTime - from; }).observe({type: 'largest-contentful-paint', buffered: true}); }"""
 
 # counts everything a visitor could notice after a click; the focus on the button itself is not a result
 COUNT = """() => { window.__n = 0; window.__v = () => JSON.stringify([...document.querySelectorAll('input,select,textarea')].map(e => [e.value, e.checked]));
@@ -126,6 +129,20 @@ def _launch(p: Any, local: bool) -> Any:
         except Exception as e:  # Playwright raises its own type for every cause
             last = str(e).split("\n", maxsplit=1)[0]
     raise GlitchLensError(f'No browser could be started ({last}). Install Chrome or Edge, or run: "{sys.executable}" -m playwright install chromium')
+
+
+@contextlib.contextmanager
+def _ipv4_first() -> Iterator[None]:
+    """Playwright's own HTTP client waits five seconds for each page where IPv6 is set up but does not work. It still tries IPv6 after IPv4."""
+    old = os.environ.get("NODE_OPTIONS")
+    os.environ["NODE_OPTIONS"] = f"{old or ''} --dns-result-order=ipv4first".strip()
+    try:
+        yield
+    finally:
+        if old is None:
+            os.environ.pop("NODE_OPTIONS", None)
+        else:
+            os.environ["NODE_OPTIONS"] = old
 
 
 class _Visit:
@@ -331,7 +348,7 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
         verdict = "mistake" if shift > 0.25 else "unsure"
         check.findings.append(Finding("jumping layout", verdict, where, f"content moves while the page loads (layout shift {shift:.2f}, good is under 0.10)", "page"))
     if lcp > 4000:
-        check.findings.append(Finding("slow page", "unsure", where, f"the main content appeared after {lcp / 1000:.1f} s on this computer and connection", "page"))
+        check.findings.append(Finding("slow page", "unsure", where, f"the main content appeared {lcp / 1000:.1f} s after the server answered, on this computer", "page"))
     if v.stopped:
         check.notes.append(f"{where}: {v.stopped} requests that could change data were stopped, so parts of the page may be missing.")
     if v.video_dir and size == "desktop":
@@ -470,14 +487,19 @@ def check_site(url: str, pages: int = 5, click: bool = False, keep: str | Path |
     try:
         if folder:
             folder.mkdir(parents=True, exist_ok=True)
-        with sync_playwright() as p:
+        with _ipv4_first(), sync_playwright() as p:
             browser = _launch(p, local)
             try:
                 _crawl(browser, start, pages, click, folder, temp, check)
             finally:
-                browser.close()
+                with contextlib.suppress(Exception):  # it may have ended by itself, for example without memory
+                    browser.close()
     except OSError as e:
         raise GlitchLensError(f"Could not write the pictures or the recording: {reason(e)}") from e
+    except GlitchLensError:
+        raise
+    except Exception as e:
+        raise GlitchLensError(f"The browser ended unexpectedly ({str(e).split(chr(10), maxsplit=1)[0]}). The computer may be short of memory.") from e
     finally:
         shutil.rmtree(temp, ignore_errors=True)
     check.merge()
@@ -558,7 +580,7 @@ def _visit_all(v: _Visit, start: str, pages: int, click: bool, folder: Path | No
 
 
 @contextlib.contextmanager
-def _careful(v: _Visit, where: str, check: Check) -> Any:
+def _careful(v: _Visit, where: str, check: Check) -> Iterator[None]:
     """A page that breaks the check, for example by moving on in the middle of it, costs that page only."""
     try:
         yield
