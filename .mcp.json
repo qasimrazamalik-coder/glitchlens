@@ -2,7 +2,7 @@
   "mcpServers": {
     "glitchlens": {
       "command": "uv",
-      "args": ["run", "--project", "${CLAUDE_PLUGIN_ROOT}", "--locked", "--no-dev", "glitchlens", "mcp"],
+      "args": ["run", "--project", "${CLAUDE_PLUGIN_ROOT}", "--locked", "--no-dev", "--all-extras", "glitchlens", "mcp"],
       "env": { "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv" }
     }
   }

@@ -8,6 +8,9 @@ GlitchLens is MIT licensed. This repository contains no third-party code and no 
 | [NumPy](https://numpy.org) | BSD-3-Clause | Wheels include OpenBLAS (BSD-3-Clause). |
 | [OpenCV for Python](https://github.com/opencv/opencv-python) (`opencv-python-headless`) | Apache-2.0 (OpenCV), MIT (packaging) | Wheels include FFmpeg libraries under LGPL-2.1. GlitchLens does not use them to read video. |
 | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) (`mcp`) | MIT | Pulls in Pydantic, AnyIO, Starlette, Uvicorn and others, all under permissive licences. |
+| [Playwright for Python](https://github.com/microsoft/playwright-python) (`playwright`) | Apache-2.0 | Only for websites. Its wheel includes Node.js (MIT and others). |
+| [uiautomation](https://github.com/yinkaisheng/Python-UIAutomation-for-Windows) | Apache-2.0 | Only for desktop apps on Windows. |
+| [SoundCard](https://github.com/bastibe/SoundCard) (`soundcard`) | BSD-3-Clause | Only for desktop apps on Windows. |
 
 GlitchLens does not redistribute these binaries. If you bundle them into your own installer, the FFmpeg, x264 and x265 terms apply to that bundle.
 

@@ -2,6 +2,14 @@
 
 This project follows [Semantic Versioning](https://semver.org/). Dates are UTC.
 
+## 0.2.0 - 2026-12-25
+
+- `site` and `check_site`: check a website on a desktop and a phone screen. Finds broken links and files, script errors, layout faults, missing names, dead buttons on local sites, and flashes too short for a screenshot.
+- `app` and `check_app`: check one window of a Windows program, its picture and the computer's sound. SeaDive can do simple steps in it.
+- A second check says what is gone, still there and new.
+- A `check-screen` skill and three helper agents: explorer, sceptic and prover.
+- The video part is unchanged.
+
 ## 0.1.0 - 2026-12-25
 
 First public beta.

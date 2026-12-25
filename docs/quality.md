@@ -24,6 +24,8 @@
 | Look stays inside its token budget and is useful as text | `test_front.py`: `test_look_*` |
 | The command line and the MCP server work end to end | `test_front.py`: `test_cli_*`, `test_mcp_over_stdio` |
 | The MCP server starts quickly | `test_front.py`: `test_no_heavy_import_before_the_first_tool_call` |
+| Planted faults of a website are found; a sound page gives none; nothing on the site is changed; other sites and unsafe addresses are not opened, also after redirects; common designs give no finding; a hanging page ends the check; nothing is called gone that was not looked at | `test_site.py` |
+| Faults of a desktop window are found; refused steps never reach SeaDive, the others only as practice unless asked, and none after a cancelled check | `test_app.py` (Windows; SeaDive is a stand-in) |
 | Speed and memory limits | `test_limits.py`: at least 2 times real time and under 700 MB for a small clip |
 | Works on Windows, Linux and macOS | the CI matrix, Python 3.12 and 3.14 |
 | No secrets, personal data or media in files or history | `tools/check_public.py` and gitleaks in CI |

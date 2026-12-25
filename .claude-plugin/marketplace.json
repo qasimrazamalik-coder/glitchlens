@@ -6,7 +6,7 @@
     {
       "name": "glitchlens",
       "source": "./",
-      "description": "Find technical mistakes in a video, tell them from style choices, repair them into a new file and verify the repair with numbers.",
+      "description": "Find technical mistakes in videos, websites and desktop apps, tell them from choices, repair videos into a new file and prove every repair.",
       "category": "productivity"
     }
   ]

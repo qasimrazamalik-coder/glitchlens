@@ -22,7 +22,7 @@ def needed(name: str, seen: dict[str, str]) -> None:
     stated = [m.get("License-Expression"), (m.get("License") or "")[:60].replace("\n", " "), *tags]
     seen[key] = " | ".join(x for x in stated if x)
     for r in d.requires or []:
-        if "extra ==" not in r:
+        if "extra ==" not in r or (key == "glitchlens" and "extra ==" in r):
             needed(re.split(r"[\s;<>=!~\[(]", r, maxsplit=1)[0], seen)
 
 

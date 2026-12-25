@@ -9,7 +9,7 @@ You need [uv](https://docs.astral.sh/uv/).
 ```
 git clone https://github.com/qasimrazamalik-coder/glitchlens
 cd glitchlens
-uv sync
+uv sync --all-extras
 uv run pytest
 uv run ruff check .
 uv run mypy
@@ -28,6 +28,9 @@ Tests make their own small videos, so nothing is downloaded.
 | `look.py` | draws the picture strips for unsure cases |
 | `fix.py`, `sound.py` | write the repaired file |
 | `verify.py` | compares both files |
+| `site.py`, `probe.js` | opens and measures the pages of a website |
+| `app.py` | reads and records a desktop window |
+| `findings.py` | findings of both, as text, and compared with an earlier check |
 | `core.py`, `cli.py`, `server.py`, `report.py` | one interface, a command line, an MCP server, and the wording |
 
 ## Rules

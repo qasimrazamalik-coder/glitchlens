@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="A strip of film frames. The middle frame comes from another scene and is circled in red.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/familjengrotesk.woff2" as="font" type="font/woff2" crossorigin>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://qasimrazamalik-coder.github.io/glitchlens/#app", "name": "GlitchLens", "url": "https://qasimrazamalik-coder.github.io/glitchlens/", "description": "Open-source tool that lets AI agents find technical mistakes in a video, tell them from style choices, repair them into a new file and verify the repair.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "0.1.0", "datePublished": "2026-12-25", "license": "https://opensource.org/license/mit", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Qasim Raza Malik", "url": "https://github.com/qasimrazamalik-coder"}, "codeRepository": "https://github.com/qasimrazamalik-coder/glitchlens", "image": "https://qasimrazamalik-coder.github.io/glitchlens/img/social.png", "softwareRequirements": "Python 3.12 or later, uv"}, {"@type": "FAQPage", "@id": "https://qasimrazamalik-coder.github.io/glitchlens/#faq", "mainEntity": [{"@type": "Question", "name": "How can Claude watch a video?", "acceptedAnswer": {"@type": "Answer", "text": "Claude cannot open a video file, so it needs a tool that turns the video into text and pictures. For the story, use a tool that gives it a transcript and key frames. For technical mistakes, use GlitchLens: it measures every frame and the sound, because a fault that lasts one frame can fall between sampled key frames."}}, {"@type": "Question", "name": "How do I find flicker in an AI-generated video?", "acceptedAnswer": {"@type": "Answer", "text": "Run glitchlens scan video.mp4. It lists each stretch where brightness goes up and down from frame to frame, with its time and length, and glitchlens fix video.mp4 evens it out into a new file. On the test set it found 42 of 45 planted flickers. It checks the brightness of the whole picture; textures that shimmer inside a steady picture are not covered."}}, {"@type": "Question", "name": "How do I find and remove a single black frame?", "acceptedAnswer": {"@type": "Answer", "text": "Run glitchlens scan, then glitchlens fix: the black frame is replaced by one rebuilt from its neighbours, and the length stays the same. FFmpeg's blackdetect filter can also find black, but by default it reports only black of 2 seconds or longer (documentation checked 25 December 2026)."}}, {"@type": "Question", "name": "Will it remove a strobe or freeze that I made on purpose?", "acceptedAnswer": {"@type": "Answer", "text": "It is built not to. Each finding gets a chance of being a mistake, based on beats, cuts, repetition and the rest of the video, and fix repairs only the ones judged to be mistakes unless you choose others. It can be wrong: on the test set, 7.6% of its alarms were not mistakes."}}, {"@type": "Question", "name": "Does my video leave my computer?", "acceptedAnswer": {"@type": "Answer", "text": "GlitchLens does not upload anything and has no telemetry. It runs on your processor and needs no graphics card or model download. Your AI agent does send the text answers, and the small pictures from look and verify, to its own provider, as with any tool."}}, {"@type": "Question", "name": "What does it not check?", "acceptedAnswer": {"@type": "Answer", "text": "It does not check spelling in captions, lip sync, colour taste or story. It finds six types: black frames, wrong or damaged frames, freezes, flicker, sound dropouts and clipped sound."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://qasimrazamalik-coder.github.io/glitchlens/#app", "name": "GlitchLens", "url": "https://qasimrazamalik-coder.github.io/glitchlens/", "description": "Open-source tool that lets AI agents find technical mistakes in a video, tell them from style choices, repair them into a new file and verify the repair.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "0.2.0", "datePublished": "2026-12-25", "license": "https://opensource.org/license/mit", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Qasim Raza Malik", "url": "https://github.com/qasimrazamalik-coder"}, "codeRepository": "https://github.com/qasimrazamalik-coder/glitchlens", "image": "https://qasimrazamalik-coder.github.io/glitchlens/img/social.png", "softwareRequirements": "Python 3.12 or later, uv"}, {"@type": "FAQPage", "@id": "https://qasimrazamalik-coder.github.io/glitchlens/#faq", "mainEntity": [{"@type": "Question", "name": "How can Claude watch a video?", "acceptedAnswer": {"@type": "Answer", "text": "Claude cannot open a video file, so it needs a tool that turns the video into text and pictures. For the story, use a tool that gives it a transcript and key frames. For technical mistakes, use GlitchLens: it measures every frame and the sound, because a fault that lasts one frame can fall between sampled key frames."}}, {"@type": "Question", "name": "How do I find flicker in an AI-generated video?", "acceptedAnswer": {"@type": "Answer", "text": "Run glitchlens scan video.mp4. It lists each stretch where brightness goes up and down from frame to frame, with its time and length, and glitchlens fix video.mp4 evens it out into a new file. On the test set it found 42 of 45 planted flickers. It checks the brightness of the whole picture; textures that shimmer inside a steady picture are not covered."}}, {"@type": "Question", "name": "How do I find and remove a single black frame?", "acceptedAnswer": {"@type": "Answer", "text": "Run glitchlens scan, then glitchlens fix: the black frame is replaced by one rebuilt from its neighbours, and the length stays the same. FFmpeg's blackdetect filter can also find black, but by default it reports only black of 2 seconds or longer (documentation checked 25 December 2026)."}}, {"@type": "Question", "name": "Will it remove a strobe or freeze that I made on purpose?", "acceptedAnswer": {"@type": "Answer", "text": "It is built not to. Each finding gets a chance of being a mistake, based on beats, cuts, repetition and the rest of the video, and fix repairs only the ones judged to be mistakes unless you choose others. It can be wrong: on the test set, 7.6% of its alarms were not mistakes."}}, {"@type": "Question", "name": "Does my video leave my computer?", "acceptedAnswer": {"@type": "Answer", "text": "GlitchLens does not upload anything and has no telemetry. It runs on your processor and needs no graphics card or model download. Your AI agent does send the text answers, and the small pictures from look and verify, to its own provider, as with any tool."}}, {"@type": "Question", "name": "What does it not check?", "acceptedAnswer": {"@type": "Answer", "text": "In videos, it does not check spelling in captions, lip sync, colour taste or story. It finds six types: black frames, wrong or damaged frames, freezes, flicker, sound dropouts and clipped sound."}}]}]}</script>
 <style>
 @font-face{font-family:Familjen;src:url(fonts/familjengrotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Barlow;src:url(fonts/barlowcondensed.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -141,7 +141,7 @@ footer p:last-child{margin:0}
 
 <section class="w two" aria-labelledby="how">
 <div>
-<h2 id="how">Four tools, plain text answers</h2>
+<h2 id="how">Four tools for video, plain text answers</h2>
 <p>An agent calls these through the Model Context Protocol (MCP) or a shell. Every answer works as text alone, so a model without vision can use it too.</p>
 <dl>
 <dt>scan</dt><dd>Measures every frame and the sound, and lists each problem with its time and the chance that it is a mistake.</dd>
@@ -173,6 +173,33 @@ $ glitchlens verify dweebs_broken.mp4 fixed.mp4
 <figure class="shot"><img src="img/look.webp" width="784" height="538" loading="lazy" alt="Output of the look tool: three strips. A stray frame with a hen between two frames of a girl, a freeze, and a gap in a loudness curve."><figcaption>What an agent sees when it calls look. Yellow lines show where points moved, red marks the problem.</figcaption></figure>
 </div>
 
+<section class="w two" id="screens">
+<div>
+<h2>It checks websites and apps too</h2>
+<p>New in 0.2. The same idea for what is on a screen: find the fault, repair the code, check again and see that it is gone.</p>
+<dl>
+<dt>check_site</dt><dd>Opens a site's pages on a desktop and a phone screen. Lists broken links, script errors, layout faults, missing names, and flashes too short for a screenshot. It never signs in, and stops requests that could change data.</dd>
+<dt>check_app</dt><dd>Watches one window of a Windows program and listens to the computer. Lists controls without a name, overlaps, error texts, hangs, flicker and faults in the sound.</dd>
+</dl>
+<p class="note">There is no accuracy figure for these two yet. <a href="https://github.com/qasimrazamalik-coder/glitchlens#can-it-check-a-website">What they check, and what they do not</a></p>
+</div>
+<pre tabindex="0" aria-label="Shortened output of glitchlens site on a test page">$ glitchlens site localhost:3000/bad --json b.json
+2 views checked, 9 mistakes, 2 unsure
+<b>MISTAKES</b>
+- broken picture, /bad desktop + /bad phone:
+  the picture "gone.png" did not load
+- no phone layout, /bad phone: the page is laid
+  out 980 px wide and shrunk to a 390 px screen
+- broken link, /bad desktop:
+  the link to /missing answers 404
+<i>UNSURE</i>
+- cut-off text, /bad desktop + /bad phone:
+  "This text is cut off" does not fit in its box
+
+$ glitchlens site localhost:3000/bad --before b.json
+<u>11 gone, 0 still there, 0 new</u></pre>
+</section>
+
 <section class="w" id="results">
 <h2>How accurate is it?</h2>
 <p>On 100 test clips it had never seen, GlitchLens 0.1.0 found 89.3% of the visible and audible mistakes, and 92.4% of what it called a mistake was one. Measured on 25 December 2026 on openly licensed footage from 25 creators, with 356 visible mistakes and 296 deliberate style edits planted by script. The limits of that method are <a href="https://github.com/qasimrazamalik-coder/glitchlens#what-are-the-limits">listed in the README</a>.</p>
@@ -196,10 +223,10 @@ $ glitchlens verify dweebs_broken.mp4 fixed.mp4
 <div><h3>Claude Code</h3>
 <div class="cmd"><code id="c2">claude plugin install glitchlens <span class="n">--marketplace</span> qasimrazamalik-coder/glitchlens</code><button type="button" data-copy="c2">Copy</button></div></div>
 <div><h3>Codex, Gemini CLI, Cursor and other MCP clients</h3>
-<div class="cmd"><code id="c3">uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0 glitchlens mcp</code><button type="button" data-copy="c3">Copy</button></div>
+<div class="cmd"><code id="c3">uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0 glitchlens mcp</code><button type="button" data-copy="c3">Copy</button></div>
 <p class="note">Use this as the server command. <a href="https://github.com/qasimrazamalik-coder/glitchlens#how-do-i-use-it-from-codex-gemini-cli-cursor-or-another-mcp-client">Settings for each client</a>, and which of them were tested, are in the README.</p></div>
 <div><h3>Command line</h3>
-<div class="cmd"><code id="c4">uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0 glitchlens scan video.mp4</code><button type="button" data-copy="c4">Copy</button></div></div>
+<div class="cmd"><code id="c4">uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0 glitchlens scan video.mp4</code><button type="button" data-copy="c4">Copy</button></div></div>
 </div>
 </section>
 
@@ -216,7 +243,7 @@ $ glitchlens verify dweebs_broken.mp4 fixed.mp4
 <details><summary><h3>Does my video leave my computer?</h3></summary>
 <p>GlitchLens does not upload anything and has no telemetry. It runs on your processor and needs no graphics card or model download. Your AI agent does send the text answers, and the small pictures from <code>look</code> and <code>verify</code>, to its own provider, as with any tool.</p></details>
 <details><summary><h3>What does it not check?</h3></summary>
-<p>It does not check spelling in captions, lip sync, colour taste or story. It finds six types: black frames, wrong or damaged frames, freezes, flicker, sound dropouts and clipped sound.</p></details>
+<p>In videos, it does not check spelling in captions, lip sync, colour taste or story. It finds six types: black frames, wrong or damaged frames, freezes, flicker, sound dropouts and clipped sound.</p></details>
 </section>
 
 <section class="w">
@@ -235,7 +262,7 @@ $ glitchlens verify dweebs_broken.mp4 fixed.mp4
 </section>
 </main>
 <footer><div class="w">
-<p>GlitchLens 0.1.0, 25 December 2026. MIT licence. Made by <a href="https://github.com/qasimrazamalik-coder">Qasim Raza Malik</a>. <a href="https://github.com/qasimrazamalik-coder/glitchlens">Source code</a>, <a href="https://github.com/qasimrazamalik-coder/glitchlens/blob/main/benchmarks/README.md">benchmark</a>, <a href="https://github.com/qasimrazamalik-coder/glitchlens/issues">report a problem</a>.</p>
+<p>GlitchLens 0.2.0, 25 December 2026. MIT licence. Made by <a href="https://github.com/qasimrazamalik-coder">Qasim Raza Malik</a>. <a href="https://github.com/qasimrazamalik-coder/glitchlens">Source code</a>, <a href="https://github.com/qasimrazamalik-coder/glitchlens/blob/main/benchmarks/README.md">benchmark</a>, <a href="https://github.com/qasimrazamalik-coder/glitchlens/issues">report a problem</a>.</p>
 <p>Fonts: Familjen Grotesk and Barlow Condensed, SIL Open Font License. This page sets no cookies and loads nothing from other sites.</p>
 </div></footer>
 <script>

@@ -103,7 +103,7 @@ def test_mcp_over_stdio(bad: Path, tmp_path: Path) -> None:
         async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
             await s.initialize()
             tools = (await s.list_tools()).tools
-            assert {t.name for t in tools} == {"scan", "look", "fix", "verify"}
+            assert {t.name for t in tools} == {"scan", "look", "fix", "verify", "check_site", "check_app"}
             assert len(json.dumps([t.model_dump(mode="json", exclude_none=True) for t in tools])) / 4 < 1500
             a = await s.call_tool("scan", {"path": str(bad)})
             assert "bad.mp4" in a.content[0].text

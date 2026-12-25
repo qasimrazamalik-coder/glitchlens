@@ -1,4 +1,4 @@
-"""Command line: glitchlens scan | look | fix | verify | mcp."""
+"""Command line: glitchlens scan | look | fix | verify | site | app | mcp."""
 
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ def _ids(text: str) -> list[int]:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="glitchlens", description="Find, explain and repair technical mistakes in a video.")
+    p = argparse.ArgumentParser(prog="glitchlens", description="Find, explain and repair technical mistakes in videos, and check websites and desktop apps.")
     p.add_argument("--version", action="version", version=f"glitchlens {__version__}")
-    sub = p.add_subparsers(dest="command", required=True, metavar="scan | look | fix | verify | mcp")
+    sub = p.add_subparsers(dest="command", required=True, metavar="scan | look | fix | verify | site | app | mcp")
     s = sub.add_parser("scan", help="list the mistakes and unsure cases")
     s.add_argument("video")
     s.add_argument("--all", action="store_true", help="also list the style choices, with no length limit")
@@ -42,6 +42,20 @@ def parser() -> argparse.ArgumentParser:
     v.add_argument("repaired")
     v.add_argument("--ids", type=_ids, help="the items that were meant to be repaired")
     v.add_argument("--picture", help="save a before and after picture here")
+    w = sub.add_parser("site", help="check a website on a phone and a desktop screen")
+    w.add_argument("url")
+    w.add_argument("--pages", type=int, default=5, help="how many pages to open, 1 to 30 (default: 5)")
+    w.add_argument("--click", action="store_true", help="also press the buttons; only for a site on this computer")
+    d = sub.add_parser("app", help="check the window of a desktop app (Windows)")
+    d.add_argument("window", help="the window's title, or a part of it")
+    d.add_argument("--seconds", type=float, default=6, help="how long to record, 2 to 60 (default: 6)")
+    d.add_argument("--step", action="append", default=[], metavar="STEP", help="something SeaDive should do meanwhile, such as 'click Settings'; repeatable")
+    d.add_argument("--drive", action="store_true", help="really do the steps; without it SeaDive only says what it would press")
+    for x in (w, d):
+        x.add_argument("--keep", metavar="FOLDER", help="save pictures and recordings here")
+        x.add_argument("--all", action="store_true", help="list everything, with no length limit")
+        x.add_argument("--json", metavar="FILE", help="also save the result, for --before")
+        x.add_argument("--before", metavar="FILE", help="compare with an earlier --json result")
     sub.add_parser("mcp", help="run the MCP server for AI agents (stdio)")
     return p
 
@@ -62,12 +76,40 @@ def _save(image: object, where: str) -> None:
     print(f"Picture: {path}")
 
 
+def _check(a: argparse.Namespace) -> int:
+    from . import findings
+
+    before = None
+    try:
+        if a.before:
+            before = findings.Check.from_dict(json.loads(Path(a.before).read_text("utf8")))
+    except (OSError, ValueError, RecursionError) as e:
+        raise GlitchLensError(f"Could not read the earlier result: {reason(e)}") from e
+    if a.command == "site":
+        from .site import check_site
+
+        r = check_site(a.url, a.pages, a.click, a.keep)
+    else:
+        from .app import check_app
+
+        r = check_app(a.window, a.seconds, a.step, a.drive, a.keep)
+    print(findings.text(r, before, a.all))
+    if a.json:
+        try:
+            Path(a.json).write_text(json.dumps(r.as_dict(), ensure_ascii=False, indent=1), "utf8")
+        except OSError as e:
+            raise GlitchLensError(f"Could not write the result: {reason(e)}") from e
+    return 1 if any(f.verdict == "mistake" for f in r.findings) else 0
+
+
 def run(a: argparse.Namespace) -> int:
     if a.command == "mcp":
         from .server import main as serve
 
         serve()
         return 0
+    if a.command in ("site", "app"):
+        return _check(a)
     from . import core, report
 
     if a.command == "scan":

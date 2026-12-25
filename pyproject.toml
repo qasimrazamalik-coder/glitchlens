@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "glitchlens"
 dynamic = ["version"]
-description = "Lets AI agents find, judge, repair and verify technical mistakes in video: flicker, freezes, black or wrong frames, sound dropouts and clipping."
+description = "Lets AI agents find, judge, repair and verify technical mistakes in video: flicker, freezes, black or wrong frames, sound dropouts and clipping. Also checks websites and desktop apps."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "Qasim Raza Malik" }]
-keywords = ["video", "video-quality", "mcp", "mcp-server", "claude-code", "flicker", "glitch-detection", "video-repair", "ai-agents"]
+keywords = ["video", "video-quality", "mcp", "mcp-server", "claude-code", "flicker", "glitch-detection", "video-repair", "ai-agents", "website-testing", "desktop-testing"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
@@ -29,6 +29,10 @@ dependencies = [
   "opencv-python-headless>=4.10,<6",
   "mcp>=2.4,<3",
 ]
+
+[project.optional-dependencies]
+web = ["playwright>=1.55,<2"]
+apps = ["uiautomation>=2.0.29,<3; sys_platform == 'win32'", "soundcard>=0.4.5,<1; sys_platform == 'win32'"]
 
 [project.urls]
 Homepage = "https://qasimrazamalik-coder.github.io/glitchlens/"
@@ -57,19 +61,20 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "PL", "S", "C4", "PTH"]
 ignore = ["PLR0913", "PLR0917", "PLW2901", "PLR1702", "PLR0912", "PLR0915", "PLR0911", "PLR2004", "PLC0415", "RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101", "S603", "S607"]
+"tests/*" = ["E501", "S101", "S603", "S607"]
 "benchmarks/*" = ["S", "E402", "PTH", "PLW0603"]
 "tools/*" = ["S603", "S607"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
+platform = "win32"  # app.py calls Windows; everything else is the same on all systems
 files = ["src"]
 # NumPy 2.5 stubs reject a plain .max() on some arrays, hence call-overload
 disable_error_code = ["type-arg", "call-overload"]
 
 [[tool.mypy.overrides]]
-module = ["cv2.*", "av.*"]
+module = ["cv2.*", "av.*", "playwright.*", "soundcard.*", "uiautomation.*"]
 ignore_missing_imports = true
 disallow_any_generics = false
 

@@ -1,8 +1,10 @@
 # GlitchLens
 
-**GlitchLens lets AI agents find technical mistakes in a video, tell them from style choices, repair them, and prove the repair with numbers.**
+**GlitchLens lets AI agents find technical mistakes in a video, tell them from style choices, repair them, and prove the repair with numbers. New in 0.2: it also checks websites and Windows desktop apps.**
 
 It is a Claude Code plugin, a local MCP server and a command line tool. It runs on your own computer, needs no graphics card and uploads nothing.
+
+[Videos](#a-60-second-example) · [Websites](#can-it-check-a-website) · [Desktop apps](#can-it-check-a-desktop-app) · [Codex and other AI tools](docs/clients.md)
 
 ![Three film frames before and after. Before, the middle frame comes from another scene. After, it matches its neighbours.](docs/img/before-after.jpg)
 
@@ -16,12 +18,12 @@ Claude Code, in a terminal (needs [uv](https://docs.astral.sh/uv/)):
 claude plugin install glitchlens --marketplace qasimrazamalik-coder/glitchlens
 ```
 
-Then ask: *"Check final.mp4 for mistakes and fix them."* The first start downloads about 100 MB of Python packages. If the tools are not there yet, wait a minute and run `/mcp` to reconnect.
+Then ask: *"Check final.mp4 for mistakes and fix them."* Or: *"Check my site on localhost:3000 and fix what is broken."* The first start downloads about 150 MB of Python packages. If the tools are not there yet, wait a minute and run `/mcp` to reconnect.
 
 Command line, without installing anything:
 
 ```shell
-uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0 glitchlens scan video.mp4
+uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0 glitchlens scan video.mp4
 ```
 
 [Other agents](#how-do-i-use-it-from-codex-gemini-cli-cursor-or-another-mcp-client) are below.
@@ -80,7 +82,7 @@ This is what an agent sees when it calls `look`:
 
 ## How accurate is it?
 
-GlitchLens 0.1.0 found 89.3% of the visible and audible mistakes on a frozen test set, and 92.4% of what it called a mistake was one (25 December 2026). The recall target of 95% was missed, which is why this is a beta.
+GlitchLens 0.1.0 found 89.3% of the visible and audible mistakes on a frozen test set, and 92.4% of what it called a mistake was one (25 December 2026). The video part is unchanged in 0.2.0. The recall target of 95% was missed, which is why this is a beta.
 
 | Measure, on the frozen test set | Result | 95% interval | Target | Prototype |
 |---|---|---|---|---|
@@ -143,6 +145,34 @@ Most of the nine false alarms were deliberate edits. Six runs are too few for fi
 - A problem in the very first or last frame, or at the very start or end of the sound, is not reported: there is nothing on the other side to compare it with.
 - A picture repair cannot keep transparency, more than 10 bits of colour depth, attached cover pictures, attachments or the timecode track. `fix` says so when it happens.
 
+## Can it check a website?
+
+Yes. `glitchlens site URL`, or the `check_site` tool, opens the pages of one site on a desktop and a phone screen and lists:
+
+- broken links, pictures, scripts and pages, and script errors
+- pages that scroll sideways, have no phone layout, or jump while they load; text that overlaps or is cut off
+- buttons, fields and pictures without a name for screen readers
+- **flashes too short for a screenshot**: each page is recorded and the recording goes through the video scanner
+- on a site that runs on your own computer, with `--click`: buttons that do nothing or fail
+
+```shell
+uvx --from "glitchlens[web] @ git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0" glitchlens site localhost:3000 --click --json before.json
+```
+
+After a repair, run it again with `--before before.json`: it says what is gone, what is still there and what is new.
+
+It is made to look, not to touch. Requests other than GET, HEAD and OPTIONS are stopped, it never signs in, it opens only pages of the site you name, and it follows `robots.txt` when it moves from page to page. A page's own scripts can still make GET requests, as in any browser. Links to other sites, colour contrast and pages behind a sign-in are not checked.
+
+There is no accuracy figure for websites yet. Its tests plant faults of 17 kinds, and check that common designs (cookie banner, slides, tight headings, hidden text for screen readers) give no finding. In a first trial, it found 8 of 9 planted black flashes of 20 to 100 milliseconds, with no alarm on three pages without one.
+
+## Can it check a desktop app?
+
+Yes, on Windows. `glitchlens app "WINDOW TITLE"`, or the `check_app` tool, reads the controls of one open window and records its picture, also when another window covers it, and the sound that the computer plays. It lists controls without a name, controls that overlap or stick out, error texts, a window that stops answering, flashes, flicker and faults in the sound.
+
+It can also use the app while it watches: `--step "click Settings" --step "scroll down 3"`. The pressing is done by [SeaDive](https://github.com/qasimrazamalik-coder/seadive), a separate open-source program, only as a practice run unless you add `--drive`. Many names that send, pay, delete, confirm or start something are refused. This was tested with a stand-in for SeaDive, not yet with the real program. The list is English and cannot be complete, so read what a button does before you allow `--drive`.
+
+The recording holds the sound of the whole computer, music and calls included. It stays on your computer and is deleted after the check unless you ask to keep it.
+
 ## How does it work?
 
 1. **Scan** decodes the video once and keeps a few numbers for each frame and each 5 milliseconds of sound.
@@ -163,7 +193,7 @@ Run it as a local stdio server. The command is the same everywhere; only the set
   "mcpServers": {
     "glitchlens": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0", "glitchlens", "mcp"]
+      "args": ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0", "glitchlens", "mcp"]
     }
   }
 }
@@ -174,10 +204,12 @@ Codex uses TOML in `~/.codex/config.toml`, and its default time limits are too s
 ```toml
 [mcp_servers.glitchlens]
 command = "uvx"
-args = ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0", "glitchlens", "mcp"]
+args = ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0", "glitchlens", "mcp"]
 startup_timeout_sec = 120
 tool_timeout_sec = 600
 ```
+
+To check websites and apps too, and for Claude Desktop, see [docs/clients.md](docs/clients.md).
 
 | Client | Settings file | Tested with GlitchLens? |
 |---|---|---|
@@ -186,7 +218,7 @@ tool_timeout_sec = 600
 | Gemini CLI | `~/.gemini/settings.json` | No, from its documentation |
 | Cursor | `.cursor/mcp.json` | No, from its documentation |
 
-Agents that read [Agent Skills](https://agentskills.io) can also use [`skills/check-video`](skills/check-video/SKILL.md): copy the folder into the client's skill folder.
+Agents that read [Agent Skills](https://agentskills.io) can also use [`skills/check-video`](skills/check-video/SKILL.md) and [`skills/check-screen`](skills/check-screen/SKILL.md): copy the folders into the client's skill folder.
 
 ## Questions
 
@@ -212,7 +244,7 @@ Ordinary video files that FFmpeg can decode, including MP4, MOV, MKV and WebM, w
 
 ## Privacy and security
 
-GlitchLens uploads nothing and has no telemetry. It reads only the file it is given, writes only the output you choose, and refuses network addresses. Your AI agent does send the tool's text answers and small pictures to its own provider. Text inside a video or its name is treated as data, never as instructions. Report a weakness as described in [SECURITY.md](SECURITY.md).
+GlitchLens uploads nothing and has no telemetry. The video tools read only the file they are given, write only the output you choose, and refuse network addresses. `site` opens the website you name, in a fresh browser without your cookies, and `app` records the window you name. Your AI agent does send the tool's text answers and small pictures to its own provider. Text inside a video or its name is treated as data, never as instructions. Report a weakness as described in [SECURITY.md](SECURITY.md).
 
 ## Contributing and licence
 
