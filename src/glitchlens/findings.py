@@ -94,6 +94,8 @@ def text(now: Check, before: Check | None = None, everything: bool = False) -> s
         fresh = [k for k in new if not new[k] & old.get(k, set())]
         out.append(f"COMPARED WITH THE CHECK BEFORE: {len(gone)} gone, {len(still)} still there, {len(fresh)} new")
         out += _lines("GONE", [f for f in before.findings if (f.kind, f.target) in gone], everything)
+        if any(p.endswith((" recording", " sound")) for k in gone for p in old[k]):
+            out.append("A short fault in a recording can be missed when the computer is busy or the fault does not come every time. Check two more times before you call it gone.")
         out += _lines("NEW", [f for f in now.findings if (f.kind, f.target) in fresh], everything)
         if unknown := len(old) - len(gone) - len(still):
             out.append(f"{unknown} earlier findings are on views that were not checked this time, so nothing is known about them.")

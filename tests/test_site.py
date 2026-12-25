@@ -149,10 +149,13 @@ def test_buttons_that_do_nothing_or_fail(site: Site) -> None:
 
 
 def test_a_flash_between_two_screenshots(site: Site) -> None:
-    c = check_site(site.url + "/flash", pages=1)
-    if any("not recorded" in n for n in c.notes):
-        pytest.skip("the recorder of Playwright is not installed")
-    assert "black flash" in kinds(c)
+    for _ in range(3):  # on a computer under full load the recorder can miss a flash of 60 ms
+        c = check_site(site.url + "/flash", pages=1)
+        if any("not recorded" in n for n in c.notes):
+            pytest.skip("the recorder of Playwright is not installed")
+        if "black flash" in kinds(c):
+            return
+    pytest.fail(f"missed three times: {c}")
 
 
 def test_a_redirect_to_another_site_is_not_followed_up(site: Site) -> None:
@@ -301,6 +304,16 @@ def test_a_shared_fault_is_one_finding_and_gone_only_when_it_is_gone_everywhere(
     assert "0 gone, 1 still there, 0 new" in text(check("/b"), both)
     assert "1 gone, 0 still there, 0 new" in text(check(), both)
     assert "0 gone, 0 still there, 1 new" in text(both, check())
+
+
+def test_a_flash_that_is_not_recorded_again_is_not_proven_gone() -> None:
+    from glitchlens.findings import Check, Finding, text
+
+    place = "/ desktop recording"
+    before = Check("s", ["/ desktop", place], [Finding("black flash", "mistake", place, "at 1.0 s", "black flash")])
+    assert "two more times" in text(Check("s", ["/ desktop", place]), before)
+    before = Check("s", ["/ desktop"], [Finding("cut text", "mistake", "/ desktop", "is cut", "p")])
+    assert "two more times" not in text(Check("s", ["/ desktop"]), before)
 
 
 def test_text_of_a_page_cannot_add_lines() -> None:

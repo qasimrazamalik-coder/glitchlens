@@ -152,7 +152,7 @@ Yes. `glitchlens site URL`, or the `check_site` tool, opens the pages of one sit
 - broken links, pictures, scripts and pages, and script errors
 - pages that scroll sideways, have no phone layout, or jump while they load; text that overlaps or is cut off
 - buttons, fields and pictures without a name for screen readers
-- **flashes too short for a screenshot**: each page is recorded and the recording goes through the video scanner
+- **flashes too short for a screenshot**: each page is recorded and the recording goes through the video scanner. On a computer under full load the recorder can miss one, so no finding is not proof
 - on a site that runs on your own computer, with `--click`: buttons that do nothing or fail
 
 ```shell

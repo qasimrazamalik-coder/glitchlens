@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/). Dates are UTC.
 
+## Unreleased
+
+- A second check no longer presents a short flash or sound fault as surely gone after one recording. It asks for two more checks, because a busy computer can miss it.
+
 ## 0.2.0 - 2026-12-25
 
 - `site` and `check_site`: check a website on a desktop and a phone screen. Finds broken links and files, script errors, layout faults, missing names, dead buttons on local sites, and flashes too short for a screenshot.
