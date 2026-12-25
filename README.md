@@ -60,7 +60,16 @@ Next: verify compares the new file with the original.
 
 ```text
 $ glitchlens verify dweebs_broken.mp4 dweebs_fixed.mp4 --ids 2,4,5,6,9
-
+PASS: 5 of 5 repairs confirmed, 0 new problems
+#2 0:08.75 wrong or damaged frame: pass, strongest jump 33 before, 3 after (0 to 255)
+#4 0:20.25 black frame: pass, strongest jump 101 before, 2 after (0 to 255)
+#5 0:25.34 sound dropout: pass, no longer detected
+#6 0:31.04 flicker: pass, brightness wobble 13.5% before, 0.0% after
+#9 0:46.33 clipped sound: pass, flat-topped samples 36% before, 1% after
+Checked: length 60.04 s, same as before
+Checked: picture outside the repairs unchanged (no small area differs by more than 2 of 255)
+Checked: sound outside the repairs unchanged (within 0.2 dB)
+Checked: picture and sound still in sync
 ```
 
 One planted mistake is missing from the list: a seven-frame freeze at 0:14.50. It starts within 20 milliseconds of a beat, and GlitchLens took it for a style choice. `glitchlens scan FILE --all` shows such items, and `--ids` repairs them if you disagree.
