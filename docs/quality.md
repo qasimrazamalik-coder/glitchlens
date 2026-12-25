@@ -11,7 +11,7 @@
 | Guesswork is refused, and a gap is not filled with damaged sound | `test_repair.py`: `test_long_freeze_and_gap_are_refused`, `test_a_gap_is_not_filled_with_clipped_sound` |
 | The original and other files are never overwritten by accident | `test_repair.py`: `test_original_and_existing_files_are_protected`, `test_bad_output_names` |
 | A full disk or a cancelled run leaves nothing behind | `test_repair.py`: `test_full_disk`, `test_disk_fills_up_while_writing`, `test_cancelled_run_leaves_nothing_behind` |
-| Files whose picture or sound cannot be copied as it is (AV1, WMV, PCM in AVI, WMA) are encoded again, and the tool says so | `test_formats.py`: `test_av1_...`, `test_other_containers`, `test_a_format_that_does_not_fit` |
+| AV1 is copied; a track that the new file type cannot hold (WMV, ADPCM, PCM in MP4) is encoded again, and the tool says so | `test_formats.py`: `test_av1_...`, `test_other_containers`, `test_a_format_that_does_not_fit` |
 | Every picture survives a sound repair in MKV and MP4; 10-bit, RGB and interlaced video can be repaired | `test_formats.py`: `test_sound_repair_keeps_every_picture_of_an_mkv`, `test_ten_bit_picture_repair`, `test_rgb_...`, `test_interlaced_...` |
 | Titles, chapters, languages and the sound format are kept, or the change is said | `test_formats.py`: `test_facts_about_the_file_are_kept`, `test_sound_format_is_kept`, `test_a_changed_sound_format_is_said` |
 | Repairs at the same time, and cancelling one, are safe | `test_formats.py`: `test_two_repairs_to_one_output_at_once`, `test_cancelling_over_mcp_stops_the_repair`; `test_verify.py`: `test_a_cancelled_scan_does_not_block_the_next` |

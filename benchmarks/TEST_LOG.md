@@ -46,6 +46,22 @@ files that pass as a whole: 50 of 50
   glitch   {'fixed': 95, 'missed': 12}
 ```
 
+## 2026-12-25 - Repairs again with the released code, at commit a45eb7d (`repair.py test`)
+
+Three independent reviews changed `fix` and `verify` after the first run; `detect` and `judge` are the same, and the same 318 mistakes were found. No change was chosen on a test clip. This is the result shown in the README. `verify` is stricter than in the first run.
+
+```text
+planted 356: fixed 310 (87.1%), failed 3 (0.8%), refused 5 (1.4%), missed 38 (10.7%)
+of the 318 that were found and judged mistakes, fixed 97.5%
+files that pass as a whole: 50 of 50
+  black    {'fixed': 42, 'missed': 4}
+  clip     {'fixed': 35, 'missed': 6}
+  dropout  {'fixed': 79, 'missed': 4}
+  flicker  {'fixed': 39, 'failed': 3, 'missed': 3}
+  freeze   {'missed': 9, 'fixed': 20, 'refused': 5}
+  glitch   {'fixed': 95, 'missed': 12}
+```
+
 ## 2026-12-25 - The prototype, for comparison (`baseline.py test`)
 
 ```text

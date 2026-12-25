@@ -38,7 +38,7 @@ The trees are a JSON file inside the package. Nothing is downloaded, and no grap
 | Sound dropout | the best-matching sound from nearby, cross-faded into the gap |
 | Clipped sound | peaks rebuilt from the samples around them, then the passage set to the loudness around it |
 
-A repair is refused when it would be guesswork: a long freeze, a long sound gap, a cut inside the damage, or a freeze whose motion cannot be followed with confidence. A bad frame between two different shots is replaced by its neighbour, not by a mixture. The original file is never written to. A sound repair copies the picture stream unchanged, and a picture repair copies the sound unchanged. Sound is written as AAC with the same channels, or as uncompressed 24-bit sound when the source was lossless and the new file is MOV or MKV. If anything about the format has to change, `fix` says so.
+A repair is refused when it would be guesswork: a long freeze, a long sound gap, a cut inside the damage, or a freeze whose motion cannot be followed with confidence. A bad frame between two different shots is replaced by its neighbour, not by a mixture. The original file is never written to. A sound repair copies the picture stream unchanged, and a picture repair copies the sound unchanged, unless the new file type cannot hold that format; then it is encoded again. Sound is written as AAC with the same channels, or as uncompressed 24-bit sound when the source was lossless and the new file is MOV or MKV. If anything about the format has to change, `fix` says so.
 
 ## 5. Verify
 

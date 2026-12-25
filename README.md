@@ -87,8 +87,8 @@ GlitchLens 0.1.0 found 89.3% of the visible and audible mistakes on a frozen tes
 | Mistakes found (recall) | **89.3%** (318 of 356) | 83.9 to 94.3 | 95%, **missed** | 85.7% |
 | Alarms that were right (precision) | **92.4%** (26 false) | 89.5 to 95.4 | 90%, met | 33.6% |
 | Precision on music videos only | **91.7%** (8 false) | | 90%, met | 27.2% |
-| Planted mistakes fixed, scan to verify | **84.8%** (302 of 356) | | 80%, met | cannot repair |
-| Of those it found, fixed | **95.0%** (302 of 318) | | | |
+| Planted mistakes fixed, scan to verify | **87.1%** (310 of 356) | | 80%, met | cannot repair |
+| Of those it found, fixed | **97.5%** (310 of 318) | | | |
 | Files where a repair added a new problem | **0 of 50** | | 0, met | |
 | Tokens for a full check of a 60 s video, answers and pictures | **1,870** | | under 5,000, met | not measured |
 
@@ -208,7 +208,7 @@ It is built not to. `fix` repairs only what was judged a mistake, unless you cho
 
 ### Which files can it read?
 
-Ordinary video files that FFmpeg can decode, including MP4, MOV, MKV and WebM, with a constant or variable frame rate, and rotated phone video. It writes MP4, MOV, M4V or MKV. A picture repair encodes the picture again as H.264 (or H.265 for 10-bit) and copies the sound; a sound repair copies the picture and encodes the sound again (AAC, or uncompressed 24-bit when the source was lossless and the new file is MOV or MKV). Title, chapters, languages and other sound and subtitle tracks are kept; cover pictures and attachments are not, and `fix` says so. Playlists are refused.
+Ordinary video files that FFmpeg can decode, including MP4, MOV, MKV and WebM, with a constant or variable frame rate, and rotated phone video. It writes MP4, MOV, M4V or MKV. A picture repair encodes the picture again as H.264 (or H.265 for 10-bit) and copies the sound; a sound repair copies the picture and encodes the sound again (AAC, or uncompressed 24-bit when the source was lossless and the new file is MOV or MKV). A track that the new file type cannot hold, such as WMV or ADPCM, is encoded again too, and `fix` says so. Title, chapters, languages and other sound and subtitle tracks are kept; cover pictures and attachments are not, and `fix` says so. Playlists are refused.
 
 ## Privacy and security
 
