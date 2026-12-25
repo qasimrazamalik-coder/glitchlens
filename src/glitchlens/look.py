@@ -19,6 +19,9 @@ import numpy as np
 from .detect import HOP_S, Candidate
 from .media import THREADS, Signals, open_media
 
+WIDTH = 784  # pixels, 28 patches
+CURVE = 56
+SOUND = ("dropout", "clip")
 PATCH = 28  # Claude counts one visual token per 28 x 28 pixel patch
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 BG, INK, DIM = (24, 24, 24), (235, 235, 235), (150, 150, 150)
@@ -99,7 +102,7 @@ def pick_frames(c: Candidate, s: Signals, count: int) -> list[int]:
     """Before, during and after, then whichever frames differ most from those already chosen."""
     last = s.n - 1
     base = [max(0, c.f0 - 1), min(last, c.f0), min(last, c.f1)]
-    if c.f1 - c.f0 > 2:
+    if c.f1 - c.f0 > 2 and count > 3:
         base.insert(2, (c.f0 + c.f1) // 2)
     chosen = list(dict.fromkeys(base))[:count]
     lo, hi = max(0, c.f0 - 4), min(last, c.f1 + 3)
@@ -122,41 +125,45 @@ def _curve(im: np.ndarray, y: np.ndarray, x0: int, y0: int, w: int, h: int, span
     _text(im, name, x0 + 3, y0 + 11, 0.34, DIM)
 
 
-def _row(c: Candidate, label: str, s: Signals, pics: dict[int, np.ndarray], width: int, tile_h: int, count: int) -> np.ndarray:
-    im = np.full((tile_h + 20, width, 3), BG, np.uint8)
+def _row(c: Candidate, label: str, s: Signals, pics: dict[int, np.ndarray], tile: tuple[int, int], count: int) -> np.ndarray:
+    """A title, the frames side by side, and the two curves below them. Sound problems have curves only."""
+    picture = c.kind not in SOUND
+    tile_w, tile_h = tile
+    top = 20 + (tile_h + 4 if picture else 0)
+    im = np.full((top + CURVE + 4, WIDTH, 3), BG, np.uint8)
     _text(im, label, 4, 14)
-    x = 0
-    if c.kind not in ("dropout", "clip"):
-        for i in pick_frames(c, s, count):
-            if i not in pics:
-                continue
-            during = c.f0 <= i < c.f1
-            run = [pics[j] for j in range(max(0, i - 3), i + 1) if j in pics]
-            p = trails(run) if len(run) == 4 and not during else pics[i]
-            w = round(p.shape[1] * tile_h / p.shape[0])
-            if x + w > width:
-                break
-            im[20 : 20 + tile_h, x : x + w] = cv2.resize(p, (w, tile_h), interpolation=cv2.INTER_AREA)
-            cv2.rectangle(im, (x, 20), (x + w - 1, 19 + tile_h), RED if during else (70, 70, 70), 1)
-            _text(im, f"{s.times[i]:.2f}" + (" <" if during else ""), x + 4, 33, 0.36, RED if during else INK)
-            x += w + 3
-    left = width - x
-    if left < 60:
-        return im
+    for k, i in enumerate(pick_frames(c, s, count) if picture else []):
+        if i not in pics:
+            continue
+        x = k * (tile_w + 4)
+        during = c.f0 <= i < c.f1
+        run = [pics[j] for j in range(max(0, i - 3), i + 1) if j in pics]
+        p = trails(run) if len(run) == 4 and not during and i < c.f0 else pics[i]
+        im[20 : 20 + tile_h, x : x + tile_w] = cv2.resize(p, tile, interpolation=cv2.INTER_AREA)
+        cv2.rectangle(im, (x, 20), (x + tile_w - 1, 19 + tile_h), RED if during else (70, 70, 70), 1)
+        _text(im, f"{s.times[i]:.2f}" + (" <" if during else ""), x + 4, 33, 0.36, RED if during else INK)
     pad = max(0.5, (c.end - c.start) * 1.0)
     t0, t1 = max(0.0, c.start - pad), min(s.duration, c.end + pad)
     span = ((c.start - t0) / (t1 - t0), (c.end - t0) / (t1 - t0))
-    half = (tile_h - 4) // 2
+    half = WIDTH // 2 - 2
     f0, f1 = s.frame_at(t0), s.frame_at(t1) + 1
     lum = s.luma[f0:f1]
-    _curve(im, lum, x, 20, left - 2, half, span, "brightness", float(lum.min()) - 2, float(lum.max()) + 2)
+    _curve(im, lum, 0, top, half, CURVE, span, "brightness", float(lum.min()) - 2, float(lum.max()) + 2)
     if len(s.rms):
         y = 20 * np.log10(s.rms[int(t0 / HOP_S) : int(t1 / HOP_S)] + 1e-4)
-        _curve(im, y, x, 24 + half, left - 2, half, span, "loudness", -80, 0)
+        _curve(im, y, half + 4, top, half, CURVE, span, "loudness", -80, 0)
     else:
         y = np.minimum(s.diff[0][f0:f1], 60)
-        _curve(im, y, x, 24 + half, left - 2, half, span, "change", 0, float(y.max()) + 1)
+        _curve(im, y, half + 4, top, half, CURVE, span, "change", 0, float(y.max()) + 1)
     return im
+
+
+def _layout(s: Signals, room: int) -> tuple[tuple[int, int], int]:
+    """Largest tiles that still fit three side by side, and how many fit."""
+    dw, dh = s.info.display_size
+    tile_h = min(room, 240, int((WIDTH - 8) / 3 * dh / dw))
+    tile_w = max(24, round(dw / dh * tile_h))
+    return (min(tile_w, (WIDTH - 8) // 3), max(24, tile_h)), int(np.clip((WIDTH + 4) // (tile_w + 4), 3, 5))
 
 
 def sheet(cases: list[tuple[int, Candidate]], s: Signals, budget: int = 1200) -> tuple[np.ndarray | None, list[int]]:
@@ -164,28 +171,26 @@ def sheet(cases: list[tuple[int, Candidate]], s: Signals, budget: int = 1200) ->
     the numbers of the cases shown."""
     if not cases:
         return None, []
-    width = 28 * 28  # 784 pixels
     ranked = sorted(cases, key=lambda x: (abs(x[1].p - 0.5), -(x[1].end - x[1].start)))
-    dw, dh = s.info.display_size
-    rows_max = max(3, budget // 28)  # in 28 pixel units
+    height = max(6, budget // PATCH) * PATCH  # the sheet is 28 patches wide
+
+    def rows_height(some: list[tuple[int, Candidate]], tile_h: int) -> int:
+        return sum(24 + CURVE + (0 if c.kind in SOUND else tile_h + 4) for _, c in some)
+
     want = min(len(ranked), 6)
-    tile_h = 0
-    while want:
-        tile_h = min(200 if dw >= dh else 260, rows_max * 28 // want - 20)
-        if tile_h >= 92 or want == 1:
-            break
+    tile, count = _layout(s, 240)
+    while want > 1 and rows_height(ranked[:want], min(tile[1], 100)) > height:
         want -= 1
-    tile_h = max(72, tile_h)
+    while tile[1] > 48 and rows_height(ranked[:want], tile[1]) > height:
+        tile, count = _layout(s, tile[1] - 4)
     chosen = sorted(ranked[:want], key=lambda x: x[1].start)
-    tile_w = round(dw / dh * tile_h)
-    count = int(np.clip((width - 130) // (tile_w + 3), 1, 5))
     need: set[int] = set()
     for _, c in chosen:
-        if c.kind not in ("dropout", "clip"):
+        if c.kind not in SOUND:
             for i in pick_frames(c, s, count):
                 need |= set(range(max(0, i - 3), i + 1))
-    pics = grab(s.info.path, s, need, long_side=round(tile_h * max(dw, dh) / dh))
-    rows = [_row(c, f"#{n} {c.kind} {c.start:.2f}-{c.end:.2f}s", s, pics, width, tile_h, count) for n, c in chosen]
+    pics = grab(s.info.path, s, need, long_side=max(tile))
+    rows = [_row(c, f"#{n} {c.kind} {c.start:.2f}-{c.end:.2f}s", s, pics, tile, count) for n, c in chosen]
     im = np.vstack(rows)
     return im, [n for n, _ in chosen]
 

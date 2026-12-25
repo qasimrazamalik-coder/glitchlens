@@ -52,6 +52,17 @@ def test_look_respects_the_budget(bad: Path, budget: int) -> None:
     assert "#1" in text
 
 
+def test_look_shows_before_during_and_after(bad: Path) -> None:
+    """Widescreen pictures must still fit three to a strip, with the damaged frame in the middle."""
+    s = core.scan(bad)
+    n = next(i for i, c in enumerate(s.candidates, 1) if c.kind == "black")
+    _, image = core.look(bad, [n])
+    assert image is not None
+    third = image.shape[1] // 3
+    light = [float(image[60:140, k * third + 40 : (k + 1) * third - 40].mean()) for k in range(3)]
+    assert light[1] < 10 < min(light[0], light[2])
+
+
 def test_look_text_is_enough_without_the_picture(bad: Path) -> None:
     text, _ = core.look(bad, [1, 2, 3, 4, 5, 6], 4000)
     for word in ("brightness before", "loudness before", "picture change entering", "flat-topped"):

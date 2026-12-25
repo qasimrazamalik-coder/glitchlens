@@ -1,3 +1,12 @@
 # Changelog
 
 This project follows [Semantic Versioning](https://semver.org/). Dates are UTC.
+
+## 0.1.0 - 2026-12-25
+
+First public beta.
+
+- `scan`, `look`, `fix` and `verify` as command line, local MCP server and Claude Code plugin, with the `check-video` skill.
+- Six types: black frames, wrong or damaged frames, freezes, flicker, sound dropouts, clipped sound.
+- An intent judge that answers `mistake`, `style` or `unsure` with a calibrated probability and reasons.
+- A benchmark of openly licensed footage with a frozen test set, and its results in the README.

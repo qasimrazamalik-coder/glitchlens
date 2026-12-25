@@ -36,7 +36,7 @@ Minimal `plugin.json`:
   "name": "glitchlens", "displayName": "GlitchLens", "version": "0.1.0",
   "description": "Find, explain, repair and verify technical mistakes in video.",
   "author": { "name": "Example Author" },
-  "repository": "https://github.com/OWNER/glitchlens", "license": "MIT",
+  "repository": "https://github.com/qasimrazamalik-coder/glitchlens", "license": "MIT",
   "keywords": ["video", "quality-control", "mcp"]
 }
 ```
@@ -70,21 +70,21 @@ Sources: [marketplace reference](https://code.claude.com/docs/en/plugins/marketp
 
 Install, inside a session:
 ```text
-/plugin marketplace add OWNER/glitchlens
+/plugin marketplace add qasimrazamalik-coder/glitchlens
 /plugin install glitchlens@glitchlens
 /reload-plugins
 ```
 
 Install, from a shell without a session:
 ```bash
-claude plugin marketplace add OWNER/glitchlens
+claude plugin marketplace add qasimrazamalik-coder/glitchlens
 claude plugin install glitchlens@glitchlens
 claude plugin list
 ```
 
-- One-line shell form (v2.1.292 or later): `claude plugin install glitchlens --marketplace OWNER/glitchlens`. The same form works in a session as `/plugin install ...` (v2.1.275 or later).
-- `/plugin install OWNER/glitchlens` installs straight from a repository (v2.1.337 or later, terminal session).
-- Pin a marketplace to a branch or tag with `OWNER/glitchlens#v0.1.0`. Default install scope is user; `--scope project` or `--scope local` changes it.
+- One-line shell form (v2.1.292 or later): `claude plugin install glitchlens --marketplace qasimrazamalik-coder/glitchlens`. The same form works in a session as `/plugin install ...` (v2.1.275 or later).
+- `/plugin install qasimrazamalik-coder/glitchlens` installs straight from a repository (v2.1.337 or later, terminal session).
+- Pin a marketplace to a branch or tag with `qasimrazamalik-coder/glitchlens#v0.1.0`. Default install scope is user; `--scope project` or `--scope local` changes it.
 - `/plugin` does not run under `claude -p`. Use the shell commands there.
 
 Reserved marketplace names include `claude-code-marketplace`, `claude-code-plugins`, `claude-plugins-official`, `anthropic-marketplace`, `anthropic-plugins`, `agent-skills`, `anthropic-agent-skills`, `claude-community`, `claude-plugins-community`, `healthcare`, `inline`, `builtin`, `skills-dir`, `synced`, anything starting with `claudeai-`, and names that imitate an official marketplace. `glitchlens` is not on the list.
@@ -186,7 +186,7 @@ Option A, any MCP client (*derived*):
 ```json
 {
   "mcpServers": {
-    "glitchlens": { "command": "uvx", "args": ["--from", "git+https://github.com/OWNER/glitchlens@v0.1.0", "glitchlens-mcp"] }
+    "glitchlens": { "command": "uvx", "args": ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0", "glitchlens", "mcp"] }
   }
 }
 ```
@@ -197,7 +197,7 @@ Option B, inside the plugin (*derived*; passed `claude plugin validate`). It run
   "mcpServers": {
     "glitchlens": {
       "command": "uv",
-      "args": ["run", "--project", "${CLAUDE_PLUGIN_ROOT}", "--locked", "--no-dev", "glitchlens-mcp"],
+      "args": ["run", "--project", "${CLAUDE_PLUGIN_ROOT}", "--locked", "--no-dev", "glitchlens", "mcp"],
       "env": { "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv" }
     }
   }
@@ -252,12 +252,12 @@ These were read in documentation, not tested with GlitchLens.
 ```toml
 [mcp_servers.glitchlens]
 command = "uvx"
-args = ["--from", "git+https://github.com/OWNER/glitchlens@v0.1.0", "glitchlens-mcp"]
+args = ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0", "glitchlens", "mcp"]
 startup_timeout_sec = 120
 tool_timeout_sec = 600
 ```
 
-CLI form: `codex mcp add glitchlens -- uvx --from git+https://github.com/OWNER/glitchlens@v0.1.0 glitchlens-mcp`
+CLI form: `codex mcp add glitchlens -- uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0 glitchlens mcp`
 
 **Gemini CLI** ([README](https://github.com/google-gemini/gemini-cli), [MCP](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md), [skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md)). Uses the `mcpServers` object from section 5, option A, plus optional `timeout` in ms. Since 2026-06-18, free individual and Google AI Pro/Ultra access has moved to **Antigravity CLI** (`agy`). Gemini CLI remains for Gemini Code Assist Standard/Enterprise and legacy paid API keys.
 
@@ -335,7 +335,7 @@ jobs:
 Enable Pages once, before the first deployment. Creating returns 201, or 409 on a conflict; use `PUT` to change an existing site.
 
 ```bash
-gh api --method POST repos/OWNER/glitchlens/pages -f build_type=workflow
+gh api --method POST repos/qasimrazamalik-coder/glitchlens/pages -f build_type=workflow
 ```
 
 ## 11. Prior art

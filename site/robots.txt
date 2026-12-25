@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://qasimrazamalik-coder.github.io/glitchlens/sitemap.xml

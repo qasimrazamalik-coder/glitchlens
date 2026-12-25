@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlitchLens: let AI agents find and fix mistakes in video</title>
+<meta name="description" content="Open-source plugin and MCP server that finds flicker, freezes, black or wrong frames and sound dropouts in a video, repairs them and proves the repair.">
+<link rel="canonical" href="https://qasimrazamalik-coder.github.io/glitchlens/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f3f6f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GlitchLens">
+<meta property="og:title" content="GlitchLens: let AI agents find and fix mistakes in video">
+<meta property="og:description" content="Finds flicker, freezes, black or wrong frames and sound dropouts, repairs them into a new file and proves the repair.">
+<meta property="og:url" content="https://qasimrazamalik-coder.github.io/glitchlens/">
+<meta property="og:image" content="https://qasimrazamalik-coder.github.io/glitchlens/img/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A strip of film frames. The middle frame comes from another scene and is circled in red.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/familjengrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://qasimrazamalik-coder.github.io/glitchlens/#app", "name": "GlitchLens", "url": "https://qasimrazamalik-coder.github.io/glitchlens/", "description": "Open-source tool that lets AI agents find technical mistakes in a video, tell them from style choices, repair them into a new file and verify the repair.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "0.1.0", "datePublished": "2026-12-25", "license": "https://opensource.org/license/mit", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Qasim Raza Malik", "url": "https://github.com/qasimrazamalik-coder"}, "codeRepository": "https://github.com/qasimrazamalik-coder/glitchlens", "image": "https://qasimrazamalik-coder.github.io/glitchlens/img/social.png", "softwareRequirements": "Python 3.11 or later, uv"}, {"@type": "FAQPage", "@id": "https://qasimrazamalik-coder.github.io/glitchlens/#faq", "mainEntity": [{"@type": "Question", "name": "How can Claude watch a video?", "acceptedAnswer": {"@type": "Answer", "text": "Claude cannot open a video file, so it needs a tool that turns the video into text and pictures. For the story, use a tool that gives it a transcript and key frames. For technical mistakes, use GlitchLens: it measures every frame and the sound, because a fault that lasts one frame can fall between sampled key frames."}}, {"@type": "Question", "name": "How do I find flicker in an AI-generated video?", "acceptedAnswer": {"@type": "Answer", "text": "Run glitchlens scan video.mp4. It lists each stretch where brightness goes up and down from frame to frame, with its time and length, and glitchlens fix video.mp4 evens it out into a new file. On the test set it found 42 of 45 planted flickers. It checks the brightness of the whole picture; textures that shimmer inside a steady picture are not covered."}}, {"@type": "Question", "name": "How do I find and remove a single black frame?", "acceptedAnswer": {"@type": "Answer", "text": "Run glitchlens scan, then glitchlens fix: the black frame is replaced by one rebuilt from its neighbours, and the length stays the same. FFmpeg's blackdetect filter can also find black, but by default it reports only black of 2 seconds or longer (documentation checked 25 December 2026)."}}, {"@type": "Question", "name": "Will it remove a strobe or freeze that I made on purpose?", "acceptedAnswer": {"@type": "Answer", "text": "It is built not to. Each finding gets a chance of being a mistake, based on beats, cuts, repetition and the rest of the video, and fix repairs only the ones judged to be mistakes unless you choose others. It can be wrong: on the test set, 7.6% of its alarms were not mistakes."}}, {"@type": "Question", "name": "Does my video leave my computer?", "acceptedAnswer": {"@type": "Answer", "text": "GlitchLens does not upload anything and has no telemetry. It runs on your processor and needs no graphics card or model download. Your AI agent does send the text answers, and the small pictures from look and verify, to its own provider, as with any tool."}}, {"@type": "Question", "name": "What does it not check?", "acceptedAnswer": {"@type": "Answer", "text": "It does not check spelling in captions, lip sync, colour taste or story. It finds six types: black frames, wrong or damaged frames, freezes, flicker, sound dropouts and clipped sound."}}]}]}</script>
+<style>
+@font-face{font-family:Familjen;src:url(fonts/familjengrotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlowcondensed.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--table:#f3f6f4;--glow:#fff;--film:#14181b;--soft:#4b565c;--line:#cbd4cf;--mark:#d7263d;--edge:#ffb84d;--ok:#1d7a3c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--table);color:var(--film);font:400 1.0625rem/1.6 Familjen,"Segoe UI",sans-serif;text-wrap:pretty}
+::selection{background:var(--mark);color:#fff}
+a{color:inherit;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:.2em}
+a:hover{color:#a5182b}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px;border-radius:2px}
+.w{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+header .w{display:flex;align-items:center;gap:1.5rem;padding-top:1.1rem;padding-bottom:1.1rem}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.2rem;text-decoration:none;margin-right:auto}
+.logo img{display:block}
+nav{display:flex;gap:1.5rem}
+nav a{padding:.6rem 0}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.5rem,6.4vw,4.75rem);font-weight:700;letter-spacing:-.035em;max-width:21ch;line-height:1}
+h2{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;margin-bottom:1.1rem}
+p{margin:0 0 1rem;max-width:66ch}
+.hero{padding-top:clamp(1.5rem,5vw,4rem)}
+.lead{font-size:1.25rem;line-height:1.5;max-width:52ch;margin:1.4rem 0 1.6rem;color:#2c353a}
+.cmd{display:flex;align-items:stretch;max-width:54rem;background:var(--film);color:#eef3f0;border-radius:6px;overflow:hidden}
+.cmd code{flex:1;min-width:0;padding:.95rem 1.1rem;font:500 .95rem/1.5 ui-monospace,Consolas,Menlo,monospace;overflow-wrap:anywhere}
+.cmd button{border:0;border-left:1px solid #3a4449;background:none;color:var(--edge);font:700 1rem Familjen,sans-serif;padding:0 1.2rem;min-width:6rem;cursor:pointer}
+.cmd button:hover{background:#242b2f}
+.cmd button:focus-visible{outline-offset:-4px}
+.n{white-space:nowrap}
+.note{color:var(--soft);font-size:1rem;margin-top:.7rem}
+/* film */
+.film{background:var(--film);color:var(--edge);margin:0;padding:0 0 .1rem;position:relative}
+.film::before,.film::after{content:"";display:block;height:14px;margin:8px 0;background:repeating-linear-gradient(90deg,transparent 0 12px,var(--table) 12px 28px,transparent 28px 40px);border-radius:3px}
+.film ol{list-style:none;margin:0;padding:0;display:flex;gap:8px;justify-content:center}
+.film li{flex:0 0 clamp(15rem,31vw,28rem);position:relative}
+.film img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.film li span{display:block;font:600 1rem/1 Barlow,sans-serif;letter-spacing:.04em;padding:.45rem .2rem 0;font-variant-numeric:tabular-nums}
+.strips{overflow:hidden;margin:clamp(2rem,5vw,3.5rem) 0 0;padding:1.6rem 0 1.4rem;background:var(--glow);border-block:1px solid var(--line)}
+.strips figure{margin:0}
+.strips figcaption{padding:0 1.25rem;max-width:72rem;margin:0 auto .7rem;font-weight:600}
+.strips figure+figure{margin-top:2rem}
+.pencil{position:absolute;inset:-9% -6% -2%;width:112%;height:111%;z-index:1;overflow:visible;pointer-events:none}
+.pencil path{fill:none;stroke:#ff3b30;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){.pencil path{animation:draw 1.1s cubic-bezier(.16,1,.3,1) .35s backwards}}
+@keyframes draw{from{stroke-dashoffset:1}}
+.credit{font-size:.95rem;color:var(--soft);margin:1.1rem auto 0;padding:0 1.25rem;max-width:72rem}
+section.w{padding-top:clamp(3.5rem,8vw,6.5rem)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem 4rem;align-items:start}
+pre{margin:0;background:var(--film);color:#dfe7e3;padding:1.2rem 1.3rem;border-radius:6px;font:400 .875rem/1.6 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre b{color:#ff8278;font-weight:600}pre i{color:var(--edge);font-style:normal}pre u{color:#8fd6a3;text-decoration:none}
+dl{margin:0}
+dt{font-weight:700;font-size:1.2rem;margin-top:1.2rem}
+dd{margin:.15rem 0 0;max-width:60ch}
+.shot{margin:2.5rem 0 0}
+.shot img{display:block;width:100%;height:auto;border-radius:4px}
+.shot figcaption{margin-top:.6rem;color:var(--soft);font-size:1rem;max-width:66ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--soft);padding-bottom:.8rem}
+th,td{text-align:left;padding:.75rem 1.2rem .75rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{border-bottom:2px solid var(--film);font-weight:700}
+tbody th{font-weight:600}
+.met{color:var(--ok);font-weight:700}.miss{color:#b31b30;font-weight:700}
+details{border-bottom:1px solid var(--line);max-width:52rem}
+summary{cursor:pointer;padding:1.05rem 0;list-style:none;display:flex;gap:1rem;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:.7rem;height:.7rem;border:solid var(--mark);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px)}
+details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+summary h3{font-size:1.2rem;letter-spacing:-.01em;line-height:1.3}
+details p:last-child{padding-bottom:.7rem}
+code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.92em}
+.blocks{display:grid;gap:1.6rem}
+.blocks h3{font-size:1.2rem;margin-bottom:.5rem}
+footer{margin-top:clamp(4rem,9vw,7rem);background:var(--film);color:#c9d3ce;padding:2.5rem 0}
+footer a{color:#fff}
+footer p{font-size:1rem}
+footer p:last-child{margin:0}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}nav{gap:1.1rem}}
+@media (max-width:480px){nav a:first-child{display:none}.cmd{flex-direction:column}.cmd button{border-left:0;border-top:1px solid #3a4449;min-height:3rem}.film li{flex-basis:15.5rem}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<a class="logo" href="./"><img src="icon.svg" width="34" height="34" alt="">GlitchLens</a>
+<nav aria-label="Main"><a href="#results">Results</a><a href="#questions">Questions</a><a href="https://github.com/qasimrazamalik-coder/glitchlens">GitHub</a></nav>
+</div></header>
+<main>
+<div class="w hero">
+<h1>Your AI agent can't watch a video. This lets it check one.</h1>
+<p class="lead">GlitchLens finds technical mistakes in a video, tells them from the editor's style choices, repairs them into a new file and proves the repair with numbers. It is free, open source and runs on your own computer.</p>
+<div class="cmd"><code id="c1">claude plugin install glitchlens <span class="n">--marketplace</span> qasimrazamalik-coder/glitchlens</code><button type="button" data-copy="c1">Copy</button></div>
+<p class="note">For Claude Code. Needs <a href="https://docs.astral.sh/uv/">uv</a>. <a href="#install">Other agents and the command line</a></p>
+</div>
+
+<div class="strips">
+<figure>
+<figcaption>Before: one frame from another scene, on screen for 42 milliseconds</figcaption>
+<div class="film"><ol>
+<li><img src="img/before-0.webp" width="640" height="360" alt="A girl in overalls pours dog food into a bowl"><span>8.67</span></li>
+<li><img src="img/before-1.webp" width="640" height="360" alt="The same scene, one frame later"><span>8.71</span></li>
+<li><img src="img/before-2.webp" width="640" height="360" alt="A giant hen from another scene stands in the garden instead"><svg class="pencil" viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M330 14C160 4 18 70 16 182c-2 112 150 164 316 160 172-4 296-66 292-172C620 66 470 8 268 24"/></svg><span>8.75</span></li>
+<li><img src="img/before-3.webp" width="640" height="360" alt="The girl pouring dog food again"><span>8.79</span></li>
+<li><img src="img/before-4.webp" width="640" height="360" alt="The same scene, one frame later"><span>8.83</span></li>
+</ol></div>
+</figure>
+<figure>
+<figcaption>After: the frame is rebuilt from its neighbours, and the rest of the video is unchanged</figcaption>
+<div class="film"><ol>
+<li><img src="img/after-0.webp" width="640" height="360" alt="A girl in overalls pours dog food into a bowl"><span>8.67</span></li>
+<li><img src="img/after-1.webp" width="640" height="360" alt="The same scene, one frame later"><span>8.71</span></li>
+<li><img src="img/after-2.webp" width="640" height="360" alt="The rebuilt frame: the girl still pouring dog food"><span>8.75</span></li>
+<li><img src="img/after-3.webp" width="640" height="360" alt="The same scene, one frame later"><span>8.79</span></li>
+<li><img src="img/after-4.webp" width="640" height="360" alt="The same scene, one frame later"><span>8.83</span></li>
+</ol></div>
+</figure>
+<p class="credit">Real output of version 0.1.0. Frames from <a href="https://studio.blender.org/films/dailydweebs/">The Daily Dweebs</a>, © Blender Animation Studio, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, scaled down. The mistake was planted for this demo.</p>
+</div>
+
+<section class="w two" aria-labelledby="how">
+<div>
+<h2 id="how">Four tools, plain text answers</h2>
+<p>An agent calls these through the Model Context Protocol (MCP) or a shell. Every answer works as text alone, so a model without vision can use it too.</p>
+<dl>
+<dt>scan</dt><dd>Measures every frame and the sound, and lists each problem with its time and the chance that it is a mistake.</dd>
+<dt>look</dt><dd>Shows the unsure cases as small strips: before, during and after.</dd>
+<dt>fix</dt><dd>Repairs the chosen ones into a new file. It never writes over the original, and refuses when a repair would be guesswork.</dd>
+<dt>verify</dt><dd>Scans the new file and compares it with the original: problem gone, nothing new, the rest the same.</dd>
+</dl>
+</div>
+<pre tabindex="0" aria-label="Output of glitchlens scan on the demo video">$ glitchlens scan dweebs_broken.mp4
+1:00.04 long, 1280x720, 24 fps, with sound
+4 mistakes, 1 unsure, 4 style choices left alone
+<b>MISTAKES</b>
+#2 0:08.75 wrong or damaged frame, 1 frame,
+   P(mistake) 0.97: the picture around it is calm;
+   the stray picture is a copy from another
+   moment of the video
+#4 0:20.25 black frame, 1 frame, P(mistake) 0.98
+#6 0:31.04 flicker, 1.6 s, P(mistake) 1.00:
+   brightness wavers a little on every frame
+#9 0:46.33 clipped sound, 100 ms, P(mistake) 0.98
+<i>UNSURE</i>
+#5 0:25.34 sound dropout, 110 ms, P(mistake) 0.24
+
+$ glitchlens verify dweebs_broken.mp4 fixed.mp4
+<u>PASS: 5 of 5 repairs confirmed, 0 new problems</u></pre>
+</section>
+<div class="w">
+<p class="note">Shortened here; the <a href="https://github.com/qasimrazamalik-coder/glitchlens#a-60-second-example">README has the full output</a>. The demo holds six planted mistakes. GlitchLens took the sixth, a seven-frame freeze that lands on a beat, for a style choice.</p>
+<figure class="shot"><img src="img/look.webp" width="784" height="538" loading="lazy" alt="Output of the look tool: three strips. A stray frame with a hen between two frames of a girl, a freeze, and a gap in a loudness curve."><figcaption>What an agent sees when it calls look. Yellow lines show where points moved, red marks the problem.</figcaption></figure>
+</div>
+
+<section class="w" id="results">
+<h2>How accurate is it?</h2>
+<p>On 100 test clips it had never seen, GlitchLens 0.1.0 found 89.3% of the visible and audible mistakes, and 92.4% of what it called a mistake was one. Measured on 25 December 2026 on openly licensed footage from 25 creators, with 356 visible mistakes and 296 deliberate style edits planted by script. The limits of that method are <a href="https://github.com/qasimrazamalik-coder/glitchlens#what-are-the-limits">listed in the README</a>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+<caption>Frozen test set. In brackets: 95% interval.</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Result</th><th scope="col">Target</th><th scope="col">Prototype</th></tr></thead>
+<tbody>
+<tr><th scope="row">Mistakes found (recall)</th><td>89.3% [83.9, 94.3] <span class="miss">missed</span></td><td>95%</td><td>85.7%</td></tr>
+<tr><th scope="row">Alarms that were right (precision)</th><td>92.4% [89.5, 95.4] <span class="met">met</span></td><td>90%</td><td>33.6%</td></tr>
+<tr><th scope="row">The same, music videos only</th><td>91.7% <span class="met">met</span></td><td>90%</td><td>27.2%</td></tr>
+<tr><th scope="row">Repairs</th><td>TBD</td><td>80%</td><td>none</td></tr>
+<tr><th scope="row">Tokens to check a 60 second video</th><td>TBD <span class="met">met</span></td><td>under 5,000</td><td>not measured</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="w" id="install">
+<h2>Install it for your agent</h2>
+<div class="blocks">
+<div><h3>Claude Code</h3>
+<div class="cmd"><code id="c2">claude plugin install glitchlens <span class="n">--marketplace</span> qasimrazamalik-coder/glitchlens</code><button type="button" data-copy="c2">Copy</button></div></div>
+<div><h3>Codex, Gemini CLI, Cursor and other MCP clients</h3>
+<div class="cmd"><code id="c3">uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0 glitchlens mcp</code><button type="button" data-copy="c3">Copy</button></div>
+<p class="note">Use this as the server command. <a href="https://github.com/qasimrazamalik-coder/glitchlens#how-do-i-use-it-from-codex-gemini-cli-cursor-or-another-mcp-client">Settings for each client</a>, and which of them were tested, are in the README.</p></div>
+<div><h3>Command line</h3>
+<div class="cmd"><code id="c4">uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.1.0 glitchlens scan video.mp4</code><button type="button" data-copy="c4">Copy</button></div></div>
+</div>
+</section>
+
+<section class="w" id="questions">
+<h2>Questions</h2>
+<details open><summary><h3>How can Claude watch a video?</h3></summary>
+<p>Claude cannot open a video file, so it needs a tool that turns the video into text and pictures. For the story, use a tool that gives it a transcript and key frames. For technical mistakes, use GlitchLens: it measures every frame and the sound, because a fault that lasts one frame can fall between sampled key frames.</p></details>
+<details><summary><h3>How do I find flicker in an AI-generated video?</h3></summary>
+<p>Run <code>glitchlens scan video.mp4</code>. It lists each stretch where brightness goes up and down from frame to frame, with its time and length, and <code>glitchlens fix video.mp4</code> evens it out into a new file. On the test set it found 42 of 45 planted flickers. It checks the brightness of the whole picture; textures that shimmer inside a steady picture are not covered.</p></details>
+<details><summary><h3>How do I find and remove a single black frame?</h3></summary>
+<p>Run <code>glitchlens scan</code>, then <code>glitchlens fix</code>: the black frame is replaced by one rebuilt from its neighbours, and the length stays the same. FFmpeg's <a href="https://ffmpeg.org/ffmpeg-filters.html#blackdetect_002c-blackdetect_005fvulkan">blackdetect</a> filter can also find black, but by default it reports only black of 2 seconds or longer (documentation checked 25 December 2026).</p></details>
+<details><summary><h3>Will it remove a strobe or freeze that I made on purpose?</h3></summary>
+<p>It is built not to. Each finding gets a chance of being a mistake, based on beats, cuts, repetition and the rest of the video, and <code>fix</code> repairs only the ones judged to be mistakes unless you choose others. It can be wrong: on the test set, 7.6% of its alarms were not mistakes.</p></details>
+<details><summary><h3>Does my video leave my computer?</h3></summary>
+<p>GlitchLens does not upload anything and has no telemetry. It runs on your processor and needs no graphics card or model download. Your AI agent does send the text answers, and the small pictures from <code>look</code> and <code>verify</code>, to its own provider, as with any tool.</p></details>
+<details><summary><h3>What does it not check?</h3></summary>
+<p>It does not check spelling in captions, lip sync, colour taste or story. It finds six types: black frames, wrong or damaged frames, freezes, flicker, sound dropouts and clipped sound.</p></details>
+</section>
+
+<section class="w">
+<h2>How does it compare with other tools?</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table">
+<table>
+<caption>From each project's own page, checked 25 December 2026. "Not documented" means that the page does not mention it.</caption>
+<thead><tr><th scope="col">Tool</th><th scope="col">Made for</th><th scope="col">Finds faults</th><th scope="col">Judges intent</th><th scope="col">Repairs</th></tr></thead>
+<tbody>
+<tr><th scope="row">GlitchLens</th><td>AI agents checking a render</td><td>Six types</td><td>Yes</td><td>Yes, and verifies</td></tr>
+<tr><th scope="row"><a href="https://ffmpeg.org/ffmpeg-filters.html">FFmpeg filters</a></th><td>Command line and scripts</td><td>Black, freeze, silence, by fixed limits</td><td>No</td><td><a href="https://ffmpeg.org/ffmpeg-filters.html#deflicker">deflicker</a>, <a href="https://ffmpeg.org/ffmpeg-filters.html#adeclip">adeclip</a> and others, one by one</td></tr>
+<tr><th scope="row"><a href="https://mediaarea.net/QCTools">QCTools</a></th><td>Archivists reading graphs</td><td>Shown as graphs</td><td>Not documented</td><td>Not documented</td></tr>
+<tr><th scope="row"><a href="https://github.com/HUANGCHIHHUNGLeo/claude-real-video">claude-real-video</a></th><td>Agents understanding content</td><td>Not documented</td><td>Not documented</td><td>Not documented</td></tr>
+<tr><th scope="row"><a href="https://www.telestream.net/vidchecker/overview.htm">Vidchecker</a></th><td>Broadcast quality control, paid</td><td>Yes, including dropouts and black frames</td><td>Not documented</td><td>As an option</td></tr>
+</tbody></table></div>
+</section>
+</main>
+<footer><div class="w">
+<p>GlitchLens 0.1.0, 25 December 2026. MIT licence. Made by <a href="https://github.com/qasimrazamalik-coder">Qasim Raza Malik</a>. <a href="https://github.com/qasimrazamalik-coder/glitchlens">Source code</a>, <a href="https://github.com/qasimrazamalik-coder/glitchlens/blob/main/benchmarks/README.md">benchmark</a>, <a href="https://github.com/qasimrazamalik-coder/glitchlens/issues">report a problem</a>.</p>
+<p>Fonts: Familjen Grotesk and Barlow Condensed, SIL Open Font License. This page sets no cookies and loads nothing from other sites.</p>
+</div></footer>
+<script>
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{
+  const c=document.getElementById(b.dataset.copy);
+  try{await navigator.clipboard.writeText(c.textContent);b.textContent="Copied"}
+  catch{getSelection().selectAllChildren(c);b.textContent="Selected"}
+  setTimeout(()=>b.textContent="Copy",2000)}));
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[
+ {"side": "with", "clip": "dlwright_72e9_2.mp4", "seconds": 35, "tools": 2, "tokens": 175573, "found": [["black",4.94,4.97],["dropout",10.38,10.595],["freeze",11.78,11.95],["flicker",12.05,12.85],["clip",13.26,13.455],["dropout",14.08,14.295],["glitch",14.18,14.213]]},
+ {"side": "with", "clip": "kde_5443_2.mp4", "seconds": 31, "tools": 2, "tokens": 175638, "found": [["glitch",3.07,3.10],["clip",9.56,9.755],["black",13.00,13.033],["flicker",13.40,14.70],["dropout",15.96,16.05],["dropout",18.21,18.415]]},
+ {"side": "with", "clip": "fcr_bd25_2.mp4", "seconds": 84, "tools": 7, "tokens": 179867, "found": [["flicker",2.83,5.11],["glitch",9.39,9.44],["glitch",11.83,11.89],["glitch",16.06,16.11],["black",18.78,18.89]]},
+ {"side": "without", "clip": "dlwright_72e9_2.mp4", "seconds": 107, "tools": 11, "tokens": 219687, "found": [["black",4.938,4.972],["dropout",10.374,10.604],["glitch",11.545,11.578],["flicker",12.012,12.846],["clip",13.255,13.449],["dropout",14.053,14.292],["black",15.148,15.415],["dropout",16.614,16.883],["glitch",17.784,17.918],["freeze",18.619,19.052],["glitch",19.319,19.353]]},
+ {"side": "without", "clip": "kde_5443_2.mp4", "seconds": 99, "tools": 7, "tokens": 207315, "found": [["flicker",1.633,2.167],["glitch",3.067,3.1],["freeze",9.367,10.367],["clip",9.5,9.76],["black",12.033,12.167],["black",13.0,13.033],["flicker",13.367,14.7],["flicker",15.867,16.9],["dropout",15.96,16.057],["dropout",18.22,18.42]]},
+ {"side": "without", "clip": "fcr_bd25_2.mp4", "seconds": 155, "tools": 12, "tokens": 216288, "found": [["freeze",1.944,2.222],["flicker",2.778,5.167],["glitch",8.278,8.722],["glitch",9.389,9.444],["glitch",11.833,11.889],["freeze",13.0,14.167],["glitch",16.056,16.111],["black",18.778,18.889]]}
+]

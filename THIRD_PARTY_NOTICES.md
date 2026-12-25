@@ -12,3 +12,8 @@ GlitchLens is MIT licensed. This repository contains no third-party code and no 
 GlitchLens does not redistribute these binaries. If you bundle them into your own installer, the FFmpeg, x264 and x265 terms apply to that bundle.
 
 The intent model in `src/glitchlens/model.json` was trained for this project with [scikit-learn](https://scikit-learn.org) (BSD-3-Clause) on measurements of openly licensed video. The sources, authors and licences are listed in [benchmarks/sources.json](benchmarks/sources.json). No picture or sound from them is stored in the model.
+
+## Pictures and fonts
+
+- Frames in `docs/img/` and `site/img/` are from *The Daily Dweebs*, © 2017 Blender Animation Studio, [studio.blender.org](https://studio.blender.org/films/dailydweebs/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: scaled down, mistakes planted and repaired, labels and curves added.
+- The website uses [Familjen Grotesk](https://github.com/Familjen/Familjen-Grotesk) and [Barlow Condensed](https://github.com/jpt/barlow), both under the [SIL Open Font License 1.1](https://openfontlicense.org), reduced to Latin characters.

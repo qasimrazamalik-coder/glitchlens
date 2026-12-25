@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: If you use GlitchLens or its benchmark, please cite it as below.
+title: "GlitchLens: finding, judging, repairing and verifying technical mistakes in video for AI agents"
+type: software
+authors:
+  - given-names: Qasim Raza
+    family-names: Malik
+version: 0.1.0
+date-released: 2026-12-25
+license: MIT
+repository-code: https://github.com/qasimrazamalik-coder/glitchlens
+url: https://qasimrazamalik-coder.github.io/glitchlens/
+keywords: [video quality, flicker detection, glitch detection, video repair, Model Context Protocol]
