@@ -7,7 +7,7 @@ name = "glitchlens"
 dynamic = ["version"]
 description = "Lets AI agents find, judge, repair and verify technical mistakes in video: flicker, freezes, black or wrong frames, sound dropouts and clipping."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "Qasim Raza Malik" }]
@@ -17,14 +17,14 @@ classifiers = [
   "Environment :: Console",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Multimedia :: Video",
   "Typing :: Typed",
 ]
 dependencies = [
-  "av>=15,<20",
+  "av>=19.1,<20",
   "numpy>=1.26,<3",
   "opencv-python-headless>=4.10,<6",
   "mcp>=2.4,<3",
@@ -50,7 +50,7 @@ include = ["src", "tests", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CH
 
 [tool.ruff]
 line-length = 180
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "PL", "S", "C4", "PTH"]
@@ -62,7 +62,7 @@ ignore = ["PLR0913", "PLR0917", "PLW2901", "PLR1702", "PLR0912", "PLR0915", "PLR
 "tools/*" = ["S603", "S607"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 strict = true
 files = ["src"]
 # NumPy 2.5 stubs reject a plain .max() on some arrays, hence call-overload

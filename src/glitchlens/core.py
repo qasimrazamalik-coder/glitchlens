@@ -51,7 +51,7 @@ _cache: OrderedDict[tuple[str, int, int], Scan] = OrderedDict()
 _lock = threading.Lock()
 
 
-def _guard(work: Callable[P, T]) -> Callable[P, T]:
+def _guard[**P, T](work: Callable[P, T]) -> Callable[P, T]:
     """Running out of memory shows up in several shapes; callers get one."""
 
     @wraps(work)

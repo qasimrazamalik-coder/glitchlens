@@ -127,6 +127,68 @@ def test_a_changed_sound_format_is_said(tmp_path: Path) -> None:
     assert any("22050 Hz" in w for w in r.warnings), r.warnings
 
 
+def has(name: str) -> bool:
+    try:
+        av.Codec(name, "w")
+    except (av.FFmpegError, ValueError):
+        return False
+    return True
+
+
+@pytest.mark.skipif(not has("libsvtav1"), reason="no AV1 encoder in this PyAV")
+@pytest.mark.parametrize("name", ["a.mkv", "a.mp4"])
+def test_av1_sound_repair(tmp_path: Path, name: str) -> None:
+    p = encode(tmp_path / name, "libsvtav1", options={"preset": "10", "svtav1-params": "enable-qm=0"})
+    core.fix(p, tmp_path / f"out{p.suffix}", [one(p, "dropout")])
+    assert pictures(p) == pictures(tmp_path / f"out{p.suffix}")
+
+
+@pytest.mark.parametrize(
+    ("name", "codec", "sound", "ext"),
+    [
+        ("a.avi", "mpeg4", "pcm_s16le", ".mov"),
+        ("a.avi", "mpeg4", "libmp3lame", ".mp4"),
+        ("a.avi", "mpeg4", "adpcm_ms", ".mp4"),
+        ("a.wmv", "wmv2", "libmp3lame", ".mp4"),
+        ("a.mpg", "mpeg2video", "ac3", ".mp4"),
+    ],
+)
+@pytest.mark.parametrize("kind", ["black", "dropout"])
+def test_other_containers(tmp_path: Path, name: str, codec: str, sound: str, ext: str, kind: str) -> None:
+    p = encode(tmp_path / name, codec, sound=sound, options={"b": "6000000"})
+    n = [one(p, kind)]
+    r, _ = core.fix(p, None, n)
+    assert r.output
+    assert r.output.suffix == ext
+    rep = core.verify(p, r.output, n)[0]
+    assert rep.ok, rep
+
+
+def test_a_format_that_does_not_fit(tmp_path: Path) -> None:
+    p = encode(tmp_path / "a.wmv", "wmv2", sound="libmp3lame", options={"b": "6000000"})
+    r, _ = core.fix(p, tmp_path / "out.mkv", [one(p, "dropout")])
+    assert any("the picture (wmv2)" in w and "encoded again" in w for w in r.warnings), r.warnings
+    p = encode(tmp_path / "a.avi", "mpeg4", sound="adpcm_ms", options={"b": "6000000"})
+    r, _ = core.fix(p, tmp_path / "out.mp4", [one(p, "black")])
+    assert any("the sound (adpcm_ms)" in w and "encoded again" in w for w in r.warnings), r.warnings
+    with av.open(tmp_path / "out.mp4") as c:
+        assert c.streams.audio[0].codec_context.name == "aac"
+
+
+def test_fragmented_mp4(tmp_path: Path) -> None:
+    p = clips.make(tmp_path / "a.mp4", edit=clips.dropout)
+    q = tmp_path / "b.mp4"
+    with av.open(p) as c, av.open(q, "w", options={"movflags": "frag_keyframe+empty_moov"}) as o:
+        pairs = {s.index: o.add_stream_from_template(s) for s in c.streams}
+        for k in c.demux():
+            if k.dts is not None:
+                k.stream = pairs[k.stream.index]
+                o.mux(k)
+    core.fix(q, tmp_path / "out.mp4", [one(q, "dropout")])
+    rep = core.verify(q, tmp_path / "out.mp4", [one(q, "dropout")])[0]
+    assert rep.ok, rep
+
+
 def test_interlaced_video_stays_interlaced(tmp_path: Path) -> None:
     p = encode(tmp_path / "a.mp4", options={"x264-params": "tff=1"})
     core.fix(p, tmp_path / "out.mp4", [one(p, "black")])

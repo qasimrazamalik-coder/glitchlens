@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import io
 import os
 import shutil
 import struct
@@ -294,7 +295,7 @@ def _write_video(src: Path, s: Signals, repairs: list[Repair], out: Any, mux: Ca
             e.set_display_matrix(s.info.matrix)
         elif s.info.rotation:
             if not hasattr(e, "set_display_rotation"):
-                raise GlitchLensError("Repairing a rotated phone video needs PyAV 15 or later: pip install -U av")
+                raise GlitchLensError("Repairing a rotated phone video needs a newer PyAV: pip install -U av")
             e.set_display_rotation(-s.info.rotation)
         last_pts = -1
 
@@ -456,6 +457,10 @@ def _stamped(packets: Iterable[Any]) -> list[Any]:
     frame empty; dropping those would drop pictures. The order of decoding is the order in the file."""
     ps = [p for p in packets if p.size]
     if all(p.dts is not None for p in ps):
+        for p, q in pairwise(ps):  # damaged or joined recordings repeat times, which most file types refuse
+            if q.dts <= p.dts:
+                q.dts = p.dts + 1
+                q.pts = max(q.pts, q.dts) if q.pts is not None else q.dts
         return ps
     if any(p.pts is None for p in ps):
         return [p for p in ps if p.pts is not None or p.dts is not None]
@@ -468,8 +473,22 @@ def _stamped(packets: Iterable[Any]) -> list[Any]:
     return ps
 
 
+def _fits(out: Any, st: Any) -> bool:
+    """Whether this kind of file can hold the track without encoding it again."""
+    name = st.codec_context.codec.canonical_name
+    if st.type == "audio" and out.format.name != "matroska":
+        if "channels" in st.codec_context.layout.name:  # AVI and MXF do not say which channel is which
+            return False
+        if name.startswith("pcm_") and out.format.name != "mov":  # few players accept it in MP4
+            return False
+    return name in out.supported_codecs
+
+
 def _same_track(out: Any, st: Any) -> Any:
-    o = out.add_stream_from_template(st)
+    try:
+        o = out.add_stream_from_template(st)
+    except (av.FFmpegError, ValueError):  # no encoder of that name is installed, and none is needed for copying
+        o = out.add_stream_from_template(st, opaque=True)
     o.metadata.update({k: v for k, v in st.metadata.items() if k.lower() not in STALE})
     with contextlib.suppress(AttributeError, ValueError):
         o.disposition = st.disposition
@@ -483,9 +502,11 @@ def _copy_streams(src: Path, out: Any, mux: Callable[[Any], None], skip_first_so
         pairs = {}
         for st in [*c.streams.audio[1 if skip_first_sound else 0 :], *c.streams.subtitles]:
             try:
+                if st.type == "audio" and not _fits(out, st):
+                    raise ValueError
                 pairs[st.index] = _same_track(out, st)
             except (av.FFmpegError, ValueError, TypeError):
-                warnings.append(f"a {st.type} track ({st.codec_context.name if st.codec_context else 'unknown'}) could not be kept in this file type")
+                warnings.append(f"one {st.type} track ({st.codec_context.name if st.codec_context else 'unknown'}) could not be kept in this file type")
         if any("timecode" in x.metadata for x in c.streams):
             warnings.append("the timecode track was not copied")
         lost = len(c.streams) - len(c.streams.audio) - len(c.streams.subtitles) - 1
@@ -513,7 +534,14 @@ def _copy_facts(src: Path, out: Any) -> None:
 
 
 def default_output(src: Path) -> Path:
-    ext = src.suffix.lower() if src.suffix.lower() in (".mp4", ".mov", ".mkv", ".m4v") else ".mp4"
+    ext = src.suffix.lower()
+    if ext not in (".mp4", ".mov", ".mkv", ".m4v"):
+        with open_media(src) as c:
+            pcm = any(x.codec_context.name.startswith("pcm_") for x in c.streams.audio[:1])
+            ext = ".mov" if pcm else ".mp4"
+            with av.open(io.BytesIO(), "w", format=ext[1:]) as a, av.open(io.BytesIO(), "w", format="matroska") as b:
+                if not _fits(a, c.streams.video[0]) and _fits(b, c.streams.video[0]):
+                    ext = ".mkv"
     out = src.with_name(f"{src.stem}.fixed{ext}")
     k = 2
     while out.exists():
@@ -610,7 +638,12 @@ def _assemble(src: Path, s: Signals, picture: list[Repair], sound: list[Repair],
     def keep(p: Any) -> None:
         queue.extend(p if isinstance(p, list) else [p])
 
-    if picture:
+    with open_media(src) as i:
+        v = i.streams.video[0]
+        redo = not picture and not _fits(c, v)
+        if redo:
+            warnings.append(f"the picture ({v.codec_context.name}) cannot be stored in this file type as it is, so it was encoded again")
+    if picture or redo:
         _write_video(src, s, picture, c, keep, stop, cuts, warnings)
     else:
         with open_media(src) as i:
@@ -619,9 +652,16 @@ def _assemble(src: Path, s: Signals, picture: list[Repair], sound: list[Repair],
             for p in _stamped(i.demux(v)):
                 p.stream = o
                 queue.append(p)
-    if s.info.has_audio and sound:
+    again = bool(sound)
+    if s.info.has_audio and not sound:
+        with open_media(src) as i:
+            a = i.streams.audio[0]
+            again = not _fits(c, a)
+            if again:
+                warnings.append(f"the sound ({a.codec_context.name}) cannot be stored in this file type as it is, so it was encoded again")
+    if s.info.has_audio and again:
         _write_sound(src, sound, c, keep, pcm, s.t0, warnings, stop)
-    _copy_streams(src, c, keep, bool(sound), warnings)
+    _copy_streams(src, c, keep, again, warnings)
     queue.sort(key=lambda p: float((p.dts if p.dts is not None else p.pts or 0) * p.time_base))
     for p in queue:
         c.mux(p)

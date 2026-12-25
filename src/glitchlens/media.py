@@ -262,6 +262,7 @@ def audio_blocks(path: Path, warnings: list[str], start: float = 0.0, track: int
                     first = False
                     gap = want - written
                     if gap > RATE // 50:
+                        drop = 0  # the early part ended in this gap
                         for _ in range(gap // RATE):
                             yield np.zeros((RATE, 2), np.float32)
                         yield np.zeros((gap % RATE, 2), np.float32)

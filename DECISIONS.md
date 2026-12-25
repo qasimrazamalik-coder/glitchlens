@@ -10,7 +10,7 @@ Choices made where the brief left room, newest last.
 6. **Order of freezing and tuning.** The split was fixed before any measurement. While the test clips were still being written to disk, detector thresholds were adjusted once on development clips only. The test clips had not been scanned, viewed or scored at that point. Their hashes are in `benchmarks/test_hashes.json`.
 7. **"Visible" is decided by fixed rules on the untouched footage** in `benchmarks/build.py`, not by whether the detector finds it. Invisible ones are reported separately.
 8. **Verdicts come from small gradient-boosted trees stored as JSON.** No model download, no scikit-learn at run time.
-9. **`mcp` 2.x and Python 3.11 or later.** Current PyAV wheels need Python 3.12, so 3.11 installs an earlier PyAV.
+9. **`mcp` 2.x, PyAV 19 and Python 3.12 or later.** Current PyAV wheels need Python 3.12. Python 3.11 was allowed at first, with an older PyAV. The third review found that a clip encoded by that older version got another verdict, so only the version that all results were measured with is allowed.
 10. **`fix` rewrites only the track that needs it.** A sound repair copies the picture packets unchanged, and the other way round.
 11. **Hardware decoding and codec motion vectors were tried and left out** (25 December 2026, RTX 5060, FFmpeg 9.1). Frames per second including the small grey copy, for 1280x720 and 1920x1080 H.264: CPU 558 and 240; Windows D3D11VA 183 and 158; DXVA2 110 and 103; NVIDIA 321 and 576. Only NVIDIA at 1080p was faster, and it needs one brand of card. Motion vectors cost little to read, but FFmpeg exports them for only some codecs, so every check would need a second method anyway.
 12. **Out of memory is one clear error**, whichever library hits it first.

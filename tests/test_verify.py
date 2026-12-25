@@ -62,6 +62,17 @@ def lowpass(x: np.ndarray) -> np.ndarray:
     return np.fft.irfft(f, len(x), axis=0)
 
 
+def loudness(x: np.ndarray, k: float) -> np.ndarray:
+    x[int(4.0 * clips.RATE) : int(4.5 * clips.RATE)] *= k
+    return x
+
+
+def beep(x: np.ndarray) -> np.ndarray:
+    n = clips.RATE // 2
+    x[4 * clips.RATE : 4 * clips.RATE + n] += 0.2 * np.sin(np.arange(n) * 2 * np.pi * 1000 / clips.RATE)[:, None]
+    return x
+
+
 def test_a_good_repair_passes(pair: tuple[Path, Path], tmp_path: Path) -> None:
     rep = core.verify(*pair)[0]
     assert rep.ok, rep
@@ -81,6 +92,10 @@ def test_a_good_repair_passes(pair: tuple[Path, Path], tmp_path: Path) -> None:
         ({"move": lambda i: 0.03 if 20 <= i < 60 else 0.0}, "other times"),
         ({"sound": lambda x: x[:, ::-1]}, "sound changed"),
         ({"sound": lowpass}, "sound changed"),
+        ({"sound": lambda x: np.concatenate([x[:, :1], -x[:, 1:]], 1)}, "sound changed"),
+        ({"sound": lambda x: loudness(x, 0.0)}, "sound changed outside the repairs at 4."),
+        ({"sound": lambda x: loudness(x, 0.5)}, "sound changed outside the repairs at 4."),
+        ({"sound": beep}, "sound changed outside the repairs at 4."),
         ({"sound": lambda x: np.roll(x, 18 * 48, 0)}, "moved by 18 ms"),
         ({"sound": lambda x: np.roll(x, 48000, 0)}, ""),
     ],

@@ -34,7 +34,7 @@ server = MCPServer(
 )
 
 
-async def _say(work: Callable[[], T]) -> T:
+async def _say[T](work: Callable[[], T]) -> T:
     """Run in a thread, so that the server keeps answering, and stop the work when the request is cancelled."""
     stop = threading.Event()
     stopped.set(stop.is_set)  # the thread gets a copy of this context

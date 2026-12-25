@@ -22,6 +22,7 @@ CELL = 8
 COLOUR = 14.0  # largest change of the mean colour of one cell, 0..255; 50 good repairs of real footage stayed under 6, strong synthetic colours reach 12
 SHARP = 0.75  # share of the fine detail that must be left; the same 50 kept all of it
 BAND_DB = 6.0  # typical change of one frequency band
+MOMENT = 0.25  # share of the sound of one tenth of a second that may differ; 50 good repairs stayed under 0.06
 SPAN = RATE // 10  # sound is compared in tenths of a second
 LOW = 6  # 48 kHz is reduced to 8 kHz to measure sync
 WINDOW = 60  # seconds of sound used at each end to measure sync
@@ -79,7 +80,7 @@ def _bands() -> np.ndarray:
 
 
 def _spectrum(path: Path, track: int, start: float, length: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Band levels in dB as (tenth of a second, channel, band), and 8 kHz mono sound of the first and last minute."""
+    """Band levels in dB as (tenth of a second, left, right and both, band), and 8 kHz mono sound of the first and last minute."""
     m, rest = _bands(), np.zeros((0, 2), np.float32)
     rows: list[np.ndarray] = []
     head: list[np.ndarray] = []
@@ -92,8 +93,9 @@ def _spectrum(path: Path, track: int, start: float, length: float) -> tuple[np.n
             continue
         x = rest[: k * SPAN].reshape(k, SPAN, 2)
         rest = rest[k * SPAN :]
+        x = np.concatenate([x, x.mean(2, keepdims=True)], 2)
         p = np.abs(np.fft.rfft(x, axis=1)).astype(np.float32) ** 2 / SPAN**2
-        low = x.mean(2).reshape(k, -1, LOW).mean(2)
+        low = x[..., 2].reshape(k, -1, LOW).mean(2)
         for j in range(k):
             if len(rows) < WINDOW * 10:
                 head.append(low[j])
@@ -101,7 +103,7 @@ def _spectrum(path: Path, track: int, start: float, length: float) -> tuple[np.n
                 tail.append(low[j])
             rows.append(10 * np.log10(np.einsum("fc,bf->cb", p[j], m) + 1e-11))
     if not rows:
-        return np.zeros((0, 2, len(m))), np.zeros(0, np.float32), np.zeros(0, np.float32)
+        return np.zeros((0, 3, len(m))), np.zeros(0, np.float32), np.zeros(0, np.float32)
     return np.stack(rows), np.concatenate(head), np.concatenate(tail)
 
 
@@ -166,10 +168,16 @@ def sound_problems(s0: Signals, s1: Signals, spans: list[tuple[float, float]]) -
         real = a > np.maximum(a.max(axis=(0, 2), keepdims=True) - 55, -85)  # encoders may drop what is far too quiet to hear
         d = np.where(real, np.abs(a - b), np.nan)
         busy = real.mean(0) > 0.2
-        typical = np.array([[np.nanmedian(d[:, c, j]) if busy[c, j] else 0.0 for j in range(d.shape[2])] for c in range(2)])
+        typical = np.array([[np.nanmedian(d[:, c, j]) if busy[c, j] else 0.0 for j in range(d.shape[2])] for c in range(d.shape[1])])
         if typical.max() > BAND_DB:
             j = int(np.argmax(typical)) % typical.shape[1]
             out.append(f"{name} changed outside the repairs: {('low', 'low', 'low', 'middle', 'middle', 'high', 'high')[j]} tones differ by {typical.max():.0f} dB")
+            continue
+        x, y = 10 ** (a / 20), 10 ** (b / 20)
+        loud = np.maximum(x, y).sum((1, 2))
+        part = np.abs(x - y).sum((1, 2)) / (loud + 0.2 * np.median(loud) + 1e-4)
+        if part.max() > MOMENT:
+            out.append(f"{name} changed outside the repairs at {np.flatnonzero(use)[int(np.argmax(part))] / 10:.1f} s")
     if synced and not any("moved" in x for x in out):
         facts.append("picture and sound still in sync")
     return out, facts

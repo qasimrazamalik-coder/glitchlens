@@ -2,7 +2,7 @@
 name: check-video
 description: Check a video file for technical mistakes and repair them. Use after rendering or exporting a video, when a video flickers, freezes, flashes black, shows a wrong frame, or its sound drops out or crackles, and when asked to watch, review or fix a video.
 license: MIT
-compatibility: Needs the GlitchLens MCP server or command line (Python 3.11 or later, uv)
+compatibility: Needs the GlitchLens MCP server or command line (Python 3.12 or later, uv)
 ---
 
 # Check a video
