@@ -8,11 +8,15 @@ import sys
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
-from glitchlens import app
+from glitchlens import app, core
+from glitchlens.detect import Candidate
 from glitchlens.errors import GlitchLensError
+from glitchlens.findings import Check
 
 windows = pytest.mark.skipif(sys.platform != "win32", reason="desktop apps are checked on Windows only")
 TITLE = "GlitchLens test window"
@@ -21,7 +25,7 @@ Add-Type -AssemblyName System.Windows.Forms
 $f = New-Object Windows.Forms.Form; $f.Text = '%s'; $f.Width = 640; $f.Height = 420; $f.BackColor = 'LightSteelBlue'
 function Put($x, $y, $text, $name) { $b = New-Object Windows.Forms.Button; $b.Left = $x; $b.Top = $y; $b.Width = 120; $b.Height = 40
   $b.Text = $text; $b.Name = $name; $f.Controls.Add($b) }
-Put 20 20 'Settings' 'a'; Put 20 100 '' 'nameless'; Put 300 100 'Left one' 'l'; Put 350 110 'Right one' 'r'
+Put 20 20 'Settings' 'a'; Put 20 100 '' 'nameless'; Put 300 100 'Left one' 'l'; Put 350 110 'Right one' 'r'; Put 460 200 'Upper one' 'u'; Put 490 228 'Lower one' 'd'
 $t = New-Object Windows.Forms.Label; $t.Left = 20; $t.Top = 200; $t.Width = 400; $t.Text = 'Unhandled exception in module'; $f.Controls.Add($t)
 [Windows.Forms.Application]::Run($f)
 """
@@ -68,6 +72,7 @@ def test_faults_of_a_window(window: str, tmp_path: Path) -> None:
     found = {f.kind for f in c.findings}
     assert {"no name", "error text", "overlapping controls"} <= found, c
     assert not {"flash", "black flash", "flicker"} & found, c.findings
+    assert sum(f.kind == "overlapping controls" for f in c.findings) == 2, c.findings  # one of them only by a part
     assert sum(f.kind == "no name" for f in c.findings) == 1, c.findings
     assert (tmp_path / "keep" / "app.mp4").stat().st_size > 1000
 
@@ -142,6 +147,18 @@ def test_seadive_is_not_taken_from_the_current_folder(tmp_path: Path, monkeypatc
     monkeypatch.setenv("PATH", f".{app.os.pathsep}{tmp_path}")
     with pytest.raises(GlitchLensError, match="need SeaDive"):
         app._seadive()
+
+
+def test_a_window_that_loses_the_focus_does_not_flash(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen = [Candidate("glitch", 2.0, 2.07, 30, 31, p=0.95, verdict="mistake"), Candidate("glitch", 5.0, 5.1, 75, 76, p=0.0, verdict="style")]
+    signals = SimpleNamespace(n=90, duration=6.0, peak=np.ones(3))
+    monkeypatch.setattr(core, "scan", lambda _: SimpleNamespace(candidates=seen, signals=signals))
+    c = Check("w")
+    app._judge(Path("x"), "w", c, False, [2.1])
+    assert [(f.kind, f.verdict) for f in c.findings] == [("flash", "unsure")], c.findings  # Windows recoloured the title bar at 2 s
+    c = Check("w")
+    app._judge(Path("x"), "w", c, False, [])
+    assert [f.verdict for f in c.findings] == ["mistake", "unsure"], c.findings
 
 
 def test_words_that_mean_an_error() -> None:

@@ -164,8 +164,8 @@ class _Ear(threading.Thread):
                 ctypes.WinDLL("ole32").CoUninitialize()
 
 
-def record(hwnd: int, seconds: float, out: Path, during: Callable[[threading.Event], None] | None = None) -> str:
-    """Write picture and sound of the next seconds to a video. Returns the reason when there is no sound."""
+def record(hwnd: int, seconds: float, out: Path, during: Callable[[threading.Event], None] | None = None, turned: list[float] | None = None) -> str:
+    """Write picture and sound of the next seconds to a video. Returns the reason when there is no sound. `turned` gets the times when it came to the front or left it."""
     import av
 
     cam, ear = _Camera(hwnd), _Ear()
@@ -183,6 +183,7 @@ def record(hwnd: int, seconds: float, out: Path, during: Callable[[threading.Eve
         v.codec_context.time_base = Fraction(1, 1000)
         a = c.add_stream("aac", rate=RATE, layout="stereo") if not ear.problem else None
         start, last, k = time.perf_counter(), -1, 0
+        front = cam.user.GetForegroundWindow() == hwnd
         if actor:
             actor.start()
         try:
@@ -191,6 +192,8 @@ def record(hwnd: int, seconds: float, out: Path, during: Callable[[threading.Eve
                 x = cam.shot()
                 if x is None:
                     break
+                if front != (front := cam.user.GetForegroundWindow() == hwnd) and turned is not None:
+                    turned.append(t)
                 if x.shape[:2] != (h, w) and (x.shape[0] < h or x.shape[1] < w):  # the window became smaller
                     x = np.pad(x, ((0, max(0, h - x.shape[0])), (0, max(0, w - x.shape[1])), (0, 0)))
                 f = av.VideoFrame.from_ndarray(np.ascontiguousarray(x[:h, :w]), format="bgr24")
@@ -247,7 +250,8 @@ def _controls(auto: Any, hwnd: int, where: str, check: Check) -> None:
         for m, q in acting[i + 1 : 300]:
             w, h = min(p.right, q.right) - max(p.left, q.left), min(p.bottom, q.bottom) - max(p.top, q.top)
             inside = any(a.left >= b.left - 1 and a.right <= b.right + 1 and a.top >= b.top - 1 and a.bottom <= b.bottom + 1 for a, b in ((p, q), (q, p)))
-            if w > 4 and h > 4 and not inside and w * h > 0.3 * min(p.width() * p.height(), q.width() * q.height()):
+            deep = w > 0.2 * min(p.width(), q.width()) and h > 0.2 * min(p.height(), q.height())  # neighbours may share an edge
+            if w > 4 and h > 4 and not inside and deep:
                 check.findings.append(Finding("overlapping controls", "unsure", where, f"'{n[:40]}' and '{m[:40]}' overlap", f"{n[:30]}|{m[:30]}"))
     if not acting:
         check.notes.append("The window names no buttons or fields to Windows. That is a fault for screen readers, unless the window has none (a game or a video, for example).")
@@ -392,11 +396,12 @@ def check_app(window: str, seconds: float = 6, steps: list[str] | None = None, d
             _controls(auto, hwnd, where, check)
         check.places.append(where)
         video = temp / "app.mp4"
-        deaf = record(hwnd, max(2.0, min(float(seconds), 60.0)), video, (lambda stop: _act(todo, hwnd, title, drive, log, stop)) if todo else None)
+        turned: list[float] = []
+        deaf = record(hwnd, max(2.0, min(float(seconds), 60.0)), video, (lambda stop: _act(todo, hwnd, title, drive, log, stop)) if todo else None, turned)
         check.notes += log
         if any("stopped answering" in x for x in log) or _hung(hwnd):
             check.findings.append(Finding("not answering", "mistake", where, "the window stopped answering during the check", "window"))
-        _judge(video, where, check, bool(deaf))
+        _judge(video, where, check, bool(deaf), turned)
         if folder:
             folder.mkdir(parents=True, exist_ok=True)
             kept = free(folder, "app", ".mp4")
@@ -408,19 +413,22 @@ def check_app(window: str, seconds: float = 6, steps: list[str] | None = None, d
     return check
 
 
-def _judge(video: Path, where: str, check: Check, deaf: bool) -> None:
+def _judge(video: Path, where: str, check: Check, deaf: bool, turned: list[float]) -> None:
     from . import core
 
     s = core.scan(video)
     check.places += [f"{where} recording"] + ([] if deaf else [f"{where} sound"])
     words = {"black": "black flash", "glitch": "flash", "flicker": "flicker", "dropout": "sound gap", "clip": "distorted sound"}
     for c in s.candidates:
-        if c.kind not in words or c.verdict == "style":  # a still window is not a freeze
-            continue
         heard = c.kind in ("dropout", "clip")
-        what = f"at {c.start:.1f} s of the recording, for {1000 * (c.end - c.start):.0f} ms, P(mistake) {c.p:.2f}"
+        style = c.verdict == "style"
+        if c.kind not in words or (heard and style):  # a still window is not a freeze
+            continue
+        if not heard and any(c.start - 0.3 <= t <= c.end + 0.3 for t in turned):
+            continue  # Windows itself recolours the title bar when a window comes to the front or leaves it
+        what = f"at {c.start:.1f} s of the recording, for {1000 * (c.end - c.start):.0f} ms" + ("" if style else f", P(mistake) {c.p:.2f}")
         # the sound is that of the whole computer, and the recording itself can stumble
-        verdict, place = ("unsure", f"{where} sound") if heard else (c.verdict, f"{where} recording")
+        verdict, place = "unsure" if heard or style else c.verdict, f"{where} {'sound' if heard else 'recording'}"
         check.findings.append(Finding(words[c.kind], verdict, place, what + (", in the sound of the whole computer" if heard else ""), words[c.kind]))
     n = s.signals.n / max(0.1, s.signals.duration)
     if deaf:
