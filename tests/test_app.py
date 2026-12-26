@@ -155,8 +155,9 @@ def test_seadive_is_not_taken_from_the_current_folder(tmp_path: Path, monkeypatc
         app._seadive()
 
 
-def test_a_window_that_loses_the_focus_does_not_flash(monkeypatch: pytest.MonkeyPatch) -> None:
-    seen = [Candidate("glitch", 2.0, 2.07, 30, 31, p=0.95, verdict="mistake"), Candidate("glitch", 5.0, 5.1, 75, 76, {"jump": 60.0}, p=0.0, verdict="style")]
+@pytest.mark.parametrize("jump", [60.0, -60.0])
+def test_a_window_that_loses_the_focus_does_not_flash(monkeypatch: pytest.MonkeyPatch, jump: float) -> None:
+    seen = [Candidate("glitch", 2.0, 2.07, 30, 31, p=0.95, verdict="mistake"), Candidate("glitch", 5.0, 5.1, 75, 76, {"jump": jump}, p=0.0, verdict="style")]
     signals = SimpleNamespace(n=90, duration=6.0, peak=np.ones(3))
     monkeypatch.setattr(core, "scan", lambda _: SimpleNamespace(candidates=seen, signals=signals))
     c = Check("w")

@@ -518,8 +518,8 @@ def _recording(path: Path, where: str, check: Check, v: _Visit) -> None:
 
 
 def sudden(c: Any) -> bool:
-    """A short black picture, or a flash that is clearly brighter. An editor may do this on purpose in a video; a page or a program has no editor."""
-    return bool(c.end - c.start < 0.3 and (c.kind == "black" or (c.kind == "glitch" and c.raw.get("jump", 0) > 22)))
+    """A short black picture, or one that is clearly brighter or darker and goes back. An editor may do this on purpose in a video; a page or a program has no editor."""
+    return bool(c.end - c.start < 0.3 and (c.kind == "black" or (c.kind == "glitch" and abs(c.raw.get("jump", 0)) > 22)))
 
 
 class _SameSite(urllib.request.HTTPRedirectHandler):
