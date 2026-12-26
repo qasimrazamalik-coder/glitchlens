@@ -169,7 +169,7 @@ How well it does this: [the numbers for websites and apps](#how-accurate-is-it-f
 
 Yes, on Windows. `glitchlens app "WINDOW TITLE"`, or the `check_app` tool, reads the controls of one open window and records its picture, also when another window covers it, and the sound that the computer plays. It lists controls without a name, controls that overlap or stick out, error texts, a window that stops answering for a while, flashes, flicker and faults in the sound.
 
-It can also use the app while it watches: `--step "click Settings" --step "scroll down 3"`. The pressing is done by [SeaDive](https://github.com/qasimrazamalik-coder/seadive), a separate open-source program, only as a practice run unless you add `--drive`. Many names that send, pay, delete, confirm or start something are refused. This was tested with a stand-in for SeaDive, not yet with the real program. The list is English and cannot be complete, so read what a button does before you allow `--drive`.
+It can also use the app while it watches: `--step "click Settings" --step "scroll down 3"`. The pressing is done by [SeaDive](https://github.com/qasimrazamalik-coder/seadive), a separate open-source program, only as a practice run unless you add `--drive`. Many names that send, pay, delete, confirm or start something are refused. The practice run was tried with the real program, built from SeaDive 0.11.0 with local changes; real presses were tested with a stand-in only. The list is English and cannot be complete, so read what a button does before you allow `--drive`.
 
 The recording holds the sound of the whole computer, music and calls included. It stays on your computer and is deleted after the check unless you ask to keep it.
 
