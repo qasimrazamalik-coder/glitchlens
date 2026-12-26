@@ -146,7 +146,7 @@ test apps: found 0 of 5; 4 of 5 clean have no finding; extra: 0 wrong, 6 unsure
   not_answering: 0 of 2
 ```
 
-## 2026-12-26 - Both halves, pages at commit fb9ecf1, windows at 29529cf. Not blind
+## 2026-12-26 - Both halves, at commit a839449. Not blind
 
 The misses of the first score had been studied and repaired.
 
