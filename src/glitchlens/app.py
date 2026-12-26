@@ -274,8 +274,8 @@ def _controls(auto: Any, hwnd: int, where: str, check: Check) -> None:
             if c is not top and r.width() > 2 and r.height() > 2:
                 inner = (r.left, r.top, r.right, r.bottom) if room is None else (max(r.left, room[0]), max(r.top, room[1]), min(r.right, room[2]), min(r.bottom, room[3]))
             todo += [(x, inner, (*above, seen)) for x in c.GetChildren()]
-            if kind in ("EditControl", "DocumentControl") and not c.IsPassword and (m := TRACE.search(value := _value(c))):
-                line = value[value.rfind("\n", 0, m.start() + 1) + 1 :].strip().splitlines()[0]
+            if kind in ("EditControl", "DocumentControl") and not c.IsPassword and (hit := TRACE.search(value := _value(c))):
+                line = value[value.rfind("\n", 0, hit.start() + 1) + 1 :].strip().splitlines()[0]
                 check.findings.append(Finding("error text", "unsure", where, f'a text field shows "{line[:120]}"', line[:60]))
             if kind in ("TextControl", "WindowControl", "PaneControl") and c is not top and (ALARM.search(name) or SLIP.search(name)):
                 check.findings.append(Finding("error text", "unsure", where, f'the window shows "{name[:120]}"', name[:60]))
