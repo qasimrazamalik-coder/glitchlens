@@ -15,6 +15,7 @@ import re
 import shutil
 import signal
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -190,6 +191,10 @@ class _Visit:
         while not self.over.wait(0.5):
             if self.pid and (stop() or time.monotonic() > self.deadline):
                 self.ended = True
+                if sys.platform == "win32":  # a page in an endless loop would live on without its browser
+                    with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+                        tool = Path(os.environ.get("SYSTEMROOT", r"C:\Windows")) / "System32" / "taskkill.exe"
+                        subprocess.run([str(tool), "/F", "/T", "/PID", str(self.pid)], capture_output=True, timeout=10, check=False)  # noqa: S603
                 with contextlib.suppress(OSError):
                     os.kill(self.pid, signal.SIGTERM)
                 return

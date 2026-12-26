@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import json
 import socket
+import subprocess
+import sys
 import threading
+import time
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,7 +19,7 @@ from glitchlens.errors import GlitchLensError
 from glitchlens.findings import Check, Finding, text
 
 pytest.importorskip("playwright")
-from glitchlens.site import address, check_site
+from glitchlens.site import _Visit, address, check_site
 
 HEAD = "<!doctype html><html lang=en><meta name=viewport content='width=device-width'><title>Shop</title><style>body{font:18px sans-serif;margin:20px}</style>"
 SPIN = "<div id=spin style='width:40px;height:40px;background:red'></div><script>let a=0;"
@@ -320,9 +323,16 @@ def test_a_hostile_page_cannot_write_lines_or_send(site: Site) -> None:
 
 def test_a_page_that_hangs_ends_the_check(site: Site, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("glitchlens.site.PATIENCE", 8.0)
+    ended = []
+    guard = _Visit._guard
+    monkeypatch.setattr(_Visit, "_guard", lambda v, stop: (ended.append(v.pid), guard(v, stop)))
     c = check_site(site.url + "/hang", pages=1)
     assert "page stops answering" in kinds(c)
     assert any("ENDED EARLY" in n for n in c.notes)
+    if sys.platform == "win32":  # there, the endless loop of the page would keep a processor busy until the computer restarts
+        time.sleep(3)
+        ask = f"(Get-CimInstance Win32_Process -Filter 'ParentProcessId={ended[0]}').ProcessId"
+        assert not subprocess.run(["powershell", "-NoProfile", "-Command", ask], capture_output=True, text=True, check=True).stdout.strip()
 
 
 def test_a_browser_that_dies_gives_a_clear_error(site: Site, monkeypatch: pytest.MonkeyPatch) -> None:
