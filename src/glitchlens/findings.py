@@ -34,6 +34,7 @@ class Check:
     places: list[str] = field(default_factory=list)  # everything that was examined to the end; only there can a fault be gone
     findings: list[Finding] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    untried: list[str] = field(default_factory=list)  # links that were found but not tried, so nothing is known about them
 
     def merge(self) -> None:
         """A fault in a shared header is one fault, not one for each page and screen size."""
@@ -90,7 +91,7 @@ def text(now: Check, before: Check | None = None, everything: bool = False) -> s
     if before is not None:
         old, new, seen = before.by_element(), now.by_element(), set(now.places)
         still = {k for k in old if old[k] & new.get(k, set())}
-        gone = {k for k in old if k not in still and old[k] <= seen}  # looked at everywhere, found nowhere
+        gone = {k for k in old if k not in still and old[k] <= seen and k[1] not in now.untried}  # looked at everywhere, found nowhere
         fresh = [k for k in new if not new[k] & old.get(k, set())]
         out.append(f"COMPARED WITH THE CHECK BEFORE: {len(gone)} gone, {len(still)} still there, {len(fresh)} new")
         out += _lines("GONE", [f for f in before.findings if (f.kind, f.target) in gone], everything)
@@ -98,7 +99,7 @@ def text(now: Check, before: Check | None = None, everything: bool = False) -> s
             out.append("A short fault in a recording can be missed when the computer is busy or the fault does not come every time. Check two more times before you call it gone.")
         out += _lines("NEW", [f for f in now.findings if (f.kind, f.target) in fresh], everything)
         if unknown := len(old) - len(gone) - len(still):
-            out.append(f"{unknown} earlier findings are on views that were not checked this time, so nothing is known about them.")
+            out.append(f"{unknown} earlier findings are on views or links that were not checked this time, so nothing is known about them.")
     out += _lines("MISTAKES", bad, everything)
     out += _lines("UNSURE (decide with a look at the page or the code)", maybe, everything)
     out += [f"Note: {clean(n, 300)}" for n in now.notes]

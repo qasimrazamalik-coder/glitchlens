@@ -46,6 +46,9 @@ PAGES = {
         <div class=s><div>First slide text here</div><div>Second slide text here</div></div><div style="display:none"><img id=lightbox></div>
         <p style="overflow-x:hidden;overflow-y:auto;height:60px">A long text in a box that scrolls. A long text in a box that scrolls. A long text in a box that scrolls. A long text in a box that scrolls.</p>
         <label>Mail <input></label><p style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:90px">Shortened on purpose</p>"""
+    + """<style>.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:200px}.teaser{max-height:60px;overflow:hidden}.teaser p{margin:0;height:30px}</style>
+        <div class=clamp><span>A clamped text that is much longer than the two lines that it may take on this page, so it ends early.</span></div>
+        <a href=#a><div class=teaser><p>First line here.</p><p>Second line here.</p><p>Third line here.</p></div></a>"""
     + "".join(f"<p><a href=#a{i}>Item number {i}</a></p>" for i in range(30))
     + """<div style="position:fixed;left:0;right:0;bottom:0;background:#fff;padding:20px">We use cookies <button onclick="this.parentNode.remove()">Fine</button></div>
         <script>navigator.serviceWorker.register('/sw.js').then(r => console.log(r.scope)); new SharedWorker('/w.js'); window.open('/good')</script>""",
@@ -58,6 +61,12 @@ PAGES = {
     "/busy": HEAD + "<h1>Busy</h1>" + "".join(f"<a href=/slow{i}>Page {i}</a> " for i in range(9)),
     "/one": HEAD + "<h1>One</h1><a href=#x><img src=/ok.svg width=40 height=40></a>",
     "/feeds": HEAD + "<h1>Feeds</h1><a href=/feed>Feed</a> <a href=/getonly>Get</a>",
+    "/hover": HEAD + """<style>.del{display:none}.row:hover .del{display:inline}</style><p style="height:60px">Rows</p>
+        <div class=row><button class=del onclick="fetch('/delete?id=1')">Delete</button><button onclick="fetch('/open')">Open</button></div>
+        <button onmouseenter="this.textContent='Remove'" onclick="fetch('/delete?id=2')">Connected</button>""",
+    "/moving": HEAD + SPIN + """<style>button{transition:background .3s}button:hover{background:#cde}button:focus{box-shadow:0 0 0 3px #06c}.on svg{fill:red}</style><button>Dead</button>
+        <button aria-label=Like onclick="this.classList.toggle('on')"><svg width=20 height=20><circle cx=10 cy=10 r=8 /></svg></button><button onclick="window.print()">Print</button>""",
+    "/phone": HEAD + """<style>.menu{display:none}@media(max-width:600px){.menu{display:block}}</style><h1>Phone</h1><button class=menu>Menu</button><button onclick="this.textContent='Yes'">Works</button>""",
     "/works": HEAD + """<button onclick="alert('Hi')">Alert</button><button onclick="window.open('/good')">New window</button><button onclick="q.value++">Plus</button>
         <input id=q value=1 aria-label=Number><button onclick="document.getElementById('u').click()">Choose</button><input type=file id=u hidden>
         <button onclick="navigator.clipboard.writeText('x')">Copy</button><button title="Delete account" onclick="fetch('/delete')">x</button>
@@ -68,7 +77,8 @@ PAGES = {
         <section><h2>Can I skip?</h2><div class=answer><p>Yes, in your account.</p><p>Do it before the 20th.</p><p>After that it is packed.</p></div></section>
         <div role=img style="width:90px;height:40px;background:teal"></div>"""
     + "<p>One of many lines of text on a page.</p>" * 25
-    + """<button onclick="this.textContent='Sent'">Send order</button><div class=bar>Free cookies this week</div>
+    + """<p style="font-size:30px;line-height:.5;width:200px">Lines set far too tightly to be read</p>
+        <button onclick="this.textContent='Sent'">Send order</button><div class=bar>Free cookies this week</div>
         <script>addEventListener('load', () => setTimeout(() => { ad.style.height = '260px' }, 1300))</script>""",
     "/passing": HEAD + """<style>.bar{position:fixed;left:0;right:0;bottom:0;height:60px;background:#222;color:#fff}.more{max-height:60px;overflow:hidden}.more p{margin:0;height:30px}
         .roll{height:30px;overflow:hidden}.roll div{animation:up 9s linear infinite}@keyframes up{to{transform:translateY(-60px)}}.roll p{margin:0;height:30px}body{padding-bottom:90px;background:#123;color:#fff}
@@ -230,6 +240,8 @@ def test_trouble_of_this_computer_is_not_a_fault_of_the_site(site: Site, monkeyp
     assert not c.findings, c.findings
     assert not c.places
     assert any("this computer" in n for n in c.notes)
+    monkeypatch.setattr("glitchlens.site.FLOOD", 1)  # after very many requests the page itself is the reason
+    assert "too many requests" in kinds(check_site(site.url + "/bad", pages=1))
 
 
 def test_faults_that_come_late_or_lie_further_down(site: Site) -> None:
@@ -250,7 +262,35 @@ def test_a_busy_server_does_not_make_links_broken(site: Site, monkeypatch: pytes
     c = check_site(site.url + "/busy", pages=1)
     assert not c.findings, c.findings
     assert any("slow down" in n for n in c.notes)
-    assert {p for _, p in site.asked if p.startswith("/slow")} == {"/slow0"}
+    assert {p for _, p in site.asked if p.startswith("/slow")} == {"/slow0", "/slow1", "/slow2"}
+    c = check_site(site.url + "/busy", pages=3)
+    assert not [f for f in c.findings if f.verdict == "mistake"], c.findings
+
+
+def test_a_link_that_was_not_tried_is_not_gone() -> None:
+    before = Check("s", ["/ desktop"], [Finding("broken link", "mistake", "/ desktop", "x", "/missing")])
+    now = Check("s", ["/ desktop"], untried=["/missing"])
+    assert "0 gone" in text(now, before)
+    now.untried.clear()
+    assert "1 gone" in text(now, before)
+
+
+def test_the_pointer_does_not_lead_to_another_button(site: Site) -> None:
+    site.asked.clear()
+    c = check_site(site.url + "/hover", pages=1, click=True)
+    asked = [p for _, p in site.asked]
+    assert "/open" in asked, c
+    assert not any("/delete" in p for p in asked), asked
+
+
+def test_dead_buttons_on_a_page_that_moves(site: Site) -> None:
+    c = check_site(site.url + "/moving", pages=1, click=True)
+    assert [f.target for f in c.findings if f.kind == "dead button"] == ["Dead"], c.findings
+
+
+def test_a_button_that_only_a_phone_shows(site: Site) -> None:
+    c = check_site(site.url + "/phone", pages=1, click=True)
+    assert [(f.target, f.places) for f in c.findings] == [("Menu", ["/phone clicks phone"])], c.findings
 
 
 def test_a_picture_link_without_text_is_one_finding(site: Site) -> None:

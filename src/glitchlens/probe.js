@@ -111,7 +111,7 @@ async () => {
     if (getComputedStyle(el).maskImage !== 'none') return true;
     return ['::before', '::after'].some(p => { const s = getComputedStyle(el, p); return s.content !== 'none' && s.position === 'absolute' && (s.maskImage + s.backgroundImage).includes('gradient'); });
   };
-  const swallowed = new Set();
+  const swallowed = new Set(), openable = new Map();
   function swallows(r, el, size) { // the outer box that shows the start of a text and cuts off the rest, without a way to open it
     let e = el;
     for (; e && e !== document.body; e = e.parentElement) {
@@ -120,10 +120,12 @@ async () => {
       if (s.overflowY !== 'visible') break;
     }
     if (!e || e === el || e === document.body || !/hidden|clip/.test(getComputedStyle(e).overflowY)) return null;
+    if (swallowed.has(e) || openable.get(e)) return null;
     const q = e.getBoundingClientRect(), near = e.parentElement;
-    if (q.height < 1.5 * size || r.top <= q.top || r.bottom <= q.bottom + 0.5 * size || r.left < q.left - 3 || r.left > q.right || fades(e)) return null;
-    if (near.matches('[aria-expanded]') || near.querySelector('[aria-expanded]') || [...near.querySelectorAll(ways)].some(x => !e.contains(x))) return null;
-    return e.getAnimations({ subtree: true }).length ? null : e;
+    if (q.height < 1.5 * size || r.top <= q.top || r.bottom <= q.bottom + 0.5 * size || r.left < q.left - 3 || r.left > q.right) return null;
+    openable.set(e, getComputedStyle(e).webkitLineClamp !== 'none' || fades(e) || e.closest(ways) || near.matches('[aria-expanded]') || near.querySelector('[aria-expanded]') ||
+      [...near.querySelectorAll(ways)].some(x => !e.contains(x)) || e.getAnimations({ subtree: true }).length > 0);
+    return openable.get(e) ? null : e;
   }
   const texts = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -132,7 +134,7 @@ async () => {
     if (!n.data.trim() || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEXTAREA|TITLE)$/.test(el.tagName) || !shown(el)) continue;
     const g = document.createRange(); g.selectNodeContents(n);
     const r = g.getBoundingClientRect(), box = visibleBox(r, el), outer = swallows(r, el, parseFloat(getComputedStyle(el).fontSize));
-    if (outer && !swallowed.has(outer)) {
+    if (outer) {
       swallowed.add(outer);
       add('cut-off text', 'unsure', `${quote(n.data)} does not fit in its box`, outer);
     }
@@ -143,6 +145,8 @@ async () => {
     if (s.textOverflow !== 'ellipsis' && s.webkitLineClamp === 'none' && !fades(el) && el.clientWidth > 4 && el.clientHeight > 4 &&
         ((cut(s.overflowX) && r.right > q.right + 3) || (cut(s.overflowY) && r.bottom > q.bottom + 0.5 * size)))
       add('cut-off text', 'unsure', `${quote(n.data)} does not fit in its box`, el);
+    const tops = [...new Set([...g.getClientRects()].filter(q => q.width > size).map(q => Math.round(q.top)))].sort((a, b) => a - b);
+    if (tops.some((t, i) => i && t - tops[i - 1] > 2 && t - tops[i - 1] < 0.65 * size)) add('overlapping text', 'unsure', `the lines of ${quote(n.data)} lie on top of each other`, el);
     if (!floating(el)) for (const q of [...g.getClientRects()].slice(0, 8)) { // by line, and only as high as the letters
       const spare = Math.max(0, q.height - 0.8 * size) / 2, line = visibleBox({ left: q.left, right: q.right, top: q.top + spare, bottom: q.bottom - spare }, el);
       const out = q.bottom > el.getBoundingClientRect().bottom + 0.5 * size; // it runs out of its own box, so the full line counts

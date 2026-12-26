@@ -38,6 +38,7 @@ READING = ("GET", "HEAD", "OPTIONS")
 RISKY = re.compile(r"log-?out|sign-?out|delete|remove|unsubscribe|cancel|checkout|cart|buy|pay|add-to|confirm|approve|revoke", re.I)
 FILES = re.compile(r"\.(pdf|zip|gz|7z|rar|exe|msi|dmg|apk|iso|xml|rss|atom|json|txt|ics|docx?|xlsx?|pptx?|csv|mp[34]|m4a|mov|mkv|webm|wav|jpe?g|png|gif|webp|svg|avif)$", re.I)
 MOST = 2000  # links that are read from one page
+FLOOD = 500  # requests of one page after which a lack of resources is its own fault
 OURS = re.compile(r"INSUFFICIENT_RESOURCES|OUT_OF_MEMORY|NETWORK_CHANGED|INTERNET_DISCONNECTED|NO_BUFFER_SPACE|IO_SUSPENDED")
 BUSY = (429, 503)  # the answer to too many requests; it says nothing about the page
 LINKS = 40  # links whose answer is checked without opening the page
@@ -51,6 +52,7 @@ SETTLED = 2.5  # seconds after which a page is judged: adverts and notices come 
 # A shared worker and fetchLater can send without asking the rules in _gate. A service worker is not started, and the page
 # is left waiting for it instead of getting an error. Copying counts as a result of a click but does not touch the clipboard.
 QUIET = """delete window.fetchLater;
+ window.print = () => { window.__n = (window.__n || 0) + 1; };
  if (window.SharedWorker) window.SharedWorker = class extends EventTarget { port = new MessageChannel().port1; };
  if (navigator.serviceWorker) Object.defineProperty(navigator.serviceWorker, 'register', {value: () => new Promise(() => {})});
  if (navigator.clipboard) for (const k of ['write', 'writeText']) Object.defineProperty(navigator.clipboard, k, {value: async () => { window.__n = (window.__n || 0) + 1; }});"""
@@ -61,13 +63,15 @@ WATCH = """() => { window.__gl = {shift: 0, lcp: 0};
    for (const e of l.getEntries()) __gl.lcp = e.startTime - from; }).observe({type: 'largest-contentful-paint', buffered: true}); }"""
 
 # counts everything a visitor could notice after a click; the focus on the button itself is not a result, and a new class
-# or style is one only when something looks different (__look)
-COUNT = """() => { window.__n = 0; window.__look = () => { let s = ''; for (const e of [...document.body.querySelectorAll('*')].slice(0, 3000)) {
-   const c = getComputedStyle(e), r = e.getBoundingClientRect();
-   s += [r.x, r.y, r.width, r.height, c.display, c.visibility, c.opacity, c.color, c.backgroundColor, c.backgroundImage, c.backgroundPosition, c.borderColor, c.boxShadow,
-     c.transform, c.filter, c.fontWeight, c.textDecorationLine, c.order, c.clipPath, getComputedStyle(e, '::before').content, getComputedStyle(e, '::after').content] + ';'; }
-   const b = getComputedStyle(document.body);
-   return s + b.backgroundColor + b.backgroundImage + b.color; };
+# or style is one only when something looks different. __look(0) and (1) are taken before the click: what changes there moves by itself.
+COUNT = """() => { window.__n = 0; const seen = [];
+ const props = ['display', 'visibility', 'opacity', 'color', 'backgroundColor', 'backgroundImage', 'backgroundPosition', 'borderColor', 'boxShadow', 'outline', 'fill', 'stroke',
+   'transform', 'rotate', 'scale', 'translate', 'filter', 'fontWeight', 'textDecorationLine', 'order', 'clipPath'];
+ const pseudo = ['content', 'opacity', 'color', 'backgroundColor', 'backgroundImage', 'transform', 'display'];
+ window.__look = n => { seen[n] = [document.documentElement, ...document.querySelectorAll('body, body *')].slice(0, 3000).map(e => {
+     const c = getComputedStyle(e), r = e.getBoundingClientRect(), p = getComputedStyle(e, '::before'), q = getComputedStyle(e, '::after');
+     return [r.x, r.y, r.width, r.height, ...props.map(k => c[k]), ...pseudo.map(k => p[k] + q[k])].join(); });
+   return n === 2 && seen[2].some((x, i) => x !== seen[1][i] && seen[0][i] === seen[1][i]); };
  window.__v = () => JSON.stringify([...document.querySelectorAll('input,select,textarea')].map(e => [e.value, e.checked]));
  new MutationObserver(l => __n += l.filter(m => !/^(class|style|data-.*)$/.test(m.attributeName || '')).length)
    .observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
@@ -164,8 +168,10 @@ class _Visit:
         self.errors: list[tuple[str, str, str]] = []  # kind, sentence, target
         self.stopped = 0
         self.ill = ""  # why this computer, not the site, spoiled the check
+        self.asked = 0  # requests of the current page
         self.shown = 0  # pop-ups, messages and file choosers
         self.status = 0
+        self.scrolled = (0.0, 0.0)  # from when to when the check itself scrolled the page, in the time of the recording
         self.made = self.loaded = 0.0  # when the window was made, and how long after that the page was there
         self.loading = False
         self.moved = ""  # where the page that is being opened redirects to
@@ -231,6 +237,7 @@ class _Visit:
 
     def _gate(self, route: Any) -> None:
         r = route.request
+        self.asked += 1
         if r.method not in READING:
             self.stopped += 1
             route.abort("blockedbyclient")
@@ -296,12 +303,15 @@ class _Visit:
     def _response(self, r: Any) -> None:
         if r.status >= 400 and not r.request.is_navigation_request():
             asks = r.status in (401, 403) and r.request.resource_type in ("fetch", "xhr")  # normal for a visitor who is not signed in
-            self._note("refused request" if asks else "missing file", f"{r.request.resource_type} answered {r.status}", r.url.split("?")[0])
+            self._note("refused request" if asks else "busy server" if r.status in BUSY else "missing file", f"{r.request.resource_type} answered {r.status}", r.url.split("?")[0])
 
     def _failed(self, r: Any) -> None:
         why = str(r.failure or "")
         if OURS.search(why):
-            self.ill = why
+            if self.asked < FLOOD:
+                self.ill = why
+            elif not any(k == "too many requests" for k, _, _ in self.errors):
+                self._note("too many requests", f"the page sent more than {FLOOD} requests, until the browser had no room for more", "page")
             return
         if "ABORTED" not in why and "BLOCKED_BY" not in why:  # the page or a rule ended those on purpose
             self._note("missing file", f"{r.resource_type} did not load: {why}", r.url.split("?")[0])
@@ -317,7 +327,7 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
     where = f"{_name(url)} {size}"
     v.where = where
     v.errors.clear()
-    v.stopped = v.status = 0
+    v.stopped = v.status = v.asked = 0
     v.ill = ""
     try:
         answer = v.goto(page, url)
@@ -335,16 +345,21 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
     v.loaded = opened - v.made
     v.status = answer.status
     if answer.status >= 400:
-        check.findings.append(Finding("page error", "mistake", where, f"the page answers {answer.status}", _name(url)))
+        busy = answer.status in BUSY  # the check itself, or the hour, may be the reason
+        what = f"the page answers {answer.status}" + (": the server is busy or the page is broken" if busy else "")
+        check.findings.append(Finding("page error", "unsure" if busy else "mistake", where, what, _name(url)))
         return []  # what is wrong with an error page itself is noise
     if "html" not in answer.headers.get("content-type", "html"):
         return []  # a feed or a text file is not a page
     with contextlib.suppress(Exception):
         page.wait_for_load_state("networkidle", timeout=4000)
+    v.scrolled = (0.0, 0.0)
+    turn = time.monotonic()
     for _ in range(12):  # wake up what loads only when it is scrolled into view
         v.step()
         if page.evaluate("() => { const y = scrollY; scrollBy(0, innerHeight * 0.8); return scrollY === y; }"):
             break
+        v.scrolled = (turn - v.made, time.monotonic() - v.made + 1.0)
         page.wait_for_timeout(120)
     page.wait_for_timeout(300)
     page.evaluate("() => scrollTo(0, 0)")
@@ -355,7 +370,7 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
         return []
     found = page.evaluate(resources.files(__package__).joinpath("probe.js").read_text("utf8"))
     # a script can fail because this check stopped its request
-    soft = ("console error", "refused request", "script error") if v.stopped else ("console error", "refused request")
+    soft = ("console error", "refused request", "busy server", "too many requests") + (("script error",) if v.stopped else ())
     seen: set[tuple[str, str, str]] = set()
     said = [r for r in found["out"][:2000] if len(r) == 4 and all(isinstance(x, str) for x in r) and r[0] in KINDS and r[1] in ("mistake", "unsure")]
     rows = [*said, *([k, "unsure" if k in soft else "mistake", w, t] for k, w, t in v.errors)]
@@ -401,31 +416,37 @@ def keep_folder(keep: str | Path | None) -> Path | None:
     return Path(keep).expanduser().absolute()
 
 
-def _click(v: _Visit, page: Any, url: str, check: Check) -> None:
-    """Press each button of a page of the user's own local site and see whether anything happens."""
-    where = f"{_name(url)} clicks"
+def _click(v: _Visit, page: Any, url: str, size: str, check: Check, done: set[str]) -> None:
+    """Press each button of a page of the user's own local site and see whether anything happens. `done` holds what was pressed before."""
+    where = f"{_name(url)} clicks" + (" phone" if size == "phone" else "")
     v.where = where
     buttons = "button:visible:enabled, [role=button]:visible"
     if v.goto(page, url) is None:
         return
     page.wait_for_timeout(250)
     total = page.locator(buttons).count()
-    for i in range(min(total, CLICKS)):
-        if v.goto(page, url) is None:
-            return
-        page.wait_for_timeout(250)
-        b = page.locator(buttons).nth(i)
+    fresh = pressed = 0
+    for i in range(total):
+        if pressed >= CLICKS:
+            check.notes.append(f"{where}: only the first {CLICKS} of {total} buttons were pressed.")
+            break
+        if fresh:
+            if v.goto(page, url) is None:
+                return
+            page.wait_for_timeout(250)
+        fresh = 0
+        name = f"button {i + 1}"
         try:
-            name = (b.inner_text() or b.get_attribute("aria-label") or f"button {i + 1}").strip().split("\n")[0][:60]
-            about, sends = (
-                b.evaluate("""e => [[e.innerText, e.value, e.formAction].concat(['aria-label', 'title', 'id', 'name', 'class', 'onclick'].map(a => e.getAttribute(a))).join(' '),
-                !!e.form && e.type !== 'button']""")
-            )
-            if sends:
-                check.notes.append(f"{where}: '{name}' was not pressed, because it can send a form.")
+            # one fixed element: with a new search after the pointer has moved, the same number can be another button
+            b = page.locator(buttons).nth(i).element_handle(timeout=3000)
+            about = b.evaluate(ABOUT)
+            name = (about[0] or name).strip().split("\n")[0][:60]
+            if size == "phone" and about[1] in done:
                 continue
-            if RISKY.search(f"{name} {about}"):
-                check.notes.append(f"{where}: '{name}' was not pressed, because its name or code sounds like it changes something.")
+            done.add(about[1])
+            fresh, pressed = 1, pressed + 1
+            if refused := _refused(b.evaluate(ABOUT)):
+                check.notes.append(f"{where}: '{name}' was not pressed, because {refused}.")
                 continue
             _stay(v, page)
             page.evaluate(COUNT)
@@ -437,21 +458,25 @@ def _click(v: _Visit, page: Any, url: str, check: Check) -> None:
             def note(r: Any, asked: list[str] = asked) -> None:
                 asked.append(r.url)
 
-            page.on("request", note)
-            quiet = page.evaluate("() => new Promise(r => { __n = 0; setTimeout(() => r([__n, __v()]), 350) })")  # a page that moves by itself
             b.hover(timeout=3000)
-            page.wait_for_timeout(150)
-            look = page.evaluate("() => __look()")
+            b.focus()
+            page.wait_for_timeout(350)  # the end of what the pointer and the focus change by themselves
+            page.on("request", note)
+            quiet = page.evaluate("() => new Promise(r => { __n = 0; __look(0); setTimeout(() => { __look(1); r([__n, __v()]); }, 350) })")  # a page that moves by itself
+            if refused := _refused(b.evaluate(ABOUT)):  # its name can change under the pointer
+                check.notes.append(f"{where}: '{name}' was not pressed, because {refused}.")
+                continue
             b.click(timeout=3000)
             page.wait_for_timeout(450)
             page.remove_listener("request", note)
-            after = page.evaluate("() => window.__v ? [__n, __v(), __look()] : null")  # null: a new page
-            moved = page.url != before or bool(asked) or v.stopped + v.shown > 0 or not after or after[0] > quiet[0] or after[1] != quiet[1] or after[2] != look
+            after = page.evaluate("() => window.__v ? [__n, __v(), __look(2)] : null")  # null: a new page
+            moved = page.url != before or bool(asked) or v.stopped + v.shown > 0 or not after or after[0] > quiet[0] or after[1] != quiet[1] or after[2]
         except Exception as e:
             check_stop()
             if v.ended:
                 raise
             check.findings.append(Finding("button cannot be pressed", "unsure", where, str(e).split("\n", maxsplit=1)[0], f"button {i + 1}"))
+            fresh = 1
             continue
         for kind, what, target in v.errors[:3]:
             if kind == "script error":
@@ -459,11 +484,19 @@ def _click(v: _Visit, page: Any, url: str, check: Check) -> None:
         if not moved and not v.errors:
             check.findings.append(Finding("dead button", "unsure", where, f"pressing '{name}' on a fresh page changes nothing that can be seen or heard", name))
     check.places.append(where)
-    if total > CLICKS:
-        check.notes.append(f"{where}: only the first {CLICKS} of {total} buttons were pressed.")
 
 
-def _recording(path: Path, where: str, check: Check, start: float) -> None:
+ABOUT = """e => [e.innerText || e.getAttribute('aria-label') || '',
+ [e.innerText, e.value, e.formAction].concat(['aria-label', 'title', 'id', 'name', 'class', 'onclick'].map(a => e.getAttribute(a))).join(' '), !!e.form && e.type !== 'button']"""
+
+
+def _refused(about: Any) -> str:
+    if about[2]:
+        return "it can send a form"
+    return "its name or code sounds like it changes something" if RISKY.search(f"{about[0]} {about[1]}") else ""
+
+
+def _recording(path: Path, where: str, check: Check, v: _Visit) -> None:
     """Flashes that last a frame or two fall between screenshots. The video scanner sees them."""
     from . import core
 
@@ -476,10 +509,17 @@ def _recording(path: Path, where: str, check: Check, start: float) -> None:
     where += " recording"
     check.places.append(where)
     for c in s.candidates:
-        if c.kind in words and c.start > start:  # before that the page was still loading; a still page is no freeze
+        own = v.scrolled[0] <= c.start <= v.scrolled[1]
+        # before v.loaded the page was still loading; a still page is no freeze
+        if c.kind in words and c.start > v.loaded and (c.verdict != "style" or (sudden(c) and not own)):
             what = f"at {c.start:.1f} s of the recording, for {1000 * (c.end - c.start):.0f} ms" + (f", P(mistake) {c.p:.2f}" if c.verdict != "style" else "")
             verdict = "unsure" if c.verdict == "style" else c.verdict  # a white flash can be an effect in a video, hardly on a page
             check.findings.append(Finding(words[c.kind], verdict, where, what, words[c.kind]))
+
+
+def sudden(c: Any) -> bool:
+    """A short black picture, or a flash that is clearly brighter. An editor may do this on purpose in a video; a page or a program has no editor."""
+    return bool(c.end - c.start < 0.3 and (c.kind == "black" or (c.kind == "glitch" and c.raw.get("jump", 0) > 22)))
 
 
 class _SameSite(urllib.request.HTTPRedirectHandler):
@@ -579,17 +619,19 @@ def _visit_all(v: _Visit, start: str, pages: int, click: bool, folder: Path | No
             page.context.close()  # this also finishes the recording
         v.rest()
         if video and v.video_dir and f"{_name(url)} desktop" in check.places:
-            _recording(Path(video.path()), f"{_name(url)} desktop", check, v.loaded)
+            _recording(Path(video.path()), f"{_name(url)} desktop", check, v)
             if folder:
                 shutil.copy(video.path(), free(folder, f"page{done + 1}", ".webm"))
         if click and f"{_name(url)} desktop" in check.places:  # without a recording: loading the page again for each button is no flash
-            page = v.open("desktop", record=False)
-            try:
-                with _careful(v, f"{_name(url)} clicks", check):
-                    _click(v, page, url, check)
-            finally:
-                page.context.close()
-            v.rest()
+            pressed: set[str] = set()
+            for size in SIZES:  # on the phone only what the desktop does not show
+                page = v.open(size, record=False)
+                try:
+                    with _careful(v, f"{_name(url)} clicks" + (" phone" if size == "phone" else ""), check):
+                        _click(v, page, url, size, check, pressed)
+                finally:
+                    page.context.close()
+                v.rest()
         with _careful(v, f"{_name(url)} phone", check):
             _look(v, phone, url, "phone", check, folder)
         v.rest()
@@ -628,7 +670,7 @@ def _careful(v: _Visit, where: str, check: Check) -> Iterator[None]:
 
 
 def _broken(status: int) -> bool:
-    return status in (404, 410) or status >= 500
+    return status in (404, 410) or (status >= 500 and status not in BUSY)
 
 
 def _broken_link(page: str, link: str, status: int) -> Finding:
@@ -636,8 +678,10 @@ def _broken_link(page: str, link: str, status: int) -> Finding:
 
 
 def _links(context: Any, todo: list[str], linked: dict[str, str], start: str, check: Check) -> None:
+    busy = 0  # refusals in a row
     pause = 0.0 if is_local(urlsplit(start).hostname or "") else 0.1
-    for x in todo[:LINKS]:
+    check.untried += [_name(x) for x in todo[LINKS:]]
+    for n, x in enumerate(todo[:LINKS]):
         check_stop()
         with contextlib.suppress(Exception):
             r = context.request.head(x, timeout=8000, max_redirects=0)
@@ -647,10 +691,18 @@ def _links(context: Any, todo: list[str], linked: dict[str, str], start: str, ch
                 time.sleep(wait)
                 r = context.request.get(x, timeout=8000, max_redirects=0)
             if r.status in BUSY:
+                check.untried.append(_name(x))
+                busy += 1
+                if busy < 3:
+                    continue
                 check.notes.append(f"The server asked to slow down (it answered {r.status}), so the other links were not tried.")
+                check.untried += [_name(y) for y in todo[n + 1 : LINKS]]
                 return
+            busy = 0
             if _broken(r.status):
                 check.findings.append(_broken_link(linked[x], x, r.status))
         time.sleep(pause)
+    if busy:
+        check.notes.append("The server was busy for some links, so nothing is known about them.")
     if len(todo) > LINKS:
         check.notes.append(f"{len(todo) - LINKS} links were not tried.")

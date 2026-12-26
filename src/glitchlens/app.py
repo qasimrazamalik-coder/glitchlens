@@ -20,6 +20,7 @@ import unicodedata
 from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -27,13 +28,16 @@ import numpy as np
 from .errors import GlitchLensError, check_stop
 from .findings import Check, Finding
 from .report import clean
-from .site import free, keep_folder
+from .site import free, keep_folder, sudden
 
 RATE = 48000
 FPS = 15
+SILENT = 5.0  # seconds after which Windows itself calls a window hung
 CONTROLS = 1500  # of one window
 ACTING = ("ButtonControl", "CheckBoxControl", "ComboBoxControl", "EditControl", "HyperlinkControl", "MenuItemControl", "RadioButtonControl", "SliderControl", "TabItemControl")
 ALARM = re.compile(r"\b(unhandled|exception|fatal error|has stopped|not responding|access violation|stack trace|undefined is not)\b", re.I)
+# the text of a field can be anything, so only what no person writes there
+TRACE = re.compile(r"Traceback \(most recent call last\)|unhandled exception|\b[A-Z][\w.]*(?:Exception|Error): |^\s+at [\w.$<>]+\(", re.I | re.M)
 SLIP = re.compile(r"\[object Object\]|(?<!\w)NaN(?!\w)")
 # SeaDive asks about risky names itself. These are never sent to it at all.
 NEVER = re.compile(
@@ -134,6 +138,31 @@ class _Camera:
         return x[..., :3].copy() if ok and lines == h else None
 
 
+class _Pulse(threading.Thread):
+    """Asks the window again and again whether it is alive, and keeps the longest silence."""
+
+    def __init__(self, hwnd: int) -> None:
+        super().__init__(daemon=True)
+        self.hwnd, self.longest, self.done = hwnd, 0.0, threading.Event()
+
+    def answers(self) -> bool:
+        import ctypes
+        from ctypes import wintypes
+
+        ask = ctypes.WinDLL("user32").SendMessageTimeoutW
+        ask.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM, wintypes.UINT, wintypes.UINT, ctypes.c_void_p]
+        return bool(ask(self.hwnd, 0, 0, 0, 2, 300, ctypes.byref(ctypes.c_size_t())))  # an empty message; 2: do not wait for a hung window
+
+    def run(self) -> None:
+        import ctypes
+
+        last = time.monotonic()
+        while not self.done.wait(0.1):
+            if self.answers() or not ctypes.WinDLL("user32").IsWindow(self.hwnd):
+                last = time.monotonic()
+            self.longest = max(self.longest, time.monotonic() - last)
+
+
 class _Ear(threading.Thread):
     """Records what the computer plays."""
 
@@ -168,10 +197,10 @@ def record(hwnd: int, seconds: float, out: Path, during: Callable[[threading.Eve
     """Write picture and sound of the next seconds to a video. Returns the reason when there is no sound. `turned` gets the times when it came to the front or left it."""
     import av
 
-    cam, ear = _Camera(hwnd), _Ear()
-    first = cam.shot()
+    cam, ear, pulse = _Camera(hwnd), _Ear(), _Pulse(hwnd)
+    first = cam.shot() if pulse.answers() else None
     if first is None:
-        raise GlitchLensError("The window could not be read. It may be minimised, closed, or run as administrator.")
+        raise GlitchLensError("The window could not be read. It may be minimised, closed, busy, or run as administrator.")
     h, w = (n // 2 * 2 for n in first.shape[:2])
     ear.start()
     ear.ready.wait(5)
@@ -189,6 +218,9 @@ def record(hwnd: int, seconds: float, out: Path, during: Callable[[threading.Eve
         try:
             while (t := time.perf_counter() - start) < seconds or (actor and actor.is_alive() and t < seconds + 120):
                 check_stop()
+                if not pulse.answers():  # copying the picture of a window that hangs would wait as long as it does
+                    time.sleep(0.1)
+                    continue
                 x = cam.shot()
                 if x is None:
                     break
@@ -208,6 +240,10 @@ def record(hwnd: int, seconds: float, out: Path, during: Callable[[threading.Eve
             if actor and actor.ident:
                 actor.join(5)
             ear.join(3)
+        if last < 0:  # it hung from the start
+            f = av.VideoFrame.from_ndarray(np.ascontiguousarray(first[:h, :w]), format="bgr24")
+            f.pts, f.time_base, last = 0, Fraction(1, 1000), 0
+            c.mux(v.encode(f))
         c.mux(v.encode(None))
         if a is not None and ear.blocks:
             x = np.concatenate(ear.blocks)[: round((last + 1000 / FPS) / 1000 * RATE)]
@@ -225,29 +261,42 @@ def _controls(auto: Any, hwnd: int, where: str, check: Check) -> None:
         check.notes.append("This window does not describe its controls, so only its picture and sound were checked.")
         return
     frame = top.BoundingRectangle
-    todo, seen, acting, stop = [top], 0, [], time.monotonic() + 15
+    # each control with what its parents leave visible of it, and with its parents
+    todo: list[tuple[Any, tuple[int, int, int, int] | None, tuple[int, ...]]] = [(top, None, ())]
+    seen, acting, stop = 0, [], time.monotonic() + 15
     while todo and seen < CONTROLS and time.monotonic() < stop:
         check_stop()
-        c = todo.pop()
+        c, room, above = todo.pop()
         with contextlib.suppress(Exception):  # controls can vanish while they are read
-            todo += c.GetChildren()
             seen += 1
             kind, name, r = c.ControlTypeName, (c.Name or "").strip(), c.BoundingRectangle
+            inner = room
+            if c is not top and r.width() > 2 and r.height() > 2:
+                inner = (r.left, r.top, r.right, r.bottom) if room is None else (max(r.left, room[0]), max(r.top, room[1]), min(r.right, room[2]), min(r.bottom, room[3]))
+            todo += [(x, inner, (*above, seen)) for x in c.GetChildren()]
+            if kind in ("EditControl", "DocumentControl") and not c.IsPassword and (m := TRACE.search(value := _value(c))):
+                line = value[value.rfind("\n", 0, m.start() + 1) + 1 :].strip().splitlines()[0]
+                check.findings.append(Finding("error text", "unsure", where, f'a text field shows "{line[:120]}"', line[:60]))
             if kind in ("TextControl", "WindowControl", "PaneControl") and c is not top and (ALARM.search(name) or SLIP.search(name)):
                 check.findings.append(Finding("error text", "unsure", where, f'the window shows "{name[:120]}"', name[:60]))
             if kind not in ACTING or c.IsOffscreen or r.width() < 3 or r.height() < 3:
                 continue
             what = kind.removesuffix("Control").lower()
+            if room is not None and (min(r.right, room[2]) - max(r.left, room[0]) < 3 or min(r.bottom, room[3]) - max(r.top, room[1]) < 3):
+                continue  # scrolled out of a list, for example
             at = f"{r.left - frame.left},{r.top - frame.top}"
-            acting.append((name, r))
+            acting.append((name, r, seen, above))
             if not name:
                 check.findings.append(
                     Finding("no name", "mistake", where, f"the {what} at {at} has no name, so a screen reader cannot announce it", c.AutomationId or f"{what} {at}")
                 )
-            if r.right > frame.right + 2 or r.bottom > frame.bottom + 2 or r.left < frame.left - 2 or r.top < frame.top - 2:
+            q = r if room is None else SimpleNamespace(left=max(r.left, room[0]), top=max(r.top, room[1]), right=min(r.right, room[2]), bottom=min(r.bottom, room[3]))
+            if q.right > frame.right + 2 or q.bottom > frame.bottom + 2 or q.left < frame.left - 2 or q.top < frame.top - 2:
                 check.findings.append(Finding("outside the window", "unsure", where, f"the {what} '{name[:50]}' reaches outside the window", c.AutomationId or name[:60]))
-    for i, (n, p) in enumerate(acting[:300]):
-        for m, q in acting[i + 1 : 300]:
+    for i, (n, p, me, mine) in enumerate(acting[:300]):
+        for m, q, other, its in acting[i + 1 : 300]:
+            if me in its or other in mine:
+                continue  # the scroll bar of a field
             w, h = min(p.right, q.right) - max(p.left, q.left), min(p.bottom, q.bottom) - max(p.top, q.top)
             inside = any(a.left >= b.left - 1 and a.right <= b.right + 1 and a.top >= b.top - 1 and a.bottom <= b.bottom + 1 for a, b in ((p, q), (q, p)))
             deep = w > 0.2 * min(p.width(), q.width()) and h > 0.2 * min(p.height(), q.height())  # neighbours may share an edge
@@ -257,6 +306,12 @@ def _controls(auto: Any, hwnd: int, where: str, check: Check) -> None:
         check.notes.append("The window names no buttons or fields to Windows. That is a fault for screen readers, unless the window has none (a game or a video, for example).")
     if todo:
         check.notes.append(f"Only the first {seen} controls were read.")
+
+
+def _value(c: Any) -> str:
+    with contextlib.suppress(Exception):  # not every field gives its text
+        return str(c.GetValuePattern().Value)[:20_000]
+    return ""
 
 
 def _hung(hwnd: int) -> bool:
@@ -388,10 +443,12 @@ def check_app(window: str, seconds: float = 6, steps: list[str] | None = None, d
     log: list[str] = []
     folder = keep_folder(keep)
     temp = Path(tempfile.mkdtemp(prefix="glitchlens-"))
+    pulse = _Pulse(hwnd)
     try:
         if _hung(hwnd):
             check.findings.append(Finding("not answering", "mistake", where, "the window does not answer to Windows", "window"))
             return check
+        pulse.start()
         with auto.UIAutomationInitializerInThread():
             _controls(auto, hwnd, where, check)
         check.places.append(where)
@@ -399,15 +456,22 @@ def check_app(window: str, seconds: float = 6, steps: list[str] | None = None, d
         turned: list[float] = []
         deaf = record(hwnd, max(2.0, min(float(seconds), 60.0)), video, (lambda stop: _act(todo, hwnd, title, drive, log, stop)) if todo else None, turned)
         check.notes += log
-        if any("stopped answering" in x for x in log) or _hung(hwnd):
-            check.findings.append(Finding("not answering", "mistake", where, "the window stopped answering during the check", "window"))
-        _judge(video, where, check, bool(deaf), turned)
+        pulse.done.set()
+        if any("stopped answering" in x for x in log) or _hung(hwnd) or pulse.longest >= SILENT:
+            check.findings.append(Finding("not answering", "mistake", where, f"the window did not answer for {pulse.longest:.0f} s during the check", "window"))
+        elif pulse.longest >= 2:
+            check.findings.append(Finding("not answering", "unsure", where, f"the window did not answer for {pulse.longest:.1f} s during the check", "window"))
+        try:
+            _judge(video, where, check, bool(deaf), turned)
+        except GlitchLensError as e:
+            check.notes.append(f"The recording could not be checked: {e}")
         if folder:
             folder.mkdir(parents=True, exist_ok=True)
             kept = free(folder, "app", ".mp4")
             shutil.copy(video, kept)
             check.notes.append(f"Recording: {kept}")
     finally:
+        pulse.done.set()
         shutil.rmtree(temp, ignore_errors=True)
     check.merge()
     return check
@@ -422,10 +486,12 @@ def _judge(video: Path, where: str, check: Check, deaf: bool, turned: list[float
     for c in s.candidates:
         heard = c.kind in ("dropout", "clip")
         style = c.verdict == "style"
-        if c.kind not in words or (heard and style):  # a still window is not a freeze
+        if c.kind not in words or (style and not sudden(c)):  # a still window is not a freeze
             continue
-        if not heard and any(c.start - 0.3 <= t <= c.end + 0.3 for t in turned):
-            continue  # Windows itself recolours the title bar when a window comes to the front or leaves it
+        if not heard and c.end - c.start < 0.5 and any(c.start - 0.3 <= t <= c.end + 0.3 for t in turned):
+            # Windows itself recolours the title bar when a window comes to the front or leaves it
+            check.notes.append(f"A short change at {c.start:.1f} s was left out, because the window came to the front or left it then.")
+            continue
         what = f"at {c.start:.1f} s of the recording, for {1000 * (c.end - c.start):.0f} ms" + ("" if style else f", P(mistake) {c.p:.2f}")
         # the sound is that of the whole computer, and the recording itself can stumble
         verdict, place = "unsure" if heard or style else c.verdict, f"{where} {'sound' if heard else 'recording'}"
