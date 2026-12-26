@@ -57,7 +57,8 @@ QUIET = """delete window.fetchLater;
  if (window.SharedWorker) window.SharedWorker = class extends EventTarget { port = new MessageChannel().port1; };
  if (navigator.serviceWorker) Object.defineProperty(navigator.serviceWorker, 'register', {value: () => new Promise(() => {})});
  if (navigator.clipboard) for (const k of ['write', 'writeText']) Object.defineProperty(navigator.clipboard, k, {value: async () => { window.__n = (window.__n || 0) + 1; }});"""
-WATCH = """() => { window.__gl = {shift: 0, lcp: 0};
+WATCH = """() => { window.__gl = {shift: 0, lcp: 0, scrolls: []};
+ addEventListener('scroll', () => __gl.scrolls.push(Date.now() / 1000), {capture: true, passive: true});
  new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) __gl.shift += e.value; }).observe({type: 'layout-shift', buffered: true});
  new PerformanceObserver(l => {
    const from = performance.getEntriesByType('navigation')[0]?.responseStart || 0;
@@ -172,7 +173,7 @@ class _Visit:
         self.asked = 0  # requests of the current page
         self.shown = 0  # pop-ups, messages and file choosers
         self.status = 0
-        self.scrolled = (0.0, 0.0)  # from when to when the check itself scrolled the page, in the time of the recording
+        self.scrolls: list[float] = []  # when the page was scrolled, in seconds after `made`
         self.made = self.loaded = 0.0  # when the window was made, and how long after that the page was there
         self.loading = False
         self.moved = ""  # where the page that is being opened redirects to
@@ -216,7 +217,7 @@ class _Visit:
         c.add_init_script(f"{QUIET} ({WATCH})()")
         c.route("**/*", self._gate)
         c.route_web_socket("**/*", lambda _: None)  # opens for the page, but nothing leaves this computer
-        self.made = time.monotonic()  # a recording starts here
+        self.made = time.monotonic()  # a recording starts here, or up to 0.2 s later
         page = c.new_page()
 
         def popup(other: Any) -> None:
@@ -358,13 +359,10 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
         return []  # a feed or a text file is not a page
     with contextlib.suppress(Exception):
         page.wait_for_load_state("networkidle", timeout=4000)
-    v.scrolled = (0.0, 0.0)
-    turn = time.monotonic()
     for _ in range(12):  # wake up what loads only when it is scrolled into view
         v.step()
         if page.evaluate("() => { const y = scrollY; scrollBy(0, innerHeight * 0.8); return scrollY === y; }"):
             break
-        v.scrolled = (turn - v.made, time.monotonic() - v.made + 1.0)
         page.wait_for_timeout(120)
     page.wait_for_timeout(300)
     page.evaluate("() => scrollTo(0, 0)")
@@ -386,6 +384,8 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
         check.findings.append(Finding(kind, verdict, where, what, target or what[:80]))
     m = page.evaluate("() => window.__gl || {shift: 0, lcp: 0}")
     shift, lcp = (float(m[k]) if isinstance(m.get(k), int | float) else 0.0 for k in ("shift", "lcp"))
+    began = time.time() - (time.monotonic() - v.made)
+    v.scrolls = [t - began for t in (m.get("scrolls") or [])[:5000] if isinstance(t, int | float)]
     if shift > 0.1:
         verdict = "mistake" if shift > 0.25 else "unsure"
         check.findings.append(Finding("jumping layout", verdict, where, f"content moves while the page loads (layout shift {shift:.2f}, good is under 0.10)", "page"))
@@ -514,17 +514,17 @@ def _recording(path: Path, where: str, check: Check, v: _Visit) -> None:
     where += " recording"
     check.places.append(where)
     for c in s.candidates:
-        own = v.scrolled[0] <= c.start <= v.scrolled[1]
+        own = any(c.start - 0.1 <= t <= c.end + 0.7 for t in v.scrolls)  # a dark part that scrolls past
         # before v.loaded the page was still loading; a still page is no freeze
         if c.kind in words and c.start > v.loaded and (c.verdict != "style" or (sudden(c) and not own)):
             what = f"at {c.start:.1f} s of the recording, for {1000 * (c.end - c.start):.0f} ms" + (f", P(mistake) {c.p:.2f}" if c.verdict != "style" else "")
-            verdict = "unsure" if c.verdict == "style" else c.verdict  # a white flash can be an effect in a video, hardly on a page
+            verdict = "unsure" if c.verdict == "style" or own else c.verdict  # a white flash can be an effect in a video, hardly on a page
             check.findings.append(Finding(words[c.kind], verdict, where, what, words[c.kind]))
 
 
 def sudden(c: Any) -> bool:
     """A short black picture, or one that is clearly brighter or darker and goes back. An editor may do this on purpose in a video; a page or a program has no editor."""
-    return bool(c.end - c.start < 0.3 and (c.kind == "black" or (c.kind == "glitch" and abs(c.raw.get("jump", 0)) > 22)))
+    return bool(c.end - c.start < 0.5 and (c.kind == "black" or (c.kind == "glitch" and abs(c.raw.get("jump", 0)) > 22)))
 
 
 class _SameSite(urllib.request.HTTPRedirectHandler):

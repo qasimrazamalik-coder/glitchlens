@@ -11,15 +11,17 @@ import time
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from glitchlens import cli
+from glitchlens.detect import Candidate
 from glitchlens.errors import GlitchLensError
 from glitchlens.findings import Check, Finding, text
 
 pytest.importorskip("playwright")
-from glitchlens.site import _Visit, address, check_site
+from glitchlens.site import _recording, _Visit, address, check_site
 
 HEAD = "<!doctype html><html lang=en><meta name=viewport content='width=device-width'><title>Shop</title><style>body{font:18px sans-serif;margin:20px}</style>"
 SPIN = "<div id=spin style='width:40px;height:40px;background:red'></div><script>let a=0;"
@@ -43,6 +45,8 @@ PAGES = {
         <script>setTimeout(() => { f.style.display = 'block'; setTimeout(() => f.style.display = 'none', 60) }, 900)</script>""",
     "/white": HEAD + SPIN + """<style>body{background:#123;color:#fff}</style><h1>White</h1><div id=f style="position:fixed;inset:0;background:#fff;display:none"></div>
         <script>addEventListener('load', () => setTimeout(() => { f.style.display = 'block'; setTimeout(() => f.style.display = 'none', 90) }, 900))</script>""",
+    "/dark": HEAD + """<style>body{margin:0}section{height:800px;background:#fff}section:nth-of-type(3n+2){background:#111;color:#fff}</style><h1>Sections</h1>"""
+    + "".join(f"<section>Part {i}</section>" for i in range(9)),
     "/patterns": HEAD + """<style>.shine{position:relative;overflow:hidden;padding:12px 24px;border:0}.shine::after{content:'';position:absolute;top:0;left:100%;width:100%;height:100%;background:#fff}
         .s{position:relative;height:120px;overflow:hidden}.s>div{position:absolute;inset:0;background:#ddd}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
         <h1 style="font-size:60px;line-height:.95;overflow:hidden;margin:0">Design</h1><button class=shine onclick="alert(1)">Shine</button><span class=sr>Only for screen readers</span>
@@ -198,6 +202,20 @@ def test_a_flash_between_two_screenshots(site: Site) -> None:
         if "black flash" in kinds(c):
             return
     pytest.fail(f"missed three times: {c}")
+
+
+def test_its_own_scrolling_is_no_flash(site: Site, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen = [
+        Candidate("glitch", t, t + 0.1, 0, 0, {"jump": 60.0}, p=p, verdict=v) for t, p, v in ((9.0, 0.0, "style"), (2.0, 0.0, "style"), (2.0, 0.9, "mistake"), (3.5, 0.0, "style"))
+    ]
+    monkeypatch.setattr("glitchlens.core.scan", lambda _: SimpleNamespace(candidates=seen))
+    v = SimpleNamespace(loaded=1.0, scrolls=[2.2, 9.1, 9.3])
+    c = Check("s")
+    _recording(Path("x"), "/", c, v)
+    assert [(f.verdict, f.what[:8]) for f in c.findings] == [("unsure", "at 2.0 s"), ("unsure", "at 3.5 s")], c.findings
+    monkeypatch.undo()
+    c = check_site(site.url + "/dark", pages=1)
+    assert not c.findings, c.findings
 
 
 def test_a_white_flash_of_a_page_is_no_style(site: Site) -> None:
