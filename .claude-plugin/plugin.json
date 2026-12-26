@@ -1,7 +1,7 @@
 {
   "name": "glitchlens",
   "displayName": "GlitchLens",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Find technical mistakes in videos, websites and desktop apps, tell them from choices, repair videos into a new file and prove every repair.",
   "author": { "name": "Qasim Raza Malik", "url": "https://github.com/qasimrazamalik-coder" },
   "homepage": "https://qasimrazamalik-coder.github.io/glitchlens/",

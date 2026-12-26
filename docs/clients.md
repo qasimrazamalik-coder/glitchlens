@@ -3,7 +3,7 @@
 GlitchLens is a local MCP server that speaks over standard input and output, plus skills that tell an agent how to use it. The server command is the same everywhere:
 
 ```shell
-uvx --from "glitchlens[web,apps] @ git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0" glitchlens mcp
+uvx --from "glitchlens[web,apps] @ git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.1" glitchlens mcp
 ```
 
 Leave out `[web,apps]` if you only check videos; the download is then smaller. Website checks use Chrome or Edge if one is installed. To find short flashes, Playwright needs its own small copy of FFmpeg. If a browser or that copy is missing, the answer names the exact command that installs it.
@@ -25,7 +25,7 @@ JSON:
   "mcpServers": {
     "glitchlens": {
       "command": "uvx",
-      "args": ["--from", "glitchlens[web,apps] @ git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0", "glitchlens", "mcp"]
+      "args": ["--from", "glitchlens[web,apps] @ git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.1", "glitchlens", "mcp"]
     }
   }
 }
@@ -36,7 +36,7 @@ Codex:
 ```toml
 [mcp_servers.glitchlens]
 command = "uvx"
-args = ["--from", "glitchlens[web,apps] @ git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0", "glitchlens", "mcp"]
+args = ["--from", "glitchlens[web,apps] @ git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.1", "glitchlens", "mcp"]
 startup_timeout_sec = 120
 tool_timeout_sec = 600
 ```

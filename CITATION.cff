@@ -5,8 +5,8 @@ type: software
 authors:
   - given-names: Qasim Raza
     family-names: Malik
-version: 0.2.0
-date-released: 2026-12-25
+version: 0.2.1
+date-released: 2026-12-26
 license: MIT
 repository-code: https://github.com/qasimrazamalik-coder/glitchlens
 url: https://qasimrazamalik-coder.github.io/glitchlens/

@@ -119,3 +119,74 @@ recall 93.5% [88.8%, 97.0%] (333/356)  precision 83.7% [76.2%, 89.3%] (65 false)
 unsure: 58 of 1121
 seconds of video per second of work, one worker: 25.6
 ```
+
+# Websites and Windows programs
+
+90 pages and 24 windows, written by an AI agent that did not see the checker. At most one fault is planted in each. `screens.py` splits them by a hash of the name, fixed before the first score. All files were hashed before the first score and unchanged at it. The checker was improved on the dev half only until then.
+
+## 2026-12-26 - First score of the unseen half, at commit be79dc0
+
+```text
+test pages: found 21 of 25; 15 of 16 clean have no finding; extra: 0 wrong, 1 unsure
+  broken_file: 2 of 2
+  broken_link: 2 of 2
+  covered_control: 1 of 1
+  cut_text: 3 of 4
+  dead_button: 1 of 2
+  flash: 2 of 3
+  jumping_layout: 2 of 2
+  no_name: 3 of 3
+  overlapping_text: 1 of 2
+  script_error: 3 of 3
+  sideways_scroll: 1 of 1
+
+test apps: found 0 of 5; 4 of 5 clean have no finding; extra: 0 wrong, 6 unsure
+  error_text: 0 of 2
+  freeze: 0 of 1
+  not_answering: 0 of 2
+```
+
+## 2026-12-26 - Both halves, pages at commit fb9ecf1, windows at 29529cf. Not blind
+
+The misses of the first score had been studied and repaired.
+
+```text
+dev pages: found 35 of 35; 14 of 14 clean have no finding; extra: 0 wrong, 0 unsure
+  broken_file: 3 of 3
+  broken_link: 3 of 3
+  covered_control: 4 of 4
+  cut_text: 1 of 1
+  dead_button: 3 of 3
+  flash: 2 of 2
+  jumping_layout: 3 of 3
+  no_name: 2 of 2
+  no_picture_text: 5 of 5
+  overlapping_text: 3 of 3
+  script_error: 2 of 2
+  sideways_scroll: 4 of 4
+
+test pages: found 23 of 25; 16 of 16 clean have no finding; extra: 0 wrong, 0 unsure
+  broken_file: 2 of 2
+  broken_link: 2 of 2
+  covered_control: 1 of 1
+  cut_text: 3 of 4
+  dead_button: 2 of 2
+  flash: 2 of 3
+  jumping_layout: 2 of 2
+  no_name: 3 of 3
+  overlapping_text: 2 of 2
+  script_error: 3 of 3
+  sideways_scroll: 1 of 1
+
+dev apps: found 8 of 9; 5 of 5 clean have no finding; extra: 0 wrong, 0 unsure
+  flash: 2 of 2
+  freeze: 0 of 1
+  no_name: 2 of 2
+  outside_window: 2 of 2
+  overlapping_controls: 2 of 2
+
+test apps: found 4 of 5; 5 of 5 clean have no finding; extra: 0 wrong, 0 unsure
+  error_text: 2 of 2
+  freeze: 0 of 1
+  not_answering: 2 of 2
+```

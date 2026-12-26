@@ -23,7 +23,7 @@ Then ask: *"Check final.mp4 for mistakes and fix them."* Or: *"Check my site on 
 Command line, without installing anything:
 
 ```shell
-uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0 glitchlens scan video.mp4
+uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.1 glitchlens scan video.mp4
 ```
 
 [Other agents](#how-do-i-use-it-from-codex-gemini-cli-cursor-or-another-mcp-client) are below.
@@ -82,7 +82,7 @@ This is what an agent sees when it calls `look`:
 
 ## How accurate is it?
 
-GlitchLens 0.1.0 found 89.3% of the visible and audible mistakes on a frozen test set, and 92.4% of what it called a mistake was one (25 December 2026). The video part is unchanged in 0.2.0. The recall target of 95% was missed, which is why this is a beta.
+GlitchLens 0.1.0 found 89.3% of the visible and audible mistakes on a frozen test set, and 92.4% of what it called a mistake was one (25 December 2026). The video part is unchanged since then. The recall target of 95% was missed, which is why this is a beta.
 
 | Measure, on the frozen test set | Result | 95% interval | Target | Prototype |
 |---|---|---|---|---|
@@ -153,25 +153,34 @@ Yes. `glitchlens site URL`, or the `check_site` tool, opens the pages of one sit
 - pages that scroll sideways, have no phone layout, or jump while they load; text that overlaps or is cut off
 - buttons, fields and pictures without a name for screen readers
 - **flashes too short for a screenshot**: each page is recorded and the recording goes through the video scanner. On a computer under full load the recorder can miss one, so no finding is not proof
-- on a site that runs on your own computer, with `--click`: buttons that do nothing or fail
+- on a site that runs on your own computer, with `--click`: buttons that do nothing or fail, on both screens
 
 ```shell
-uvx --from "glitchlens[web] @ git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0" glitchlens site localhost:3000 --click --json before.json
+uvx --from "glitchlens[web] @ git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.1" glitchlens site localhost:3000 --click --json before.json
 ```
 
 After a repair, run it again with `--before before.json`: it says what is gone, what is still there and what is new.
 
 It is made to look, not to touch. Requests other than GET, HEAD and OPTIONS are stopped, it never signs in, it opens only pages of the site you name, and it follows `robots.txt` when it moves from page to page. A page's own scripts can still make GET requests, as in any browser. Links to other sites, colour contrast and pages behind a sign-in are not checked.
 
-There is no accuracy figure for websites yet. Its tests plant faults of 17 kinds, and check that common designs (cookie banner, slides, tight headings, hidden text for screen readers) give no finding. In a first trial, it found 8 of 9 planted black flashes of 20 to 100 milliseconds, with no alarm on three pages without one.
+How well it does this: [the numbers for websites and apps](#how-accurate-is-it-for-websites-and-apps).
 
 ## Can it check a desktop app?
 
-Yes, on Windows. `glitchlens app "WINDOW TITLE"`, or the `check_app` tool, reads the controls of one open window and records its picture, also when another window covers it, and the sound that the computer plays. It lists controls without a name, controls that overlap or stick out, error texts, a window that stops answering, flashes, flicker and faults in the sound.
+Yes, on Windows. `glitchlens app "WINDOW TITLE"`, or the `check_app` tool, reads the controls of one open window and records its picture, also when another window covers it, and the sound that the computer plays. It lists controls without a name, controls that overlap or stick out, error texts, a window that stops answering for a while, flashes, flicker and faults in the sound.
 
 It can also use the app while it watches: `--step "click Settings" --step "scroll down 3"`. The pressing is done by [SeaDive](https://github.com/qasimrazamalik-coder/seadive), a separate open-source program, only as a practice run unless you add `--drive`. Many names that send, pay, delete, confirm or start something are refused. This was tested with a stand-in for SeaDive, not yet with the real program. The list is English and cannot be complete, so read what a button does before you allow `--drive`.
 
 The recording holds the sound of the whole computer, music and calls included. It stays on your computer and is deleted after the check unless you ask to keep it.
+
+## How accurate is it for websites and apps?
+
+| On pages and windows it had never seen (26 December 2026) | Faults found | Sound ones left alone | Other doubtful findings |
+|---|---|---|---|
+| Web pages | **21 of 25** | 15 of 16 | 1 |
+| Windows programs | **0 of 5** | 4 of 5 | 6 |
+
+That first score was made just before 0.2.1 and led to repairs in it: hanging windows, error texts in fields, phone menus and more. With them, 0.2.1 finds 58 of 60 faults on all 90 pages and 12 of 14 in all 24 windows, and leaves 30 of 30 sound pages and 10 of 10 sound windows alone. **These second numbers are not a fair test**, because the misses had been studied by then; expect results between the two. The faults were planted by an AI agent, one in each page or window, and the numbers are small. A picture that freezes for a moment is never reported here, because a finished animation looks the same. Flashes are looked for on the desktop screen only. The log: [benchmarks/TEST_LOG.md](benchmarks/TEST_LOG.md).
 
 ## How does it work?
 
@@ -193,7 +202,7 @@ Run it as a local stdio server. The command is the same everywhere; only the set
   "mcpServers": {
     "glitchlens": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0", "glitchlens", "mcp"]
+      "args": ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.1", "glitchlens", "mcp"]
     }
   }
 }
@@ -204,7 +213,7 @@ Codex uses TOML in `~/.codex/config.toml`, and its default time limits are too s
 ```toml
 [mcp_servers.glitchlens]
 command = "uvx"
-args = ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0", "glitchlens", "mcp"]
+args = ["--from", "git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.1", "glitchlens", "mcp"]
 startup_timeout_sec = 120
 tool_timeout_sec = 600
 ```

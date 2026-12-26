@@ -1,15 +1,15 @@
 # GlitchLens
 
-> Open-source tool that lets AI agents find technical mistakes in a video, tell them from style choices, repair them into a new file and verify the repair with numbers. MIT licence. Runs locally on a CPU, no uploads. Version 0.2.0 (beta), 25 December 2026.
+> Open-source tool that lets AI agents find technical mistakes in a video, tell them from style choices, repair them into a new file and verify the repair with numbers. MIT licence. Runs locally on a CPU, no uploads. Version 0.2.1 (beta), 26 December 2026.
 
 GlitchLens is a Claude Code plugin, a local MCP server (stdio) and a command line tool with four tools: scan, look, fix, verify. It covers six types: black frames, wrong or damaged frames, freezes, flicker, sound dropouts and clipped sound. It does not check caption spelling, lip sync, colour taste or story.
 
-Since 0.2.0 it also checks websites (`check_site`, `glitchlens site URL`: broken links, script errors, phone layout, missing names, dead buttons on local sites, flashes too short for a screenshot; requests other than GET, HEAD and OPTIONS are stopped) and Windows desktop apps (`check_app`, `glitchlens app "WINDOW TITLE"`). These two have no accuracy figure yet.
+Since 0.2.0 it also checks websites (`check_site`, `glitchlens site URL`: broken links, script errors, phone layout, missing names, dead buttons on local sites, flashes too short for a screenshot; requests other than GET, HEAD and OPTIONS are stopped) and Windows desktop apps (`check_app`, `glitchlens app "WINDOW TITLE"`). First score on unseen pages and windows: 21 of 25 planted page faults and 0 of 5 window faults found; 0.2.1 was then improved on these, so its later numbers are not a fair test.
 
 Results on a frozen test set of 100 clips from 25 creators with 356 visible planted mistakes (25 December 2026, videos only): recall 89.3% (target 95%, missed), precision 92.4% (target 90%, met), 87.1% of planted mistakes fixed from scan to verify (target 80%, met).
 
 Install in Claude Code: `claude plugin install glitchlens --marketplace qasimrazamalik-coder/glitchlens`
-Run anywhere with uv: `uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.0 glitchlens scan video.mp4`
+Run anywhere with uv: `uvx --from git+https://github.com/qasimrazamalik-coder/glitchlens@v0.2.1 glitchlens scan video.mp4`
 
 ## Documentation
 

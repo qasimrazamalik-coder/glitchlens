@@ -26,6 +26,10 @@ uv run python benchmarks/compare.py            # scores the stored answers of Cl
 
 `demo.py` makes the video used in the README, and `pictures.py` its pictures. `build.py make extra` and `train.py` retrain the intent model. Video encoders differ between versions, so clips built on another computer can have other hashes; the evaluation then stops instead of scoring them as the frozen set.
 
+## What about websites and apps?
+
+`uv run --all-extras python benchmarks/screens.py test pages FOLDER` scores `check_site`, and `apps` scores `check_app` on Windows. The folder holds `pages/NAME/index.html`, `apps/NAME.ps1` or `.py`, and `labels.json`. The set behind the published numbers is not in this repository; its results are in [TEST_LOG.md](TEST_LOG.md).
+
 ## How do I add my own labels?
 
 `uv run python benchmarks/label.py FOLDER` opens a page on your own computer. Press M for a mistake and S for a style choice. Answers are stored in `media/labels.jsonl`.
