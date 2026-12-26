@@ -91,7 +91,7 @@ def main() -> None:
             time.sleep(20)
         else:
             sys.exit(f"{name} could not be checked")
-        fault = labels[name]["fault"]
+        fault = labels[name]
         kind = fault["kind"] if fault else None
         hits = [f for f in c.findings if kind and f.kind in MEANS[kind]]
         rest = [f for f in c.findings if f not in hits]

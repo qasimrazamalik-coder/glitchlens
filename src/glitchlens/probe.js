@@ -23,7 +23,8 @@ async () => {
     }
     return b.r - b.l > 3 && b.b - b.t > 3 ? b : null;
   }
-  const floating = el => { for (let e = el; e; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return true; return false; };
+  const floating = el => { for (let e = el; e; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return e; return null; };
+  const ways = 'a[href],button,input,select,textarea,summary,iframe,[role=button],[tabindex],[onclick]'; // something to press
 
   if (!document.title.trim()) add('no title', 'mistake', 'the page has no title');
   if (!document.documentElement.lang) add('no language', 'mistake', 'the html element has no lang, so screen readers guess the language');
@@ -43,6 +44,7 @@ async () => {
       if (!link || names(link)) add('no picture text', 'mistake', 'the picture has no alt text', i); // else the link has no name, for the same reason
     }
   }
+  for (const e of document.querySelectorAll('[role=img]')) if (shown(e) && !names(e)) add('no picture text', 'mistake', 'the picture (role=img) has no name', e);
   for (const m of document.querySelectorAll('video,audio')) {
     if (m.error || (m.networkState === 3 && (m.src || m.querySelector('source')))) add('broken media', 'mistake', `the ${m.tagName.toLowerCase()} cannot be played`, m);
   }
@@ -64,39 +66,76 @@ async () => {
     const r = [...c.getClientRects()].find(q => q.width > 4 && q.height > 4);
     return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   };
-  function covered(c) {
+  const jump = (x, y) => scrollTo({ left: x, top: y, behavior: 'instant' });
+  function covered(c) { // the element that lies on it, also after scrolling it to the middle of the screen
+    const r = middle(c), x = scrollX, y = scrollY;
+    if (!r) return null;
+    let top = above(c);
+    if ((top && floating(top)) || r.y <= 0 || r.y >= innerHeight) {
+      jump(x, r.y + y - innerHeight / 2);
+      top = above(c);
+      jump(x, y);
+    }
+    const f = top && floating(top);
+    return f && (f.matches(ways) || f.querySelector(ways)) ? null : top; // a menu, or a notice that can be closed
+  }
+  function above(c) {
     const m = middle(c);
-    if (!m || m.x <= 0 || m.y <= 0 || m.x >= innerWidth || m.y >= innerHeight || !visibleBox(c.getBoundingClientRect(), c) || getComputedStyle(c).pointerEvents === 'none') return false;
+    if (!m || m.x <= 0 || m.y <= 0 || m.x >= innerWidth || m.y >= innerHeight || !visibleBox(c.getBoundingClientRect(), c) || getComputedStyle(c).pointerEvents === 'none') return null;
     const top = document.elementFromPoint(m.x, m.y);
-    if (!top || c.contains(top) || top.contains(c) || [...(c.labels || [])].some(l => l.contains(top))) return false;
+    if (!top || c.contains(top) || top.contains(c) || [...(c.labels || [])].some(l => l.contains(top))) return null;
     let a = c, b = top; // the two branches below their common parent
     while (a.parentElement && !a.parentElement.contains(top)) a = a.parentElement;
     while (b.parentElement && b.parentElement !== a.parentElement) b = b.parentElement;
     const slides = a !== c && a.tagName === b.tagName && (a.tagName === 'LI' || [...a.classList].some(x => b.classList.contains(x)));
-    if (slides && solid(b)) return false; // one slide of a stack lies on the other
+    if (slides && solid(b)) return null; // one slide of a stack lies on the other
     const box = top.getBoundingClientRect();
-    if (m.x < box.left || m.x > box.right || m.y < box.top || m.y > box.bottom) return false; // a banner that floats inside a web component
-    return !floating(top) && !top.closest('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]'); // scrolls away or is closed
+    if (m.x < box.left || m.x > box.right || m.y < box.top || m.y > box.bottom) return null; // a banner that floats inside a web component
+    return top.closest('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]') ? null : top;
   }
-  const hidden = [];
+  let hidden = [], far = 0;
   for (const c of controls) {
     if (!names(c)) add('no name', 'mistake', `the ${c.getAttribute('role') || c.tagName.toLowerCase()} has no name, so a screen reader cannot announce it`, c);
+    const m = middle(c), away = m && (m.y <= 0 || m.y >= innerHeight);
+    if (away && (c.matches('a') || ++far > 150)) continue; // scrolling to each costs time
     if (covered(c)) hidden.push(c);
   }
-  if (hidden.length) await new Promise(done => setTimeout(done, 900)); // a slide may just be moving past
-  for (const c of hidden) if (covered(c)) add('covered control', 'unsure', `${quote(names(c))} is covered by another element at its centre`, c);
+  for (const wait of [900, 4500]) { // a slide may just be moving past, and a short message goes away by itself
+    if (!hidden.length || (wait > 900 && !hidden.some(c => floating(covered(c))))) break;
+    await new Promise(done => setTimeout(done, wait));
+    hidden = hidden.filter(covered);
+  }
+  for (const c of hidden) add('covered control', 'unsure', `${quote(names(c))} is covered by another element at its centre`, c);
 
   const fades = el => { // the text runs out softly: shortened on purpose
     if (getComputedStyle(el).maskImage !== 'none') return true;
     return ['::before', '::after'].some(p => { const s = getComputedStyle(el, p); return s.content !== 'none' && s.position === 'absolute' && (s.maskImage + s.backgroundImage).includes('gradient'); });
   };
+  const swallowed = new Set();
+  function swallows(r, el, size) { // the outer box that shows the start of a text and cuts off the rest, without a way to open it
+    let e = el;
+    for (; e && e !== document.body; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.position === 'absolute' || s.position === 'fixed' || s.transform !== 'none') return null;
+      if (s.overflowY !== 'visible') break;
+    }
+    if (!e || e === el || e === document.body || !/hidden|clip/.test(getComputedStyle(e).overflowY)) return null;
+    const q = e.getBoundingClientRect(), near = e.parentElement;
+    if (q.height < 1.5 * size || r.top <= q.top || r.bottom <= q.bottom + 0.5 * size || r.left < q.left - 3 || r.left > q.right || fades(e)) return null;
+    if (near.matches('[aria-expanded]') || near.querySelector('[aria-expanded]') || [...near.querySelectorAll(ways)].some(x => !e.contains(x))) return null;
+    return e.getAnimations({ subtree: true }).length ? null : e;
+  }
   const texts = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode()) && texts.length < 900;) {
     const el = n.parentElement;
     if (!n.data.trim() || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEXTAREA|TITLE)$/.test(el.tagName) || !shown(el)) continue;
     const g = document.createRange(); g.selectNodeContents(n);
-    const r = g.getBoundingClientRect(), box = visibleBox(r, el);
+    const r = g.getBoundingClientRect(), box = visibleBox(r, el), outer = swallows(r, el, parseFloat(getComputedStyle(el).fontSize));
+    if (outer && !swallowed.has(outer)) {
+      swallowed.add(outer);
+      add('cut-off text', 'unsure', `${quote(n.data)} does not fit in its box`, outer);
+    }
     if (!box || box.b + scrollY <= 0 || box.r + scrollX <= 0) continue; // a skip link waits above the page
     const s = getComputedStyle(el);
     const q = el.getBoundingClientRect(), size = parseFloat(s.fontSize), cut = v => /hidden|clip/.test(v);
@@ -106,7 +145,8 @@ async () => {
       add('cut-off text', 'unsure', `${quote(n.data)} does not fit in its box`, el);
     if (!floating(el)) for (const q of [...g.getClientRects()].slice(0, 8)) { // by line, and only as high as the letters
       const spare = Math.max(0, q.height - 0.8 * size) / 2, line = visibleBox({ left: q.left, right: q.right, top: q.top + spare, bottom: q.bottom - spare }, el);
-      if (line) texts.push({ el, box: line, s: n.data });
+      const out = q.bottom > el.getBoundingClientRect().bottom + 0.5 * size; // it runs out of its own box, so the full line counts
+      if (line) texts.push({ el, box: line, full: visibleBox(q, el) || line, out, s: n.data });
     }
   }
   let looks = 0;
@@ -122,7 +162,7 @@ async () => {
     return !stack.slice(0, Math.max(i, j)).some(e => !e.contains(low) && solid(e));
   }
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
-    const a = texts[i], b = texts[j], p = a.box, q = b.box;
+    const a = texts[i], b = texts[j], out = a.out || b.out, p = out ? a.full : a.box, q = out ? b.full : b.box;
     if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
     const w = Math.min(p.r, q.r) - Math.max(p.l, q.l), h = Math.min(p.b, q.b) - Math.max(p.t, q.t);
     if (w > 4 && h > 6 && w * h > 0.3 * Math.min((p.r - p.l) * (p.b - p.t), (q.r - q.l) * (q.b - q.t)) && bothSeen(a.el, b.el, Math.max(p.l, q.l) + w / 2, Math.max(p.t, q.t) + h / 2)) add('overlapping text', 'unsure', `${quote(a.s)} and ${quote(b.s)} overlap`, a.el);

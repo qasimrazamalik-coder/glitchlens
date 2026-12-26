@@ -46,6 +46,7 @@ PATIENCE = 60.0  # seconds without any progress before the browser is ended
 KINDS = {"no title", "no language", "broken picture", "no picture text", "broken media", "no phone layout", "sideways scroll", "no name", "covered control",
          "cut-off text", "overlapping text"}  # fmt: skip
 WATCHED = 4.0  # seconds that a page is recorded at least
+SETTLED = 2.5  # seconds after which a page is judged: adverts and notices come late
 
 # A shared worker and fetchLater can send without asking the rules in _gate. A service worker is not started, and the page
 # is left waiting for it instead of getting an error. Copying counts as a result of a click but does not touch the clipboard.
@@ -59,9 +60,17 @@ WATCH = """() => { window.__gl = {shift: 0, lcp: 0};
    const from = performance.getEntriesByType('navigation')[0]?.responseStart || 0;
    for (const e of l.getEntries()) __gl.lcp = e.startTime - from; }).observe({type: 'largest-contentful-paint', buffered: true}); }"""
 
-# counts everything a visitor could notice after a click; the focus on the button itself is not a result
-COUNT = """() => { window.__n = 0; window.__v = () => JSON.stringify([...document.querySelectorAll('input,select,textarea')].map(e => [e.value, e.checked]));
- new MutationObserver(l => __n += l.length).observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
+# counts everything a visitor could notice after a click; the focus on the button itself is not a result, and a new class
+# or style is one only when something looks different (__look)
+COUNT = """() => { window.__n = 0; window.__look = () => { let s = ''; for (const e of [...document.body.querySelectorAll('*')].slice(0, 3000)) {
+   const c = getComputedStyle(e), r = e.getBoundingClientRect();
+   s += [r.x, r.y, r.width, r.height, c.display, c.visibility, c.opacity, c.color, c.backgroundColor, c.backgroundImage, c.backgroundPosition, c.borderColor, c.boxShadow,
+     c.transform, c.filter, c.fontWeight, c.textDecorationLine, c.order, c.clipPath, getComputedStyle(e, '::before').content, getComputedStyle(e, '::after').content] + ';'; }
+   const b = getComputedStyle(document.body);
+   return s + b.backgroundColor + b.backgroundImage + b.color; };
+ window.__v = () => JSON.stringify([...document.querySelectorAll('input,select,textarea')].map(e => [e.value, e.checked]));
+ new MutationObserver(l => __n += l.filter(m => !/^(class|style|data-.*)$/.test(m.attributeName || '')).length)
+   .observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
  for (const k of ['scroll', 'play', 'toggle', 'focusin'])
    addEventListener(k, e => { if (k !== 'focusin' || !e.target.matches('button,[role=button]')) __n++; }, true); }"""
 
@@ -157,6 +166,7 @@ class _Visit:
         self.ill = ""  # why this computer, not the site, spoiled the check
         self.shown = 0  # pop-ups, messages and file choosers
         self.status = 0
+        self.made = self.loaded = 0.0  # when the window was made, and how long after that the page was there
         self.loading = False
         self.moved = ""  # where the page that is being opened redirects to
         self.deadline = float("inf")
@@ -195,6 +205,7 @@ class _Visit:
         c.add_init_script(f"{QUIET} ({WATCH})()")
         c.route("**/*", self._gate)
         c.route_web_socket("**/*", lambda _: None)  # opens for the page, but nothing leaves this computer
+        self.made = time.monotonic()  # a recording starts here
         page = c.new_page()
 
         def popup(other: Any) -> None:
@@ -321,6 +332,7 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
         check.notes.append(f"{_name(url)} leads to another site ({urlsplit(v.moved).hostname}), which was not opened.")
         return []
     opened = time.monotonic()
+    v.loaded = opened - v.made
     v.status = answer.status
     if answer.status >= 400:
         check.findings.append(Finding("page error", "mistake", where, f"the page answers {answer.status}", _name(url)))
@@ -336,7 +348,7 @@ def _look(v: _Visit, page: Any, url: str, size: str, check: Check, keep: Path | 
         page.wait_for_timeout(120)
     page.wait_for_timeout(300)
     page.evaluate("() => scrollTo(0, 0)")
-    page.wait_for_timeout(150)
+    page.wait_for_timeout(max(150.0, 1000 * (SETTLED - time.monotonic() + opened)))
     _stay(v, page)
     if v.ill:
         check.notes.append(f"{where} was not fully checked: this computer had a problem of its own ({v.ill}). Close other programs and check again.")
@@ -394,6 +406,9 @@ def _click(v: _Visit, page: Any, url: str, check: Check) -> None:
     where = f"{_name(url)} clicks"
     v.where = where
     buttons = "button:visible:enabled, [role=button]:visible"
+    if v.goto(page, url) is None:
+        return
+    page.wait_for_timeout(250)
     total = page.locator(buttons).count()
     for i in range(min(total, CLICKS)):
         if v.goto(page, url) is None:
@@ -424,11 +439,14 @@ def _click(v: _Visit, page: Any, url: str, check: Check) -> None:
 
             page.on("request", note)
             quiet = page.evaluate("() => new Promise(r => { __n = 0; setTimeout(() => r([__n, __v()]), 350) })")  # a page that moves by itself
+            b.hover(timeout=3000)
+            page.wait_for_timeout(150)
+            look = page.evaluate("() => __look()")
             b.click(timeout=3000)
             page.wait_for_timeout(450)
             page.remove_listener("request", note)
-            after = page.evaluate("() => window.__v ? [__n, __v()] : null")  # null: a new page
-            moved = page.url != before or bool(asked) or v.stopped + v.shown > 0 or not after or after[0] > quiet[0] or after[1] != quiet[1]
+            after = page.evaluate("() => window.__v ? [__n, __v(), __look()] : null")  # null: a new page
+            moved = page.url != before or bool(asked) or v.stopped + v.shown > 0 or not after or after[0] > quiet[0] or after[1] != quiet[1] or after[2] != look
         except Exception as e:
             check_stop()
             if v.ended:
@@ -445,7 +463,7 @@ def _click(v: _Visit, page: Any, url: str, check: Check) -> None:
         check.notes.append(f"{where}: only the first {CLICKS} of {total} buttons were pressed.")
 
 
-def _recording(path: Path, where: str, check: Check) -> None:
+def _recording(path: Path, where: str, check: Check, start: float) -> None:
     """Flashes that last a frame or two fall between screenshots. The video scanner sees them."""
     from . import core
 
@@ -458,9 +476,10 @@ def _recording(path: Path, where: str, check: Check) -> None:
     where += " recording"
     check.places.append(where)
     for c in s.candidates:
-        if c.kind in words and c.verdict != "style":  # a still page is not a freeze
-            what = f"at {c.start:.1f} s of the recording, for {1000 * (c.end - c.start):.0f} ms, P(mistake) {c.p:.2f}"
-            check.findings.append(Finding(words[c.kind], c.verdict, where, what, words[c.kind]))
+        if c.kind in words and c.start > start:  # before that the page was still loading; a still page is no freeze
+            what = f"at {c.start:.1f} s of the recording, for {1000 * (c.end - c.start):.0f} ms" + (f", P(mistake) {c.p:.2f}" if c.verdict != "style" else "")
+            verdict = "unsure" if c.verdict == "style" else c.verdict  # a white flash can be an effect in a video, hardly on a page
+            check.findings.append(Finding(words[c.kind], verdict, where, what, words[c.kind]))
 
 
 class _SameSite(urllib.request.HTTPRedirectHandler):
@@ -555,17 +574,22 @@ def _visit_all(v: _Visit, start: str, pages: int, click: bool, folder: Path | No
                 links = _look(v, page, url, "desktop", check, folder)
                 if url in linked and _broken(v.status):
                     check.findings.append(_broken_link(linked[url], url, v.status))
-            if click and page.url.startswith("http"):
-                with _careful(v, f"{_name(url)} clicks", check):
-                    _click(v, page, url, check)
             video = page.video
         finally:
             page.context.close()  # this also finishes the recording
         v.rest()
         if video and v.video_dir and f"{_name(url)} desktop" in check.places:
-            _recording(Path(video.path()), f"{_name(url)} desktop", check)
+            _recording(Path(video.path()), f"{_name(url)} desktop", check, v.loaded)
             if folder:
                 shutil.copy(video.path(), free(folder, f"page{done + 1}", ".webm"))
+        if click and f"{_name(url)} desktop" in check.places:  # without a recording: loading the page again for each button is no flash
+            page = v.open("desktop", record=False)
+            try:
+                with _careful(v, f"{_name(url)} clicks", check):
+                    _click(v, page, url, check)
+            finally:
+                page.context.close()
+            v.rest()
         with _careful(v, f"{_name(url)} phone", check):
             _look(v, phone, url, "phone", check, folder)
         v.rest()
