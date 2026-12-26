@@ -37,7 +37,7 @@ CONTROLS = 1500  # of one window
 ACTING = ("ButtonControl", "CheckBoxControl", "ComboBoxControl", "EditControl", "HyperlinkControl", "MenuItemControl", "RadioButtonControl", "SliderControl", "TabItemControl")
 ALARM = re.compile(r"\b(unhandled|exception|fatal error|has stopped|not responding|access violation|stack trace|undefined is not)\b", re.I)
 # the text of a field can be anything, so only what no person writes there
-TRACE = re.compile(r"Traceback \(most recent call last\)|unhandled exception|\b[A-Z][\w.]*(?:Exception|Error): |^\s+at [\w.$<>]+\(", re.I | re.M)
+TRACE = re.compile(r"Traceback \(most recent call last\)|unhandled exception|(?-i:\b[A-Z][\w.]*(?:Exception|Error): )|^\s+at [\w.$<>]+\(", re.I | re.M)
 SLIP = re.compile(r"\[object Object\]|(?<!\w)NaN(?!\w)")
 # SeaDive asks about risky names itself. These are never sent to it at all.
 NEVER = re.compile(
@@ -277,7 +277,7 @@ def _controls(auto: Any, hwnd: int, where: str, check: Check) -> None:
             if kind in ("EditControl", "DocumentControl") and not c.IsPassword and (hit := TRACE.search(value := _value(c))):
                 line = value[value.rfind("\n", 0, hit.start() + 1) + 1 :].strip().splitlines()[0]
                 check.findings.append(Finding("error text", "unsure", where, f'a text field shows "{line[:120]}"', line[:60]))
-            if kind in ("TextControl", "WindowControl", "PaneControl") and c is not top and (ALARM.search(name) or SLIP.search(name)):
+            if kind in ("TextControl", "WindowControl", "PaneControl") and c is not top and (ALARM.search(name) or SLIP.search(name) or TRACE.search(name)):
                 check.findings.append(Finding("error text", "unsure", where, f'the window shows "{name[:120]}"', name[:60]))
             if kind not in ACTING or c.IsOffscreen or r.width() < 3 or r.height() < 3:
                 continue

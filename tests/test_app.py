@@ -31,6 +31,7 @@ $e.Text = "Start`r`nTraceback (most recent call last):`r`n  File"; $f.Controls.A
 $p = New-Object Windows.Forms.Panel; $p.AutoScroll = $true; $p.Left = 260; $p.Top = 280; $p.Width = 200; $p.Height = 60; $f.Controls.Add($p)
 1..12 | ForEach-Object { $c = New-Object Windows.Forms.CheckBox; $c.Text = "Plant $_"; $c.Top = 30 * $_; $p.Controls.Add($c) }
 $t = New-Object Windows.Forms.Label; $t.Left = 20; $t.Top = 200; $t.Width = 400; $t.Text = 'Unhandled exception in module'; $f.Controls.Add($t)
+$n = New-Object Windows.Forms.Label; $n.Left = 20; $n.Top = 230; $n.Width = 400; $n.Text = 'System.NullReferenceException: no object'; $f.Controls.Add($n)
 [Windows.Forms.Application]::Run($f)
 """
 FAKE = """
@@ -77,7 +78,7 @@ def test_faults_of_a_window(window: str, tmp_path: Path) -> None:
     assert {"no name", "error text", "overlapping controls"} <= found, c
     assert not {"flash", "black flash", "flicker"} & found, c.findings
     assert sum(f.kind == "overlapping controls" for f in c.findings) == 2, c.findings  # one of them only by a part
-    assert {f.target for f in c.findings if f.kind == "error text"} >= {"Traceback (most recent call last):"}, c.findings
+    assert {f.target for f in c.findings if f.kind == "error text"} >= {"Traceback (most recent call last):", "System.NullReferenceException: no object"}, c.findings
     assert "outside the window" not in found, c.findings  # what is scrolled out of a list
     assert sum(f.kind == "no name" for f in c.findings) == 1, c.findings
     assert (tmp_path / "keep" / "app.mp4").stat().st_size > 1000
@@ -193,6 +194,8 @@ def test_words_that_mean_an_error() -> None:
     assert app.SLIP.search("Hello [object Object]")
     assert app.SLIP.search("Total: NaN")
     assert not app.SLIP.search("Nan Goldin")
+    assert app.TRACE.search("TypeError: x is not a function")
+    assert not app.TRACE.search("The Terror: a novel")
 
 
 def test_other_systems_get_a_clear_answer(monkeypatch: pytest.MonkeyPatch) -> None:
